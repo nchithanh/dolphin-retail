@@ -12,7 +12,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <>
       <Header />
-      <main className="safe-bottom flex-1">{children}</main>
+      <main className="flex-1">{children}</main>
       <Footer />
       <BottomNav />
       <ZaloButton />

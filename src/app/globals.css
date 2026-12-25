@@ -152,13 +152,4 @@
     border-color: var(--teal);
   }
 
-  .safe-bottom {
-    padding-bottom: calc(88px + env(safe-area-inset-bottom));
-  }
-
-  @media (min-width: 768px) {
-    .safe-bottom {
-      padding-bottom: 32px;
-    }
-  }
 }

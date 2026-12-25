@@ -13,23 +13,33 @@ type SortKey = "featured" | "price-asc" | "price-desc" | "name";
 
 const PRICE_RANGES = [
   { id: "all", label: "Mọi mức giá", min: 0, max: Infinity },
-  { id: "under-150", label: "Dưới 150.000 ₫", min: 0, max: 150000 },
+  { id: "under-150", label: "Dưới 150.000 ₫", min: 0, max: 149999 },
   { id: "150-400", label: "150.000 – 400.000 ₫", min: 150000, max: 400000 },
-  { id: "over-400", label: "Trên 400.000 ₫", min: 400000, max: Infinity },
+  { id: "over-400", label: "Trên 400.000 ₫", min: 400001, max: Infinity },
   { id: "quote", label: "Hàng báo giá", min: 0, max: Infinity },
 ];
 
 export function CatalogBrowser() {
   const searchParams = useSearchParams();
   const products = getStorefrontProducts();
-  const [query, setQuery] = useState(searchParams.get("q") || "");
-  const [category, setCategory] = useState<CategorySlug | "all">(
-    (searchParams.get("category") as CategorySlug) || "all",
-  );
+  const urlQuery = searchParams.get("q") || "";
+  const urlCategory = (searchParams.get("category") as CategorySlug) || "all";
+  const [query, setQuery] = useState(urlQuery);
+  const [category, setCategory] = useState<CategorySlug | "all">(urlCategory);
+  const [syncedParams, setSyncedParams] = useState({
+    q: urlQuery,
+    category: urlCategory,
+  });
   const [orderType, setOrderType] = useState<OrderType | "all">("all");
   const [priceRange, setPriceRange] = useState("all");
   const [sort, setSort] = useState<SortKey>("featured");
   const [sheetOpen, setSheetOpen] = useState(false);
+
+  if (syncedParams.q !== urlQuery || syncedParams.category !== urlCategory) {
+    setSyncedParams({ q: urlQuery, category: urlCategory });
+    setQuery(urlQuery);
+    setCategory(urlCategory);
+  }
 
   const filtered = useMemo(() => {
     const range = PRICE_RANGES.find((item) => item.id === priceRange) || PRICE_RANGES[0];
@@ -50,7 +60,7 @@ export function CatalogBrowser() {
             ? product.selling_price === null
             : product.selling_price !== null &&
               product.selling_price >= range.min &&
-              product.selling_price < range.max;
+              product.selling_price <= range.max;
       return matchesQuery && matchesCategory && matchesOrder && matchesPrice;
     });
 
