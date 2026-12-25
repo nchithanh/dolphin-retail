@@ -1,0 +1,124 @@
+"use client";
+
+import Link from "next/link";
+import { Minus, Plus, Trash2 } from "lucide-react";
+import { useCart } from "@/context/cart-context";
+import { FREE_SHIPPING_THRESHOLD } from "@/data/company";
+import { formatVnd } from "@/lib/format";
+import { getStorefrontProductBySlug } from "@/lib/storefront";
+import { ProductImage } from "@/components/product/product-image";
+
+export default function CartPage() {
+  const {
+    items,
+    subtotal,
+    shippingFee,
+    total,
+    freeShippingRemaining,
+    updateQuantity,
+    removeItem,
+  } = useCart();
+
+  const progress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
+
+  return (
+    <div className="container-page py-8">
+      <h1 className="text-3xl font-semibold text-navy">Giỏ hàng</h1>
+      <div className="surface mt-6 p-5">
+        <p className="text-sm text-muted">
+          {freeShippingRemaining > 0
+            ? `Mua thêm ${formatVnd(freeShippingRemaining)} để được miễn phí giao hàng.`
+            : "Đơn của bạn đã được miễn phí giao hàng."}
+        </p>
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-sand">
+          <div className="h-full rounded-full bg-teal" style={{ width: `${progress}%` }} />
+        </div>
+      </div>
+
+      {items.length === 0 ? (
+        <div className="surface mt-6 p-8 text-center">
+          <p className="text-muted">Giỏ hàng đang trống.</p>
+          <Link href="/products/" className="btn-primary mt-5">
+            Tiếp tục mua sắm
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="space-y-3">
+            {items.map((item) => {
+              const product = getStorefrontProductBySlug(item.slug);
+              if (!product || product.selling_price === null) return null;
+              return (
+                <div
+                  key={`${item.slug}-${item.variantLabel || ""}`}
+                  className="surface flex gap-4 p-4"
+                >
+                  <div className="h-24 w-24 overflow-hidden rounded-2xl bg-sand">
+                    <ProductImage fileName={product.images[0]} alt={product.name} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      href={`/products/${product.slug}/`}
+                      className="font-semibold text-navy"
+                    >
+                      {product.name}
+                    </Link>
+                    {item.variantLabel ? (
+                      <p className="text-sm text-muted">{item.variantLabel}</p>
+                    ) : null}
+                    <p className="mt-1 text-sm">{formatVnd(product.selling_price)}</p>
+                    <div className="mt-3 flex items-center gap-2">
+                      <button
+                        type="button"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line"
+                        onClick={() =>
+                          updateQuantity(item.slug, item.quantity - 1, item.variantLabel)
+                        }
+                      >
+                        <Minus size={14} />
+                      </button>
+                      <span>{item.quantity}</span>
+                      <button
+                        type="button"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line"
+                        onClick={() =>
+                          updateQuantity(item.slug, item.quantity + 1, item.variantLabel)
+                        }
+                      >
+                        <Plus size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="ml-auto text-muted"
+                        onClick={() => removeItem(item.slug, item.variantLabel)}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <aside className="surface h-fit p-5">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted">Tạm tính</span>
+              <span>{formatVnd(subtotal)}</span>
+            </div>
+            <div className="mt-2 flex justify-between text-sm">
+              <span className="text-muted">Phí giao hàng</span>
+              <span>{shippingFee === 0 ? "Miễn phí" : formatVnd(shippingFee)}</span>
+            </div>
+            <div className="mt-4 flex justify-between text-lg font-semibold text-navy">
+              <span>Tổng cộng</span>
+              <span>{formatVnd(total)}</span>
+            </div>
+            <Link href="/checkout/" className="btn-primary mt-5 w-full">
+              Thanh toán
+            </Link>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}
