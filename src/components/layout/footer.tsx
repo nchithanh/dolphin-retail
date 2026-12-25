@@ -3,7 +3,7 @@ import { company } from "@/data/company";
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-line bg-navy text-white">
+    <footer className="mt-16 border-t border-line bg-navy pb-[calc(88px+env(safe-area-inset-bottom))] text-white md:pb-10">
       <div className="container-page grid gap-8 py-12 md:grid-cols-4">
         <div className="md:col-span-2">
           <p className="text-sm font-bold tracking-[0.14em]">DOLPHIN RETAIL</p>
@@ -34,7 +34,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <div className="container-page flex flex-col gap-2 py-4 text-xs text-white/60 md:flex-row md:justify-between">
+        <div className="container-page flex flex-col gap-2 py-4 pr-16 text-xs text-white/60 md:flex-row md:justify-between md:pr-28">
           <p>
             {company.legalName} · MST {company.taxCode}
           </p>
