@@ -58,6 +58,9 @@ export type Category = {
   priority: 1 | 2 | 3 | 4;
   audience: "B2C" | "B2B" | "B2C & B2B";
   description: string;
+  tabLabel: string;
+  positioning: string;
+  image: string;
   accent: string;
 };
 

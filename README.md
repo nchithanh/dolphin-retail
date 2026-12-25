@@ -1,6 +1,6 @@
 # DOLPHIN RETAIL
 
-Cửa hàng tĩnh đa ngành cho khách cá nhân và doanh nghiệp tại Việt Nam.
+Cửa hàng bán lẻ trực tiếp đa ngành cho khách cá nhân và doanh nghiệp tại Việt Nam.
 
 **SHOP SMART. SOURCE BETTER.**
 

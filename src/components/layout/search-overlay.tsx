@@ -28,34 +28,34 @@ export function SearchOverlay() {
 
   return (
     <div className="fixed inset-0 z-50 bg-navy/40 p-4">
-      <div className="mx-auto mt-8 w-full max-w-2xl rounded-3xl bg-white p-4 shadow-xl">
-        <div className="flex items-center gap-2">
+      <div className="mx-auto mt-8 w-full max-w-2xl border border-line bg-[#FAFAF8] p-4">
+        <div className="flex items-center gap-2 border-b border-line pb-3">
           <Search size={18} className="text-muted" />
           <input
             autoFocus
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Tìm dây dắt, giấy in bill, hạt nhựa..."
-            className="field border-0 px-0 focus:outline-none"
+            className="field border-0 bg-transparent px-0 focus:outline-none"
           />
           <button
             type="button"
             onClick={closeSearch}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-sand"
+            className="inline-flex h-10 w-10 items-center justify-center hover:bg-stone"
             aria-label="Đóng tìm kiếm"
           >
             <X size={18} />
           </button>
         </div>
-        <div className="mt-3 max-h-[60vh] space-y-2 overflow-y-auto">
+        <div className="mt-3 max-h-[60vh] space-y-1 overflow-y-auto">
           {results.map((product) => (
             <Link
               key={product.slug}
               href={`/products/${product.slug}/`}
               onClick={closeSearch}
-              className="flex items-center gap-3 rounded-2xl p-2 hover:bg-sand"
+              className="flex items-center gap-3 p-2 hover:bg-stone"
             >
-              <div className="h-14 w-14 overflow-hidden rounded-xl bg-sand">
+              <div className="h-14 w-14 overflow-hidden bg-stone">
                 <ProductImage fileName={product.images[0]} alt={product.name} />
               </div>
               <div className="min-w-0 flex-1">

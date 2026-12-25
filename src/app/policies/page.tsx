@@ -34,7 +34,7 @@ export default function PoliciesPage() {
             text: "Tên pháp lý, mã số thuế, địa chỉ và kênh liên hệ.",
           },
         ].map((item) => (
-          <Link key={item.href} href={item.href} className="rounded-2xl bg-sand p-4">
+          <Link key={item.href} href={item.href} className="border border-line bg-stone p-4">
             <p className="font-semibold text-navy">{item.title}</p>
             <p className="mt-1">{item.text}</p>
           </Link>

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { RfqForm } from "@/components/sourcing/rfq-form";
 
 export const metadata = {
-  title: "Báo giá",
+  title: "Đặt hàng / B2B",
 };
 
 export default function SourcingPage() {

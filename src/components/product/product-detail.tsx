@@ -49,52 +49,55 @@ export function ProductDetail({
   }
 
   return (
-    <div className="container-page py-6 pb-40 md:py-10 md:pb-10">
+    <div className="container-page py-8 pb-48 md:py-12 md:pb-16">
       <p className="text-sm text-muted">
         <Link href="/products/">Sản phẩm</Link>
         <span className="mx-2">/</span>
         {category?.name}
       </p>
 
-      <div className="mt-4 grid gap-8 lg:grid-cols-2">
+      <div className="mt-6 grid gap-10 lg:grid-cols-[1.05fr_0.95fr]">
         <div>
-          <div className="surface overflow-hidden">
-            <div className="aspect-square bg-sand">
+          <div className="overflow-hidden bg-stone">
+            <div className="aspect-[5/4] md:aspect-square">
               <ProductImage
-                fileName={product.images[imageIndex]}
+                fileName={product.images[imageIndex] || product.images[0]}
                 alt={product.name}
                 priority
               />
             </div>
           </div>
-          <div className="mt-3 flex gap-3">
-            {product.images.map((image, index) => (
-              <button
-                key={image}
-                type="button"
-                onClick={() => setImageIndex(index)}
-                className={`h-20 w-20 overflow-hidden rounded-2xl border ${
-                  imageIndex === index ? "border-teal" : "border-line"
-                }`}
-              >
-                <ProductImage fileName={image} alt={`${product.name} ${index + 1}`} />
-              </button>
-            ))}
-          </div>
+          {product.images.length > 1 ? (
+            <div className="mt-3 flex gap-3">
+              {product.images.map((image, index) => (
+                <button
+                  key={image}
+                  type="button"
+                  onClick={() => setImageIndex(index)}
+                  className={`h-20 w-20 overflow-hidden border bg-stone ${
+                    imageIndex === index ? "border-navy" : "border-line"
+                  }`}
+                >
+                  <ProductImage fileName={image} alt={`${product.name} ${index + 1}`} />
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
 
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal">
+        <div className="lg:sticky lg:top-32 lg:self-start">
+          <p className="eyebrow">{category?.shortName}</p>
+          <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-muted">
             {product.sku}
           </p>
-          <h1 className="mt-2 text-3xl font-semibold text-navy">{product.name}</h1>
-          <p className="mt-3 text-base leading-7 text-muted">{product.summary}</p>
-          <div className="mt-4">
-            <Price product={product} />
+          <h1 className="headline mt-3 text-3xl md:text-4xl">{product.name}</h1>
+          <p className="mt-4 text-base leading-7 text-muted">{product.summary}</p>
+          <div className="mt-5">
+            <Price product={product} size="lg" />
           </div>
 
           {product.variants.map((variant) => (
-            <div key={variant.id} className="mt-5">
+            <div key={variant.id} className="mt-6">
               <p className="mb-2 text-sm font-medium text-navy">{variant.name}</p>
               <div className="flex flex-wrap gap-2">
                 {variant.options.map((option) => (
@@ -104,10 +107,10 @@ export function ProductDetail({
                     onClick={() =>
                       setSelected((current) => ({ ...current, [variant.id]: option }))
                     }
-                    className={`rounded-full px-3 py-2 text-sm ${
+                    className={`border px-3 py-2 text-sm ${
                       selected[variant.id] === option
-                        ? "bg-navy text-white"
-                        : "bg-white text-navy ring-1 ring-line"
+                        ? "border-navy bg-navy text-white"
+                        : "border-line bg-transparent text-navy"
                     }`}
                   >
                     {option}
@@ -118,9 +121,9 @@ export function ProductDetail({
           ))}
 
           {!quoteOnly ? (
-            <div className="mt-5 flex items-center gap-3">
+            <div className="mt-6 flex items-center gap-3">
               <p className="text-sm font-medium text-navy">Số lượng</p>
-              <div className="inline-flex items-center rounded-full border border-line bg-white">
+              <div className="inline-flex items-center border border-line">
                 <button
                   type="button"
                   className="inline-flex h-11 w-11 items-center justify-center"
@@ -128,7 +131,7 @@ export function ProductDetail({
                 >
                   <Minus size={16} />
                 </button>
-                <span className="w-8 text-center">{quantity}</span>
+                <span className="tabular-price w-8 text-center">{quantity}</span>
                 <button
                   type="button"
                   className="inline-flex h-11 w-11 items-center justify-center"
@@ -139,7 +142,7 @@ export function ProductDetail({
               </div>
             </div>
           ) : (
-            <p className="mt-5 text-sm text-muted">
+            <p className="mt-6 text-sm text-muted">
               Đơn tối thiểu: {product.moq} {product.unit}
             </p>
           )}
@@ -164,25 +167,33 @@ export function ProductDetail({
             )}
           </div>
 
-          <div className="mt-8 grid gap-3">
+          <div className="mt-8 divide-y divide-line border-y border-line">
             <InfoRow label="Thời gian giao" value={product.lead_time} />
             <InfoRow label="Đổi trả" value={product.return_policy} />
+            <InfoRow
+              label="Bán bởi"
+              value="Dolphin Retail trực tiếp — một đầu mối bảo hành và hỗ trợ."
+            />
           </div>
         </div>
       </div>
 
-      <section className="mt-10 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="surface p-5 md:p-6">
-          <h2 className="text-xl font-semibold text-navy">Mô tả sản phẩm</h2>
+      <section className="mt-14 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+        <div>
+          <h2 className="text-xl font-semibold tracking-[-0.02em] text-navy">
+            Mô tả sản phẩm
+          </h2>
           <p className="mt-3 text-sm leading-7 text-muted">{product.description}</p>
           <ul className="mt-4 space-y-2 text-sm text-navy">
             {product.highlights.map((item) => (
-              <li key={item}>• {item}</li>
+              <li key={item} className="border-l border-line pl-3">
+                {item}
+              </li>
             ))}
           </ul>
         </div>
-        <div className="surface overflow-hidden">
-          <h2 className="border-b border-line px-5 py-4 text-xl font-semibold text-navy">
+        <div className="border border-line">
+          <h2 className="border-b border-line px-5 py-4 text-xl font-semibold tracking-[-0.02em] text-navy">
             Thông số
           </h2>
           <dl>
@@ -200,9 +211,9 @@ export function ProductDetail({
       </section>
 
       {related.length > 0 ? (
-        <section className="mt-12">
-          <h2 className="text-2xl font-semibold text-navy">Sản phẩm liên quan</h2>
-          <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <section className="mt-16">
+          <h2 className="headline text-2xl">Sản phẩm liên quan</h2>
+          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
             {related.map((item) => (
               <ProductCard key={item.slug} product={item} />
             ))}
@@ -210,7 +221,10 @@ export function ProductDetail({
         </section>
       ) : null}
 
-      <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-white/95 p-3 backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-[#FAFAF8] p-3 md:hidden">
+        <div className="mb-2">
+          <Price product={product} />
+        </div>
         {quoteOnly ? (
           <Link
             href={`/sourcing/?product=${product.slug}`}
@@ -235,10 +249,8 @@ export function ProductDetail({
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-white px-4 py-3 ring-1 ring-line">
-      <p className="text-xs font-semibold uppercase tracking-[0.12em] text-teal">
-        {label}
-      </p>
+    <div className="py-4">
+      <p className="eyebrow">{label}</p>
       <p className="mt-1 text-sm leading-6 text-navy">{value}</p>
     </div>
   );

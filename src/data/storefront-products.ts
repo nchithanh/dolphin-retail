@@ -58,8 +58,7 @@ export const storefrontProducts: StorefrontProduct[] = [
       }
     ],
     "images": [
-      "bo-day-dat-phan-quang-vong-co-dem.svg",
-      "bo-day-dat-phan-quang-vong-co-dem-2.svg"
+      "bo-day-dat-phan-quang-vong-co-dem.webp"
     ],
     "unit": "bộ",
     "moq": 1,
@@ -122,8 +121,7 @@ export const storefrontProducts: StorefrontProduct[] = [
       }
     ],
     "images": [
-      "bong-cao-su-dung-banh-thuong.svg",
-      "bong-cao-su-dung-banh-thuong-2.svg"
+      "bong-cao-su-dung-banh-thuong.webp"
     ],
     "unit": "cái",
     "moq": 1,
@@ -186,8 +184,7 @@ export const storefrontProducts: StorefrontProduct[] = [
       }
     ],
     "images": [
-      "nha-ve-sinh-meo-kin-khu-mui.svg",
-      "nha-ve-sinh-meo-kin-khu-mui-2.svg"
+      "nha-ve-sinh-meo-kin-khu-mui.webp"
     ],
     "unit": "bộ",
     "moq": 1,
@@ -241,8 +238,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "variants": [],
     "images": [
-      "luoc-chai-long-thu-cung-tu-lam-sach.svg",
-      "luoc-chai-long-thu-cung-tu-lam-sach-2.svg"
+      "luoc-chai-long-thu-cung-tu-lam-sach.webp"
     ],
     "unit": "cái",
     "moq": 1,
@@ -296,8 +292,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "variants": [],
     "images": [
-      "giay-in-nhiet-k80x45-thung-50.svg",
-      "giay-in-nhiet-k80x45-thung-50-2.svg"
+      "giay-in-nhiet-k80x45-thung-50.webp"
     ],
     "unit": "thùng",
     "moq": 1,
@@ -351,8 +346,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "variants": [],
     "images": [
-      "tem-ma-vach-nhiet-50x30.svg",
-      "tem-ma-vach-nhiet-50x30-2.svg"
+      "tem-ma-vach-nhiet-50x30.webp"
     ],
     "unit": "cuộn",
     "moq": 1,
@@ -406,8 +400,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "variants": [],
     "images": [
-      "bang-keo-dong-hang-48mm-loc-6.svg",
-      "bang-keo-dong-hang-48mm-loc-6-2.svg"
+      "bang-keo-dong-hang-48mm-loc-6.webp"
     ],
     "unit": "lốc",
     "moq": 1,
@@ -461,8 +454,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "variants": [],
     "images": [
-      "tui-gui-hang-chong-nuoc-100.svg",
-      "tui-gui-hang-chong-nuoc-100-2.svg"
+      "tui-gui-hang-chong-nuoc-100.webp"
     ],
     "unit": "combo",
     "moq": 1,
@@ -516,8 +508,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "variants": [],
     "images": [
-      "hat-nhua-hdpe-nguyen-sinh-25kg.svg",
-      "hat-nhua-hdpe-nguyen-sinh-25kg-2.svg"
+      "hat-nhua-hdpe-nguyen-sinh-25kg.webp"
     ],
     "unit": "bao",
     "moq": 40,
@@ -571,8 +562,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "variants": [],
     "images": [
-      "hat-nhua-pp-homopolymer-25kg.svg",
-      "hat-nhua-pp-homopolymer-25kg-2.svg"
+      "hat-nhua-pp-homopolymer-25kg.webp"
     ],
     "unit": "bao",
     "moq": 40,
@@ -635,8 +625,7 @@ export const storefrontProducts: StorefrontProduct[] = [
       }
     ],
     "images": [
-      "mang-pe-quan-pallet-50cm.svg",
-      "mang-pe-quan-pallet-50cm-2.svg"
+      "mang-pe-quan-pallet-50cm.webp"
     ],
     "unit": "thùng",
     "moq": 1,
@@ -700,8 +689,7 @@ export const storefrontProducts: StorefrontProduct[] = [
       }
     ],
     "images": [
-      "gang-tay-phu-pu-chong-truot.svg",
-      "gang-tay-phu-pu-chong-truot-2.svg"
+      "gang-tay-phu-pu-chong-truot.webp"
     ],
     "unit": "đôi",
     "moq": 500,
@@ -764,8 +752,7 @@ export const storefrontProducts: StorefrontProduct[] = [
       }
     ],
     "images": [
-      "may-hut-bui-mini-khong-day.svg",
-      "may-hut-bui-mini-khong-day-2.svg"
+      "may-hut-bui-mini-khong-day.webp"
     ],
     "unit": "máy",
     "moq": 1,
@@ -819,8 +806,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "variants": [],
     "images": [
-      "den-led-cam-bien-usb-c-gan-tu.svg",
-      "den-led-cam-bien-usb-c-gan-tu-2.svg"
+      "den-led-cam-bien-usb-c-gan-tu.webp"
     ],
     "unit": "bộ",
     "moq": 1,
@@ -883,8 +869,7 @@ export const storefrontProducts: StorefrontProduct[] = [
       }
     ],
     "images": [
-      "hop-sap-xep-day-o-cam-kieu-nhat.svg",
-      "hop-sap-xep-day-o-cam-kieu-nhat-2.svg"
+      "hop-sap-xep-day-o-cam-kieu-nhat.webp"
     ],
     "unit": "hộp",
     "moq": 1,

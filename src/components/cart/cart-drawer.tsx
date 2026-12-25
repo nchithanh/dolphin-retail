@@ -33,13 +33,13 @@ export function CartDrawer() {
         aria-label="Đóng giỏ hàng"
         onClick={closeCart}
       />
-      <aside className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
+      <aside className="flex h-full w-full max-w-md flex-col bg-[#FAFAF8]">
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
-          <h2 className="text-lg font-semibold text-navy">Giỏ hàng</h2>
+          <h2 className="text-lg font-semibold tracking-[-0.02em] text-navy">Giỏ hàng</h2>
           <button
             type="button"
             onClick={closeCart}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-sand"
+            className="inline-flex h-10 w-10 items-center justify-center hover:bg-stone"
             aria-label="Đóng"
           >
             <X size={18} />
@@ -52,11 +52,8 @@ export function CartDrawer() {
               ? `Mua thêm ${formatVnd(freeShippingRemaining)} để được miễn phí giao hàng.`
               : "Đơn của bạn đã được miễn phí giao hàng."}
           </p>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-sand">
-            <div
-              className="h-full rounded-full bg-teal transition-all"
-              style={{ width: `${progress}%` }}
-            />
+          <div className="mt-2 h-px overflow-hidden bg-line">
+            <div className="h-full bg-navy transition-all" style={{ width: `${progress}%` }} />
           </div>
         </div>
 
@@ -69,7 +66,7 @@ export function CartDrawer() {
               if (!product || product.selling_price === null) return null;
               return (
                 <div key={`${item.slug}-${item.variantLabel || ""}`} className="flex gap-3">
-                  <div className="h-20 w-20 overflow-hidden rounded-2xl bg-sand">
+                  <div className="h-20 w-20 overflow-hidden bg-stone">
                     <ProductImage fileName={product.images[0]} alt={product.name} />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -79,23 +76,25 @@ export function CartDrawer() {
                     {item.variantLabel ? (
                       <p className="text-xs text-muted">{item.variantLabel}</p>
                     ) : null}
-                    <p className="mt-1 text-sm font-medium">
+                    <p className="tabular-price mt-1 text-sm font-medium">
                       {formatVnd(product.selling_price)}
                     </p>
                     <div className="mt-2 flex items-center gap-2">
                       <button
                         type="button"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line"
+                        className="inline-flex h-8 w-8 items-center justify-center border border-line"
                         onClick={() =>
                           updateQuantity(item.slug, item.quantity - 1, item.variantLabel)
                         }
                       >
                         <Minus size={14} />
                       </button>
-                      <span className="w-6 text-center text-sm">{item.quantity}</span>
+                      <span className="tabular-price w-6 text-center text-sm">
+                        {item.quantity}
+                      </span>
                       <button
                         type="button"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line"
+                        className="inline-flex h-8 w-8 items-center justify-center border border-line"
                         onClick={() =>
                           updateQuantity(item.slug, item.quantity + 1, item.variantLabel)
                         }
@@ -121,15 +120,17 @@ export function CartDrawer() {
         <div className="space-y-3 border-t border-line px-5 py-4">
           <div className="flex justify-between text-sm">
             <span className="text-muted">Tạm tính</span>
-            <span>{formatVnd(subtotal)}</span>
+            <span className="tabular-price">{formatVnd(subtotal)}</span>
           </div>
           <div className="flex justify-between text-sm">
             <span className="text-muted">Phí giao hàng</span>
-            <span>{shippingFee === 0 ? "Miễn phí" : formatVnd(shippingFee)}</span>
+            <span className="tabular-price">
+              {shippingFee === 0 ? "Miễn phí" : formatVnd(shippingFee)}
+            </span>
           </div>
           <div className="flex justify-between font-semibold text-navy">
             <span>Tổng cộng</span>
-            <span>{formatVnd(total)}</span>
+            <span className="tabular-price">{formatVnd(total)}</span>
           </div>
           <Link href="/checkout/" onClick={closeCart} className="btn-primary w-full">
             Thanh toán

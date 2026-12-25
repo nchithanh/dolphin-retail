@@ -65,10 +65,8 @@ export function OrderTracker() {
 
   return (
     <div className="container-page py-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal">
-        Hỗ trợ sau mua
-      </p>
-      <h1 className="mt-2 text-3xl font-semibold text-navy">Tra cứu đơn hàng</h1>
+      <p className="eyebrow">Hỗ trợ sau mua</p>
+      <h1 className="headline mt-2 text-3xl md:text-4xl">Tra cứu đơn hàng</h1>
       <p className="mt-3 max-w-2xl text-sm leading-7 text-muted">
         Nhập mã đơn dạng DR-... để xem tiến trình giao hàng. Bạn có thể thử nhanh
         với các mã mẫu bên dưới.
@@ -91,7 +89,7 @@ export function OrderTracker() {
           <button
             key={item}
             type="button"
-            className="rounded-full bg-white px-3 py-2 text-sm font-medium text-navy ring-1 ring-line"
+            className="border border-line px-3 py-2 text-sm font-medium text-navy hover:border-navy"
             onClick={() => lookup(item)}
           >
             {item}
@@ -99,7 +97,7 @@ export function OrderTracker() {
         ))}
       </div>
 
-      {error ? <p className="mt-4 text-sm text-amber">{error}</p> : null}
+      {error ? <p className="mt-4 text-sm text-terracotta">{error}</p> : null}
 
       {active ? (
         <div className="mt-8 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
@@ -139,8 +137,8 @@ export function OrderTracker() {
             {active.timeline.map((event) => (
               <li key={event.status} className="flex gap-3">
                 <span
-                  className={`mt-1 h-3 w-3 rounded-full ${
-                    event.done ? "bg-teal" : "bg-line"
+                  className={`mt-1 h-2.5 w-2.5 ${
+                    event.done ? "bg-navy" : "bg-line"
                   }`}
                 />
                 <div>
