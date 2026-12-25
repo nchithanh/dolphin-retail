@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6F0E8"/>
+      <stop offset="1" stop-color="#EADFCF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="38%" r="55%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#3F2A14" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <circle cx="400" cy="310" r="250" fill="url(#glow)"/>
+  <ellipse cx="400" cy="668" rx="210" ry="28" fill="#3F2A14" opacity="0.08"/>
+  <g transform="translate(0 0)" filter="url(#shadow)">
+    
+        <path d="M300 250c0-30 40-30 40 0v90h20v-110c0-30 40-30 40 0v110h20v-90c0-30 40-30 40 0v150c0 90-40 150-120 150s-120-60-120-150z" fill="#4B5563"/>
+        <path d="M250 430c20 70 70 110 150 110s130-40 150-110c-40 20-90 30-150 30s-110-10-150-30z" fill="#111827"/>
+        <path d="M280 455c30 18 80 26 120 26s90-8 120-26" fill="none" stroke="#9CA3AF" stroke-width="8"/>
+        
+  </g>
+  <g opacity="0.9">
+    <circle cx="86" cy="86" r="18" fill="#B45309"/>
+    <path d="M78 86c6-10 16-10 22 0-6 8-16 8-22 0z" fill="#fff"/>
+  </g>
+</svg>
