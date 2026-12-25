@@ -2,7 +2,10 @@
 
 import { FormEvent, useMemo, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
+import { toast } from "sonner";
 import { categories } from "@/data/categories";
+import { company } from "@/data/company";
+import { BrandLockup } from "@/components/brand/brand-lockup";
 import { getStorefrontProductBySlug } from "@/lib/storefront";
 import {
   generateRfqCode,
@@ -112,6 +115,7 @@ export function RfqForm() {
     };
     const nextHistory = [request, ...history].slice(0, 8);
     setStorageRaw(STORAGE_KEYS.rfqs, JSON.stringify(nextHistory));
+    toast.success("Đã gửi yêu cầu báo giá", { description: request.code });
     setSubmitted(request);
   }
 
@@ -224,9 +228,12 @@ export function RfqForm() {
       </div>
 
       <aside className="space-y-4">
-        <div className="border border-line bg-navy p-5 text-white">
+        <div className="relative overflow-hidden border border-line bg-midnight p-5 text-white">
+          <div className="mb-4">
+            <BrandLockup href="" tone="dark" size="sm" />
+          </div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
-            Quy trình 3 bước
+            Quy trình 3 bước · Hotline {company.phone}
           </p>
           <ol className="mt-4 space-y-4">
             {[

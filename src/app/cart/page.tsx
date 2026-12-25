@@ -23,21 +23,21 @@ export default function CartPage() {
 
   return (
     <div className="container-page py-10">
-      <p className="eyebrow">Giỏ hàng</p>
+      <p className="eyebrow">Giỏ hàng Dolphin</p>
       <h1 className="headline mt-2 text-3xl md:text-4xl">Đơn hàng của bạn</h1>
-      <div className="mt-6 border border-line p-5">
+      <div className="mt-6 border border-line bg-white p-5">
         <p className="text-sm text-muted">
           {freeShippingRemaining > 0
             ? `Mua thêm ${formatVnd(freeShippingRemaining)} để được miễn phí giao hàng.`
             : "Đơn của bạn đã được miễn phí giao hàng."}
         </p>
-        <div className="mt-2 h-px overflow-hidden bg-line">
-          <div className="h-full bg-navy" style={{ width: `${progress}%` }} />
+        <div className="mt-2 h-1.5 overflow-hidden bg-tint">
+          <div className="h-full bg-brand" style={{ width: `${progress}%` }} />
         </div>
       </div>
 
       {items.length === 0 ? (
-        <div className="mt-6 border border-line p-8 text-center">
+        <div className="mt-6 border border-line bg-white p-8 text-center">
           <p className="text-muted">Giỏ hàng đang trống.</p>
           <Link href="/products/" className="btn-primary mt-5">
             Tiếp tục mua sắm
@@ -52,7 +52,7 @@ export default function CartPage() {
               return (
                 <div
                   key={`${item.slug}-${item.variantLabel || ""}`}
-                  className="flex gap-4 border border-line p-4"
+                  className="flex gap-4 border border-line bg-white p-4"
                 >
                   <div className="h-24 w-24 overflow-hidden bg-stone">
                     <ProductImage fileName={product.images[0]} alt={product.name} />
@@ -60,7 +60,7 @@ export default function CartPage() {
                   <div className="min-w-0 flex-1">
                     <Link
                       href={`/products/${product.slug}/`}
-                      className="font-semibold text-navy"
+                      className="font-semibold text-foreground"
                     >
                       {product.name}
                     </Link>
@@ -103,7 +103,7 @@ export default function CartPage() {
               );
             })}
           </div>
-          <aside className="h-fit border border-line p-5">
+          <aside className="h-fit border border-line bg-white p-5">
             <div className="flex justify-between text-sm">
               <span className="text-muted">Tạm tính</span>
               <span className="tabular-price">{formatVnd(subtotal)}</span>
@@ -114,12 +114,12 @@ export default function CartPage() {
                 {shippingFee === 0 ? "Miễn phí" : formatVnd(shippingFee)}
               </span>
             </div>
-            <div className="mt-4 flex justify-between text-lg font-semibold text-navy">
+            <div className="mt-4 flex justify-between text-lg font-semibold text-foreground">
               <span>Tổng cộng</span>
               <span className="tabular-price">{formatVnd(total)}</span>
             </div>
             <Link href="/checkout/" className="btn-primary mt-5 w-full">
-              Thanh toán
+              Tiến hành thanh toán
             </Link>
           </aside>
         </div>

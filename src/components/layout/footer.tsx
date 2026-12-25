@@ -1,9 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { company } from "@/data/company";
+import { brandLogoSrc } from "@/lib/paths";
 import { cn } from "@/lib/cn";
+import { BrandLockup } from "@/components/brand/brand-lockup";
 
 export function Footer() {
   const pathname = usePathname();
@@ -15,19 +18,41 @@ export function Footer() {
   return (
     <footer
       className={cn(
-        "border-t border-line bg-navy text-white md:pb-10",
+        "relative overflow-hidden bg-midnight text-white md:pb-10",
         onProductPage
           ? "pb-[calc(188px+env(safe-area-inset-bottom))]"
           : "pb-[calc(88px+env(safe-area-inset-bottom))]",
       )}
     >
-      <div className="container-page grid gap-10 py-14 md:grid-cols-4">
+      <Image
+        src={brandLogoSrc()}
+        alt=""
+        width={220}
+        height={220}
+        unoptimized
+        className="pointer-events-none absolute -right-8 bottom-8 h-40 w-40 opacity-10"
+      />
+      <div className="container-page relative grid gap-10 py-14 md:grid-cols-4">
         <div className="md:col-span-2">
-          <p className="text-sm font-bold tracking-[0.16em]">DOLPHIN RETAIL</p>
-          <p className="mt-2 text-sm text-white/70">{company.tagline}</p>
-          <p className="mt-4 max-w-md text-sm leading-7 text-white/75">
-            Cửa hàng bán lẻ trực tiếp và cung ứng B2B. Một đầu mối từ sản phẩm
-            tiêu dùng đến nguyên liệu nhà máy — không qua sàn trung gian.
+          <BrandLockup tone="dark" />
+          <p className="mt-4 text-sm text-white/70">{company.retailLockup}</p>
+          <p className="mt-3 max-w-md text-sm leading-7 text-white/75">
+            Cửa hàng bán lẻ trực tiếp và cung ứng B2B thuộc hệ sinh thái{" "}
+            {company.parentBrand}. {company.parentTagline}.
+          </p>
+          <p className="mt-4 text-sm text-white/70">
+            Hotline / Zalo {company.phone}
+            <br />
+            {company.email}
+            <br />
+            <a
+              href={company.parentWebsite}
+              target="_blank"
+              rel="noreferrer"
+              className="text-white/80 underline-offset-4 hover:underline"
+            >
+              {company.parentHost}
+            </a>
           </p>
         </div>
         <div>
@@ -36,7 +61,7 @@ export function Footer() {
           </p>
           <div className="mt-4 flex flex-col gap-2 text-sm text-white/80">
             <Link href="/products/">Tất cả sản phẩm</Link>
-            <Link href="/sourcing/">Đặt hàng / B2B</Link>
+            <Link href="/sourcing/">Tìm nguồn / B2B RFQ</Link>
             <Link href="/orders/">Tra cứu đơn hàng</Link>
             <Link href="/cart/">Giỏ hàng</Link>
             <a href={company.zaloUrl} target="_blank" rel="noreferrer">
@@ -57,7 +82,7 @@ export function Footer() {
           </div>
         </div>
       </div>
-      <div className="border-t border-white/10">
+      <div className="relative border-t border-white/10">
         <div className="container-page flex flex-col gap-2 py-4 pr-16 text-xs text-white/60 md:flex-row md:justify-between md:pr-28">
           <p>
             {company.legalName} · MST {company.taxCode}

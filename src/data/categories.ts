@@ -12,7 +12,7 @@ export const categories: Category[] = [
       "Đồ dùng hằng ngày cho chó mèo: dây dắt, đồ chơi, vệ sinh và chăm sóc lông.",
     positioning: "Chăm sóc thú cưng mỗi ngày, bán trực tiếp bởi Dolphin.",
     image: "cat-pet-accessories.webp",
-    accent: "#3F5C4A",
+    accent: "#7C3AED",
   },
   {
     slug: "business-supplies",
@@ -25,7 +25,7 @@ export const categories: Category[] = [
       "Giấy in bill, tem mã vạch, băng keo và túi đóng gói cho cửa hàng, kho vận.",
     positioning: "Vật tư cửa hàng và đóng gói, sẵn kho cho shop vận hành.",
     image: "cat-business-supplies.webp",
-    accent: "#0B2545",
+    accent: "#5B21B6",
   },
   {
     slug: "industrial-supplies",
@@ -38,7 +38,7 @@ export const categories: Category[] = [
       "Hạt nhựa, màng PE và bảo hộ lao động theo lô — nhận báo giá theo nhu cầu.",
     positioning: "Nguyên liệu nhà máy và kho vận, báo giá theo lô.",
     image: "cat-industrial-supplies.webp",
-    accent: "#8A4B32",
+    accent: "#4C1D95",
   },
   {
     slug: "global-products",
@@ -51,7 +51,7 @@ export const categories: Category[] = [
       "Sản phẩm tiện ích từ nguồn Amazon, Taobao và đối tác nước ngoài, giao tại Việt Nam.",
     positioning: "Hàng quốc tế chọn lọc, một đầu mối Dolphin tại Việt Nam.",
     image: "cat-global-products.webp",
-    accent: "#555B63",
+    accent: "#7C3AED",
   },
 ];
 

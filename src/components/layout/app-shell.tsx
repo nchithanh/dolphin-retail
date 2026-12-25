@@ -4,9 +4,10 @@ import type { ReactNode } from "react";
 import { BottomNav } from "./bottom-nav";
 import { Footer } from "./footer";
 import { Header } from "./header";
-import { SearchOverlay } from "./search-overlay";
 import { ZaloButton } from "./zalo-button";
 import { CartDrawer } from "@/components/cart/cart-drawer";
+import { QuickViewDialog } from "@/components/product/quick-view-dialog";
+import { SearchCommand } from "@/components/search-command";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -17,7 +18,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <BottomNav />
       <ZaloButton />
       <CartDrawer />
-      <SearchOverlay />
+      <SearchCommand />
+      <QuickViewDialog />
     </>
   );
 }

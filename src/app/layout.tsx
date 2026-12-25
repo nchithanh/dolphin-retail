@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: "%s · DOLPHIN RETAIL",
   },
   description:
-    "Cửa hàng bán lẻ trực tiếp và cung ứng B2B đa ngành: thú cưng, vật tư kinh doanh, công nghiệp và hàng quốc tế chọn lọc.",
+    "DOLPHIN RETAIL · SHOP SMART. SOURCE BETTER. Cửa hàng bán lẻ trực tiếp và cung ứng B2B thuộc hệ sinh thái Dolphin.",
 };
 
 export default function RootLayout({

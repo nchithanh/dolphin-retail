@@ -12,3 +12,7 @@ export function productImageSrc(fileName: string): string {
 export function editorialImageSrc(fileName: string): string {
   return withBasePath(`/images/editorial/${fileName}`);
 }
+
+export function brandLogoSrc(): string {
+  return withBasePath("/images/brand/dolphin-logo.png");
+}
