@@ -40,6 +40,16 @@ export function RfqForm() {
     category: prefillProduct?.category ?? emptyForm.category,
     productRef: prefillProduct?.name ?? "",
   }));
+  const [prefilledSlug, setPrefilledSlug] = useState(productSlug);
+
+  if (prefilledSlug !== productSlug) {
+    setPrefilledSlug(productSlug);
+    setForm((current) => ({
+      ...current,
+      category: prefillProduct?.category ?? emptyForm.category,
+      productRef: prefillProduct?.name ?? "",
+    }));
+  }
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState<RfqRequest | null>(null);
   const historyRaw = useSyncExternalStore(

@@ -49,7 +49,7 @@ export function ProductDetail({
   }
 
   return (
-    <div className="container-page py-6 pb-28 md:py-10 md:pb-10">
+    <div className="container-page py-6 pb-40 md:py-10 md:pb-10">
       <p className="text-sm text-muted">
         <Link href="/products/">Sản phẩm</Link>
         <span className="mx-2">/</span>

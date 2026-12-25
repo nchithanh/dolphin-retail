@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "export:storefront": "tsx scripts/export-storefront-products.ts",
+    "prebuild": "tsx scripts/export-storefront-products.ts",
+    "predev": "tsx scripts/export-storefront-products.ts"
   },
   "dependencies": {
     "lucide-react": "^1.96.0",
@@ -22,6 +25,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   }
 }
