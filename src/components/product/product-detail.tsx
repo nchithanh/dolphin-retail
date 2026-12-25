@@ -1,14 +1,22 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Minus, Plus } from "lucide-react";
+import useEmblaCarousel from "embla-carousel-react";
+import { ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import { getCategory } from "@/data/categories";
 import { useCart } from "@/context/cart-context";
 import { useUi } from "@/context/ui-context";
 import { isQuoteOnly } from "@/lib/storefront";
 import type { StorefrontProduct } from "@/types/commerce";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
 import { Price } from "./price";
 import { ProductCard } from "./product-card";
 import { ProductImage } from "./product-image";
@@ -23,13 +31,27 @@ export function ProductDetail({
   const router = useRouter();
   const { addItem } = useCart();
   const { openCart } = useUi();
-  const [imageIndex, setImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [selected, setSelected] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       product.variants.map((variant) => [variant.id, variant.options[0]]),
     ),
   );
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: product.images.length > 1 });
+  const [imageIndex, setImageIndex] = useState(0);
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setImageIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    emblaApi.on("select", onSelect);
+    return () => {
+      emblaApi.off("select", onSelect);
+    };
+  }, [emblaApi, onSelect]);
 
   const category = getCategory(product.category);
   const quoteOnly = isQuoteOnly(product);
@@ -49,45 +71,71 @@ export function ProductDetail({
   }
 
   return (
-    <div className="container-page py-8 pb-48 md:py-12 md:pb-16">
+    <div className="container-page py-5 pb-48 md:py-12 md:pb-16">
       <p className="text-sm text-muted">
         <Link href="/products/">Sản phẩm</Link>
         <span className="mx-2">/</span>
         {category?.name}
       </p>
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-[1.05fr_0.95fr]">
-        <div>
-          <div className="overflow-hidden bg-stone">
-            <div className="aspect-[5/4] md:aspect-square">
-              <ProductImage
-                fileName={product.images[imageIndex] || product.images[0]}
-                alt={product.name}
-                priority
-              />
+      <div className="mt-4 grid gap-6 lg:mt-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
+        <div className="order-2 lg:order-1">
+          <div className="relative overflow-hidden bg-stone">
+            <div ref={emblaRef} className="overflow-hidden">
+              <div className="flex">
+                {product.images.map((image, index) => (
+                  <div key={image} className="min-w-0 flex-[0_0_100%]">
+                    <div className="aspect-[5/4] sm:aspect-square">
+                      <ProductImage
+                        fileName={image}
+                        alt={`${product.name} ${index + 1}`}
+                        priority={index === 0}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
-          {product.images.length > 1 ? (
-            <div className="mt-3 flex gap-3">
-              {product.images.map((image, index) => (
+            {product.images.length > 1 ? (
+              <>
                 <button
-                  key={image}
                   type="button"
-                  onClick={() => setImageIndex(index)}
-                  className={`h-20 w-20 overflow-hidden border bg-stone ${
-                    imageIndex === index ? "border-navy" : "border-line"
-                  }`}
+                  aria-label="Ảnh trước"
+                  onClick={() => emblaApi?.scrollPrev()}
+                  className="absolute left-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-white"
                 >
-                  <ProductImage fileName={image} alt={`${product.name} ${index + 1}`} />
+                  <ChevronLeft size={18} />
                 </button>
-              ))}
-            </div>
-          ) : null}
+                <button
+                  type="button"
+                  aria-label="Ảnh sau"
+                  onClick={() => emblaApi?.scrollNext()}
+                  className="absolute right-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-white"
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </>
+            ) : null}
+          </div>
+          <div className="mt-3 flex gap-3">
+            {product.images.map((image, index) => (
+              <button
+                key={image}
+                type="button"
+                onClick={() => emblaApi?.scrollTo(index)}
+                className={`h-20 w-20 overflow-hidden border bg-stone ${
+                  imageIndex === index ? "border-brand" : "border-line"
+                }`}
+              >
+                <ProductImage fileName={image} alt={`${product.name} ${index + 1}`} />
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="lg:sticky lg:top-32 lg:self-start">
-          <p className="eyebrow">{category?.shortName}</p>
-          <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-muted">
+        <div className="order-1 lg:order-2 lg:sticky lg:top-36 lg:self-start">
+          <Badge variant="tint">{category?.name}</Badge>
+          <p className="mt-3 text-xs font-medium uppercase tracking-[0.14em] text-muted">
             {product.sku}
           </p>
           <h1 className="headline mt-3 text-3xl md:text-4xl">{product.name}</h1>
@@ -98,7 +146,7 @@ export function ProductDetail({
 
           {product.variants.map((variant) => (
             <div key={variant.id} className="mt-6">
-              <p className="mb-2 text-sm font-medium text-navy">{variant.name}</p>
+              <p className="mb-2 text-sm font-medium text-foreground">{variant.name}</p>
               <div className="flex flex-wrap gap-2">
                 {variant.options.map((option) => (
                   <button
@@ -109,8 +157,8 @@ export function ProductDetail({
                     }
                     className={`border px-3 py-2 text-sm ${
                       selected[variant.id] === option
-                        ? "border-navy bg-navy text-white"
-                        : "border-line bg-transparent text-navy"
+                        ? "border-brand bg-brand text-white"
+                        : "border-line bg-white text-foreground"
                     }`}
                   >
                     {option}
@@ -122,8 +170,8 @@ export function ProductDetail({
 
           {!quoteOnly ? (
             <div className="mt-6 flex items-center gap-3">
-              <p className="text-sm font-medium text-navy">Số lượng</p>
-              <div className="inline-flex items-center border border-line">
+              <p className="text-sm font-medium text-foreground">Số lượng</p>
+              <div className="inline-flex items-center border border-line bg-white">
                 <button
                   type="button"
                   className="inline-flex h-11 w-11 items-center justify-center"
@@ -167,47 +215,46 @@ export function ProductDetail({
             )}
           </div>
 
-          <div className="mt-8 divide-y divide-line border-y border-line">
-            <InfoRow label="Thời gian giao" value={product.lead_time} />
-            <InfoRow label="Đổi trả" value={product.return_policy} />
-            <InfoRow
-              label="Bán bởi"
-              value="Dolphin Retail trực tiếp — một đầu mối bảo hành và hỗ trợ."
-            />
-          </div>
+          <Accordion type="single" collapsible className="mt-8 border-t border-line">
+            <AccordionItem value="specs">
+              <AccordionTrigger>Thông số</AccordionTrigger>
+              <AccordionContent>
+                <dl className="space-y-2">
+                  {product.specs.map((spec) => (
+                    <div key={spec.label} className="grid grid-cols-[140px_1fr] gap-3">
+                      <dt>{spec.label}</dt>
+                      <dd className="font-medium text-foreground">{spec.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="shipping">
+              <AccordionTrigger>Giao hàng</AccordionTrigger>
+              <AccordionContent>{product.lead_time}</AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="returns">
+              <AccordionTrigger>Đổi trả & bảo hành</AccordionTrigger>
+              <AccordionContent>
+                {product.return_policy} Dolphin Retail chịu trách nhiệm một đầu mối.
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </div>
       </div>
 
-      <section className="mt-14 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-        <div>
-          <h2 className="text-xl font-semibold tracking-[-0.02em] text-navy">
-            Mô tả sản phẩm
-          </h2>
-          <p className="mt-3 text-sm leading-7 text-muted">{product.description}</p>
-          <ul className="mt-4 space-y-2 text-sm text-navy">
-            {product.highlights.map((item) => (
-              <li key={item} className="border-l border-line pl-3">
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="border border-line">
-          <h2 className="border-b border-line px-5 py-4 text-xl font-semibold tracking-[-0.02em] text-navy">
-            Thông số
-          </h2>
-          <dl>
-            {product.specs.map((spec) => (
-              <div
-                key={spec.label}
-                className="grid grid-cols-[140px_1fr] gap-3 border-b border-line px-5 py-3 text-sm last:border-0"
-              >
-                <dt className="text-muted">{spec.label}</dt>
-                <dd className="font-medium text-navy">{spec.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+      <section className="mt-14">
+        <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">
+          Mô tả sản phẩm
+        </h2>
+        <p className="mt-3 max-w-3xl text-sm leading-7 text-muted">{product.description}</p>
+        <ul className="mt-4 space-y-2 text-sm text-foreground">
+          {product.highlights.map((item) => (
+            <li key={item} className="border-l-2 border-brand/40 pl-3">
+              {item}
+            </li>
+          ))}
+        </ul>
       </section>
 
       {related.length > 0 ? (
@@ -221,7 +268,7 @@ export function ProductDetail({
         </section>
       ) : null}
 
-      <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-[#FAFAF8] p-3 md:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-white p-3 md:hidden">
         <div className="mb-2">
           <Price product={product} />
         </div>
@@ -243,15 +290,6 @@ export function ProductDetail({
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-function InfoRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="py-4">
-      <p className="eyebrow">{label}</p>
-      <p className="mt-1 text-sm leading-6 text-navy">{value}</p>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
+import { toast } from "sonner";
 import { useCart } from "@/context/cart-context";
 import { formatVnd, generateOrderCode, isValidEmail, isValidPhone, isValidTaxCode } from "@/lib/format";
 import { getStorefrontProductBySlug } from "@/lib/storefront";
@@ -131,6 +132,7 @@ export default function CheckoutPage() {
     }
     setStorageRaw(STORAGE_KEYS.orders, JSON.stringify([created, ...existing]));
     clearCart();
+    toast.success("Đặt hàng thành công", { description: `Mã đơn ${created.code}` });
     setOrder(created);
   }
 

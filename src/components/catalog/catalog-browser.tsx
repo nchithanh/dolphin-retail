@@ -1,11 +1,25 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { SlidersHorizontal, X } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { SlidersHorizontal } from "lucide-react";
 import { categories } from "@/data/categories";
 import { getStorefrontProducts } from "@/lib/storefront";
 import { ProductCard } from "@/components/product/product-card";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { cn } from "@/lib/cn";
 import type { CategorySlug, OrderType } from "@/types/commerce";
 
@@ -20,6 +34,8 @@ const PRICE_RANGES = [
 ];
 
 export function CatalogBrowser() {
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const products = getStorefrontProducts();
   const urlQuery = searchParams.get("q") || "";
@@ -39,6 +55,14 @@ export function CatalogBrowser() {
     setSyncedParams({ q: urlQuery, category: urlCategory });
     setQuery(urlQuery);
     setCategory(urlCategory);
+  }
+
+  function syncUrl(nextQuery: string, nextCategory: CategorySlug | "all") {
+    const params = new URLSearchParams();
+    if (nextQuery.trim()) params.set("q", nextQuery.trim());
+    if (nextCategory !== "all") params.set("category", nextCategory);
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
 
   const filtered = useMemo(() => {
@@ -91,16 +115,46 @@ export function CatalogBrowser() {
   const filters = (
     <div className="space-y-5">
       <label className="block">
-        <span className="mb-2 block text-sm font-medium text-navy">Tìm kiếm</span>
+        <span className="mb-2 block text-sm font-medium text-foreground">Tìm kiếm</span>
         <input
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            const next = event.target.value;
+            setQuery(next);
+            syncUrl(next, category);
+          }}
           className="field"
           placeholder="Tên hoặc SKU"
         />
       </label>
       <div>
-        <p className="mb-2 text-sm font-medium text-navy">Hình thức</p>
+        <p className="mb-2 text-sm font-medium text-foreground">Danh mục</p>
+        <div className="flex flex-wrap gap-2">
+          <FilterChip
+            active={category === "all"}
+            onClick={() => {
+              setCategory("all");
+              syncUrl(query, "all");
+            }}
+          >
+            Tất cả
+          </FilterChip>
+          {categories.map((item) => (
+            <FilterChip
+              key={item.slug}
+              active={category === item.slug}
+              onClick={() => {
+                setCategory(item.slug);
+                syncUrl(query, item.slug);
+              }}
+            >
+              {item.shortName}
+            </FilterChip>
+          ))}
+        </div>
+      </div>
+      <div>
+        <p className="mb-2 text-sm font-medium text-foreground">Hình thức</p>
         <div className="flex flex-wrap gap-2">
           <FilterChip active={orderType === "all"} onClick={() => setOrderType("all")}>
             Tất cả
@@ -112,12 +166,12 @@ export function CatalogBrowser() {
             Mua ngay
           </FilterChip>
           <FilterChip active={orderType === "rfq"} onClick={() => setOrderType("rfq")}>
-            Yêu cầu báo giá
+            Báo giá B2B
           </FilterChip>
         </div>
       </div>
       <div>
-        <p className="mb-2 text-sm font-medium text-navy">Khoảng giá</p>
+        <p className="mb-2 text-sm font-medium text-foreground">Khoảng giá</p>
         <div className="flex flex-wrap gap-2">
           {PRICE_RANGES.map((item) => (
             <FilterChip
@@ -131,17 +185,18 @@ export function CatalogBrowser() {
         </div>
       </div>
       <label className="block">
-        <span className="mb-2 block text-sm font-medium text-navy">Sắp xếp</span>
-        <select
-          value={sort}
-          onChange={(event) => setSort(event.target.value as SortKey)}
-          className="field"
-        >
-          <option value="featured">Nổi bật trước</option>
-          <option value="price-asc">Giá tăng dần</option>
-          <option value="price-desc">Giá giảm dần</option>
-          <option value="name">Tên A–Z</option>
-        </select>
+        <span className="mb-2 block text-sm font-medium text-foreground">Sắp xếp</span>
+        <Select value={sort} onValueChange={(value) => setSort(value as SortKey)}>
+          <SelectTrigger>
+            <SelectValue placeholder="Sắp xếp" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="featured">Nổi bật trước</SelectItem>
+            <SelectItem value="price-asc">Giá tăng dần</SelectItem>
+            <SelectItem value="price-desc">Giá giảm dần</SelectItem>
+            <SelectItem value="name">Tên A–Z</SelectItem>
+          </SelectContent>
+        </Select>
       </label>
     </div>
   );
@@ -154,25 +209,35 @@ export function CatalogBrowser() {
           <h1 className="headline mt-2 text-3xl md:text-4xl">Sản phẩm</h1>
           <p className="mt-2 text-sm text-muted">{filtered.length} sản phẩm phù hợp</p>
         </div>
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          className="md:hidden"
           onClick={() => setSheetOpen(true)}
-          className="btn-secondary md:hidden"
         >
           <SlidersHorizontal size={16} />
           Lọc
-        </button>
+        </Button>
       </div>
 
       <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
-        <FilterChip active={category === "all"} onClick={() => setCategory("all")}>
+        <FilterChip
+          active={category === "all"}
+          onClick={() => {
+            setCategory("all");
+            syncUrl(query, "all");
+          }}
+        >
           Tất cả
         </FilterChip>
         {categories.map((item) => (
           <FilterChip
             key={item.slug}
             active={category === item.slug}
-            onClick={() => setCategory(item.slug)}
+            onClick={() => {
+              setCategory(item.slug);
+              syncUrl(query, item.slug);
+            }}
           >
             {item.tabLabel}
           </FilterChip>
@@ -184,7 +249,7 @@ export function CatalogBrowser() {
           {pills.map((pill) => (
             <span
               key={pill}
-              className="border border-line bg-stone px-3 py-1 text-xs font-medium text-navy"
+              className="border border-line bg-tint px-3 py-1 text-xs font-medium text-brand-deep"
             >
               {pill}
             </span>
@@ -192,9 +257,9 @@ export function CatalogBrowser() {
         </div>
       ) : null}
 
-      <div className="mt-8 grid gap-8 md:grid-cols-[240px_1fr]">
-        <aside className="hidden h-fit border border-line p-5 md:block">{filters}</aside>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
+      <div className="mt-8 grid gap-8 md:grid-cols-[260px_1fr]">
+        <aside className="hidden h-fit border border-line bg-white p-5 md:block">{filters}</aside>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-3 lg:gap-x-6">
           {filtered.map((product) => (
             <ProductCard key={product.slug} product={product} />
           ))}
@@ -207,30 +272,23 @@ export function CatalogBrowser() {
         </p>
       ) : null}
 
-      {sheetOpen ? (
-        <div className="fixed inset-0 z-50 flex items-end bg-navy/40 md:hidden">
-          <div className="max-h-[86vh] w-full overflow-y-auto border-t border-line bg-[#FAFAF8] p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-navy">Lọc & sắp xếp</h2>
-              <button
-                type="button"
-                onClick={() => setSheetOpen(false)}
-                className="inline-flex h-10 w-10 items-center justify-center hover:bg-stone"
-              >
-                <X size={18} />
-              </button>
-            </div>
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <SheetContent side="bottom" className="md:hidden">
+          <SheetHeader>
+            <SheetTitle>Lọc & sắp xếp</SheetTitle>
+          </SheetHeader>
+          <div className="overflow-y-auto px-5 py-4">
             {filters}
-            <button
+            <Button
               type="button"
+              className="mt-6 w-full"
               onClick={() => setSheetOpen(false)}
-              className="btn-primary mt-6 w-full"
             >
               Xem {filtered.length} sản phẩm
-            </button>
+            </Button>
           </div>
-        </div>
-      ) : null}
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
@@ -249,8 +307,10 @@ function FilterChip({
       type="button"
       onClick={onClick}
       className={cn(
-        "border px-3 py-2 text-sm",
-        active ? "border-navy bg-navy text-white" : "border-line bg-transparent text-navy",
+        "shrink-0 whitespace-nowrap border px-3 py-2 text-sm",
+        active
+          ? "border-brand bg-brand text-white"
+          : "border-line bg-white text-foreground",
       )}
     >
       {children}

@@ -2,81 +2,158 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { categories } from "@/data/categories";
 import { getStorefrontProducts } from "@/lib/storefront";
-import { ProductCard } from "@/components/product/product-card";
-import { cn } from "@/lib/cn";
+import { ProductRail } from "@/components/home/product-rail";
+import { EditorialImage } from "@/components/product/product-image";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { CategorySlug } from "@/types/commerce";
+
+const TABS: Array<{ id: CategorySlug | "all"; label: string }> = [
+  { id: "all", label: "Tất cả" },
+  { id: "pet-accessories", label: "Thú cưng" },
+  { id: "business-supplies", label: "Vật tư kinh doanh" },
+  { id: "industrial-supplies", label: "Công nghiệp B2B" },
+  { id: "global-products", label: "Hàng quốc tế" },
+];
 
 export function HomeMerchandising() {
   const products = getStorefrontProducts();
-  const [category, setCategory] = useState<CategorySlug | "all">("all");
+  const [tab, setTab] = useState<CategorySlug | "all">("all");
 
-  const visible = useMemo(() => {
-    const list =
-      category === "all"
-        ? products.filter((product) => product.featured)
-        : products.filter((product) => product.category === category);
-    return list;
-  }, [category, products]);
+  const featured = useMemo(() => {
+    if (tab === "all") return products.filter((product) => product.featured);
+    return products.filter((product) => product.category === tab);
+  }, [products, tab]);
 
-  return (
-    <section className="container-page py-16">
-      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="eyebrow">Tuyển chọn</p>
-          <h2 className="headline mt-2 text-3xl md:text-4xl">Sản phẩm tuyển chọn</h2>
-        </div>
-        <Link href="/products/" className="text-sm font-semibold text-navy">
-          Xem toàn bộ catalog
-        </Link>
-      </div>
-
-      <div className="mt-8 flex gap-2 overflow-x-auto pb-1">
-        <TabButton active={category === "all"} onClick={() => setCategory("all")}>
-          Tất cả
-        </TabButton>
-        {categories.map((item) => (
-          <TabButton
-            key={item.slug}
-            active={category === item.slug}
-            onClick={() => setCategory(item.slug)}
-          >
-            {item.tabLabel}
-          </TabButton>
-        ))}
-      </div>
-
-      <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-6">
-        {visible.map((product) => (
-          <ProductCard key={product.slug} product={product} />
-        ))}
-      </div>
-    </section>
+  const consumer = products.filter(
+    (product) =>
+      product.category === "pet-accessories" ||
+      product.category === "global-products",
   );
-}
+  const b2b = products.filter(
+    (product) =>
+      product.category === "business-supplies" ||
+      product.category === "industrial-supplies",
+  );
 
-function TabButton({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
+  const pet = categories.find((item) => item.slug === "pet-accessories");
+  const industrial = categories.find((item) => item.slug === "industrial-supplies");
+
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "shrink-0 border px-4 py-2 text-sm font-medium transition",
-        active
-          ? "border-navy bg-navy text-white"
-          : "border-line bg-transparent text-navy hover:border-navy",
-      )}
-    >
-      {children}
-    </button>
+    <>
+      <section className="container-page py-14">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="eyebrow">Sản phẩm nổi bật toàn cửa hàng</p>
+            <h2 className="headline mt-2 text-3xl">Chọn theo nhóm hàng</h2>
+          </div>
+          <Link href="/products/" className="text-sm font-semibold text-brand">
+            Xem toàn bộ catalog
+          </Link>
+        </div>
+
+        <Tabs
+          value={tab}
+          onValueChange={(value) => setTab(value as CategorySlug | "all")}
+          className="mt-6 md:pr-28"
+        >
+          <TabsList>
+            {TABS.map((item) => (
+              <TabsTrigger key={item.id} value={item.id}>
+                {tab === item.id ? (
+                  <motion.span
+                    layoutId="home-featured-tab"
+                    className="absolute inset-0 bg-brand"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                ) : (
+                  <span className="absolute inset-0 border border-line bg-white" />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+
+        <div className="mt-8">
+          <ProductRail products={featured} />
+        </div>
+      </section>
+
+      <section className="border-y border-line bg-white py-14">
+        <div className="container-page grid gap-8 lg:grid-cols-[280px_1fr] lg:items-start">
+          <Link
+            href="/products/?category=pet-accessories"
+            className="relative min-h-[280px] overflow-hidden bg-stone"
+          >
+            {pet ? (
+              <>
+                <div className="absolute inset-0">
+                  <EditorialImage fileName={pet.image} alt={pet.name} />
+                </div>
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent,rgba(24,16,41,0.82))]" />
+                <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em]">
+                    Khu vực Tiêu dùng & Quốc tế
+                  </p>
+                  <h2 className="mt-2 text-2xl font-semibold">
+                    Thú cưng + Hàng quốc tế chọn lọc
+                  </h2>
+                </div>
+              </>
+            ) : null}
+          </Link>
+          <div>
+            <p className="eyebrow">Kệ tiêu dùng</p>
+            <h3 className="headline mt-2 text-2xl">Đồ dùng nhà ở và thú cưng</h3>
+            <div className="mt-6">
+              <ProductRail products={consumer} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="container-page py-14">
+        <div className="grid gap-8 lg:grid-cols-[1fr_280px] lg:items-start">
+          <div>
+            <p className="eyebrow">Khu vực Kinh doanh & Công nghiệp B2B</p>
+            <h3 className="headline mt-2 text-2xl">
+              Vật tư cửa hàng + Hạt nhựa / Vật tư nhà máy
+            </h3>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-muted">
+              Giá sỉ minh bạch, xuất VAT và nhận tìm nguồn theo yêu cầu. Đơn báo
+              giá được Dolphin xử lý một đầu mối.
+            </p>
+            <div className="mt-6">
+              <ProductRail products={b2b} />
+            </div>
+            <Link href="/sourcing/" className="btn-primary mt-6">
+              Gửi yêu cầu báo giá / RFQ
+            </Link>
+          </div>
+          <Link
+            href="/products/?category=industrial-supplies"
+            className="relative min-h-[280px] overflow-hidden bg-stone"
+          >
+            {industrial ? (
+              <>
+                <div className="absolute inset-0">
+                  <EditorialImage fileName={industrial.image} alt={industrial.name} />
+                </div>
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent,rgba(24,16,41,0.82))]" />
+                <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em]">
+                    B2B Direct
+                  </p>
+                  <h2 className="mt-2 text-2xl font-semibold">Cung ứng nhà máy</h2>
+                </div>
+              </>
+            ) : null}
+          </Link>
+        </div>
+      </section>
+    </>
   );
 }

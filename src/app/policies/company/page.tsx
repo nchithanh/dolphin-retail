@@ -6,6 +6,8 @@ export const metadata = { title: "Thông tin doanh nghiệp" };
 export default function CompanyInfoPage() {
   const rows = [
     ["Tên thương mại", company.brand],
+    ["Hệ sinh thái", `${company.parentBrand} · ${company.parentTagline}`],
+    ["Website Dolphin", company.parentHost],
     ["Tên pháp lý", company.legalName],
     ["Người đại diện", company.representative],
     ["Mã số thuế", company.taxCode],

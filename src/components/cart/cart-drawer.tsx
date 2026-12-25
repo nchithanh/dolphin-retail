@@ -1,16 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { Minus, Plus, Trash2, X } from "lucide-react";
+import { Minus, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { useCart } from "@/context/cart-context";
 import { useUi } from "@/context/ui-context";
 import { FREE_SHIPPING_THRESHOLD } from "@/data/company";
 import { formatVnd } from "@/lib/format";
 import { getStorefrontProductBySlug } from "@/lib/storefront";
+import { BrandLockup } from "@/components/brand/brand-lockup";
 import { ProductImage } from "@/components/product/product-image";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 
 export function CartDrawer() {
-  const { cartOpen, closeCart } = useUi();
+  const { cartOpen, setCartOpen, closeCart } = useUi();
   const {
     items,
     subtotal,
@@ -21,30 +30,24 @@ export function CartDrawer() {
     removeItem,
   } = useCart();
 
-  if (!cartOpen) return null;
-
   const progress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-navy/40">
-      <button
-        type="button"
-        className="h-full flex-1"
-        aria-label="Đóng giỏ hàng"
-        onClick={closeCart}
-      />
-      <aside className="flex h-full w-full max-w-md flex-col bg-[#FAFAF8]">
-        <div className="flex items-center justify-between border-b border-line px-5 py-4">
-          <h2 className="text-lg font-semibold tracking-[-0.02em] text-navy">Giỏ hàng</h2>
-          <button
-            type="button"
-            onClick={closeCart}
-            className="inline-flex h-10 w-10 items-center justify-center hover:bg-stone"
-            aria-label="Đóng"
-          >
-            <X size={18} />
-          </button>
-        </div>
+    <Sheet
+      open={cartOpen}
+      onOpenChange={(open) => {
+        if (open) toast.dismiss();
+        setCartOpen(open);
+      }}
+    >
+      <SheetContent side="right" className="bg-white">
+        <SheetHeader>
+          <BrandLockup href="" size="sm" />
+          <SheetTitle className="mt-3">Giỏ hàng Dolphin</SheetTitle>
+          <SheetDescription>
+            Bán lẻ trực tiếp bởi Dolphin · Một đầu mối giao hàng và đổi trả.
+          </SheetDescription>
+        </SheetHeader>
 
         <div className="border-b border-line px-5 py-4">
           <p className="text-sm text-muted">
@@ -52,8 +55,11 @@ export function CartDrawer() {
               ? `Mua thêm ${formatVnd(freeShippingRemaining)} để được miễn phí giao hàng.`
               : "Đơn của bạn đã được miễn phí giao hàng."}
           </p>
-          <div className="mt-2 h-px overflow-hidden bg-line">
-            <div className="h-full bg-navy transition-all" style={{ width: `${progress}%` }} />
+          <div className="mt-2 h-1.5 overflow-hidden bg-tint">
+            <div
+              className="h-full bg-brand transition-all"
+              style={{ width: `${progress}%` }}
+            />
           </div>
         </div>
 
@@ -70,7 +76,7 @@ export function CartDrawer() {
                     <ProductImage fileName={product.images[0]} alt={product.name} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold text-navy">
+                    <p className="truncate text-sm font-semibold text-foreground">
                       {product.name}
                     </p>
                     {item.variantLabel ? (
@@ -128,18 +134,18 @@ export function CartDrawer() {
               {shippingFee === 0 ? "Miễn phí" : formatVnd(shippingFee)}
             </span>
           </div>
-          <div className="flex justify-between font-semibold text-navy">
+          <div className="flex justify-between font-semibold text-foreground">
             <span>Tổng cộng</span>
             <span className="tabular-price">{formatVnd(total)}</span>
           </div>
           <Link href="/checkout/" onClick={closeCart} className="btn-primary w-full">
-            Thanh toán
+            Tiến hành thanh toán
           </Link>
           <Link href="/cart/" onClick={closeCart} className="btn-secondary w-full">
-            Xem giỏ hàng
+            Xem giỏ hàng đầy đủ
           </Link>
         </div>
-      </aside>
-    </div>
+      </SheetContent>
+    </Sheet>
   );
 }
