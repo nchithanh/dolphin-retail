@@ -25,7 +25,7 @@ export default function CompanyInfoPage() {
         thương mại điện tử Việt Nam. Đây là dữ liệu giới thiệu cửa hàng mẫu
         Dolphin Retail.
       </p>
-      <dl className="divide-y divide-line overflow-hidden rounded-2xl ring-1 ring-line">
+      <dl className="divide-y divide-line border border-line">
         {rows.map(([label, value]) => (
           <div key={label} className="grid gap-1 px-4 py-3 md:grid-cols-[220px_1fr]">
             <dt className="font-medium text-navy">{label}</dt>

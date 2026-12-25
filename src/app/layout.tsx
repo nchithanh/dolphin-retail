@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: "%s · DOLPHIN RETAIL",
   },
   description:
-    "Cửa hàng bán lẻ và nguồn hàng đa ngành cho khách cá nhân và doanh nghiệp tại Việt Nam.",
+    "Cửa hàng bán lẻ trực tiếp và cung ứng B2B đa ngành: thú cưng, vật tư kinh doanh, công nghiệp và hàng quốc tế chọn lọc.",
 };
 
 export default function RootLayout({
@@ -27,7 +27,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="vi" className={`${beVietnam.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans">
+      <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
         <Providers>
           <AppShell>{children}</AppShell>
         </Providers>

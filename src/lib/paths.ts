@@ -8,3 +8,7 @@ export function withBasePath(path: string): string {
 export function productImageSrc(fileName: string): string {
   return withBasePath(`/images/products/${fileName}`);
 }
+
+export function editorialImageSrc(fileName: string): string {
+  return withBasePath(`/images/editorial/${fileName}`);
+}

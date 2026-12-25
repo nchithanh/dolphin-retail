@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
     "export:storefront": "tsx scripts/export-storefront-products.ts",
     "prebuild": "tsx scripts/export-storefront-products.ts",
     "predev": "tsx scripts/export-storefront-products.ts"

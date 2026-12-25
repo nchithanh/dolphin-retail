@@ -138,8 +138,8 @@ export default function CheckoutPage() {
     return (
       <div className="container-page py-10">
         <div className="surface mx-auto max-w-2xl p-6 md:p-8">
-          <p className="text-sm font-semibold text-teal">Đặt hàng thành công</p>
-          <h1 className="mt-2 text-3xl font-semibold text-navy">
+          <p className="eyebrow text-navy">Đặt hàng thành công</p>
+          <h1 className="headline mt-2 text-3xl">
             Mã đơn{" "}
             <span className="whitespace-nowrap">{order.code}</span>
           </h1>
@@ -163,7 +163,7 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="container-page py-16 text-center">
-        <h1 className="text-3xl font-semibold text-navy">Chưa có sản phẩm để thanh toán</h1>
+        <h1 className="headline text-3xl">Chưa có sản phẩm để thanh toán</h1>
         <Link href="/products/" className="btn-primary mt-6">
           Xem sản phẩm
         </Link>
@@ -174,7 +174,7 @@ export default function CheckoutPage() {
   return (
     <div className="container-page grid gap-6 py-8 lg:grid-cols-[1.15fr_0.85fr]">
       <form onSubmit={onSubmit} className="space-y-4">
-        <h1 className="text-3xl font-semibold text-navy">Thanh toán</h1>
+        <h1 className="headline text-3xl md:text-4xl">Thanh toán</h1>
         <section className="surface grid gap-4 p-5">
           <h2 className="font-semibold text-navy">Thông tin nhận hàng</h2>
           <Field label="Họ tên" value={form.customerName} error={errors.customerName} onChange={(value) => update("customerName", value)} />
@@ -211,7 +211,7 @@ export default function CheckoutPage() {
             { id: "bank_transfer", label: "Chuyển khoản ngân hàng" },
             { id: "b2b_net", label: "Công nợ doanh nghiệp (Net terms)" },
           ].map((method) => (
-            <label key={method.id} className="flex items-center gap-3 rounded-2xl bg-sand px-4 py-3 text-sm">
+            <label key={method.id} className="flex items-center gap-3 border border-line bg-stone px-4 py-3 text-sm">
               <input
                 type="radio"
                 name="payment"
@@ -276,7 +276,7 @@ function Field({
     <label className="block">
       <span className="mb-2 block text-sm font-medium text-navy">{label}</span>
       <input className="field" value={value} onChange={(event) => onChange(event.target.value)} />
-      {error ? <span className="mt-1 block text-xs text-amber">{error}</span> : null}
+      {error ? <span className="mt-1 block text-xs text-terracotta">{error}</span> : null}
     </label>
   );
 }

@@ -118,10 +118,8 @@ export function RfqForm() {
   return (
     <div className="container-page grid gap-8 py-8 lg:grid-cols-[1.1fr_0.9fr]">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal">
-          Báo giá B2B
-        </p>
-        <h1 className="mt-2 text-3xl font-semibold text-navy">
+        <p className="eyebrow">Đặt hàng / B2B</p>
+        <h1 className="headline mt-2 text-3xl md:text-4xl">
           Gửi yêu cầu nguồn hàng
         </h1>
         <p className="mt-3 max-w-xl text-sm leading-7 text-muted">
@@ -131,8 +129,8 @@ export function RfqForm() {
 
         {submitted ? (
           <div className="surface mt-6 p-6">
-            <p className="text-sm font-semibold text-teal">Đã nhận yêu cầu</p>
-            <h2 className="mt-2 text-2xl font-semibold text-navy">
+            <p className="eyebrow text-emerald">Đã nhận yêu cầu</p>
+            <h2 className="headline mt-2 text-2xl">
               Mã báo giá{" "}
               <span className="whitespace-nowrap">{submitted.code}</span>
             </h2>
@@ -226,6 +224,26 @@ export function RfqForm() {
       </div>
 
       <aside className="space-y-4">
+        <div className="border border-line bg-navy p-5 text-white">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
+            Quy trình 3 bước
+          </p>
+          <ol className="mt-4 space-y-4">
+            {[
+              ["01", "Gửi nhu cầu", "Link Amazon/Taobao/1688 hoặc quy cách nhà máy."],
+              ["02", "Nhận báo giá", "Giá, MOQ, chứng từ và lịch giao dự kiến."],
+              ["03", "Chốt đơn", "Dolphin điều phối nguồn hàng và giao tại Việt Nam."],
+            ].map(([step, title, text]) => (
+              <li key={step}>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
+                  {step}
+                </p>
+                <p className="mt-1 font-semibold">{title}</p>
+                <p className="mt-1 text-sm leading-6 text-white/70">{text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
         <div className="surface p-5">
           <h2 className="text-lg font-semibold text-navy">Yêu cầu gần đây</h2>
           {history.length === 0 ? (
@@ -235,7 +253,7 @@ export function RfqForm() {
           ) : (
             <ul className="mt-4 space-y-3">
               {history.map((item) => (
-                <li key={item.code} className="rounded-2xl bg-sand p-4">
+                <li key={item.code} className="border border-line bg-stone p-4">
                   <p className="text-sm font-semibold text-navy">{item.code}</p>
                   <p className="mt-1 text-sm text-muted">{item.productRef}</p>
                   <p className="mt-1 text-xs text-muted">
@@ -270,7 +288,7 @@ function Field({
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />
-      {error ? <span className="mt-1 block text-xs text-amber">{error}</span> : null}
+      {error ? <span className="mt-1 block text-xs text-terracotta">{error}</span> : null}
     </label>
   );
 }

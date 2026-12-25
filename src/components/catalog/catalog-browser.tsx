@@ -96,26 +96,9 @@ export function CatalogBrowser() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           className="field"
-          placeholder="Tên sản phẩm hoặc SKU"
+          placeholder="Tên hoặc SKU"
         />
       </label>
-      <div>
-        <p className="mb-2 text-sm font-medium text-navy">Danh mục</p>
-        <div className="flex flex-wrap gap-2">
-          <FilterChip active={category === "all"} onClick={() => setCategory("all")}>
-            Tất cả
-          </FilterChip>
-          {categories.map((item) => (
-            <FilterChip
-              key={item.slug}
-              active={category === item.slug}
-              onClick={() => setCategory(item.slug)}
-            >
-              {item.shortName}
-            </FilterChip>
-          ))}
-        </div>
-      </div>
       <div>
         <p className="mb-2 text-sm font-medium text-navy">Hình thức</p>
         <div className="flex flex-wrap gap-2">
@@ -164,13 +147,11 @@ export function CatalogBrowser() {
   );
 
   return (
-    <div className="container-page py-8">
+    <div className="container-page py-10">
       <div className="flex items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal">
-            Catalog
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold text-navy">Sản phẩm</h1>
+          <p className="eyebrow">Catalog trực tiếp</p>
+          <h1 className="headline mt-2 text-3xl md:text-4xl">Sản phẩm</h1>
           <p className="mt-2 text-sm text-muted">{filtered.length} sản phẩm phù hợp</p>
         </div>
         <button
@@ -183,12 +164,27 @@ export function CatalogBrowser() {
         </button>
       </div>
 
+      <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
+        <FilterChip active={category === "all"} onClick={() => setCategory("all")}>
+          Tất cả
+        </FilterChip>
+        {categories.map((item) => (
+          <FilterChip
+            key={item.slug}
+            active={category === item.slug}
+            onClick={() => setCategory(item.slug)}
+          >
+            {item.tabLabel}
+          </FilterChip>
+        ))}
+      </div>
+
       {pills.length > 0 ? (
         <div className="mt-4 flex flex-wrap gap-2">
           {pills.map((pill) => (
             <span
               key={pill}
-              className="rounded-full bg-white px-3 py-1 text-xs font-medium text-navy ring-1 ring-line"
+              className="border border-line bg-stone px-3 py-1 text-xs font-medium text-navy"
             >
               {pill}
             </span>
@@ -196,9 +192,9 @@ export function CatalogBrowser() {
         </div>
       ) : null}
 
-      <div className="mt-6 grid gap-6 md:grid-cols-[260px_1fr]">
-        <aside className="surface hidden h-fit p-5 md:block">{filters}</aside>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
+      <div className="mt-8 grid gap-8 md:grid-cols-[240px_1fr]">
+        <aside className="hidden h-fit border border-line p-5 md:block">{filters}</aside>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
           {filtered.map((product) => (
             <ProductCard key={product.slug} product={product} />
           ))}
@@ -213,13 +209,13 @@ export function CatalogBrowser() {
 
       {sheetOpen ? (
         <div className="fixed inset-0 z-50 flex items-end bg-navy/40 md:hidden">
-          <div className="max-h-[86vh] w-full overflow-y-auto rounded-t-3xl bg-white p-5">
+          <div className="max-h-[86vh] w-full overflow-y-auto border-t border-line bg-[#FAFAF8] p-5">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-semibold text-navy">Lọc & sắp xếp</h2>
               <button
                 type="button"
                 onClick={() => setSheetOpen(false)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-sand"
+                className="inline-flex h-10 w-10 items-center justify-center hover:bg-stone"
               >
                 <X size={18} />
               </button>
@@ -253,8 +249,8 @@ function FilterChip({
       type="button"
       onClick={onClick}
       className={cn(
-        "rounded-full px-3 py-2 text-sm",
-        active ? "bg-navy text-white" : "bg-sand text-navy",
+        "border px-3 py-2 text-sm",
+        active ? "border-navy bg-navy text-white" : "border-line bg-transparent text-navy",
       )}
     >
       {children}

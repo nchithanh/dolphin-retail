@@ -22,21 +22,22 @@ export default function CartPage() {
   const progress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
 
   return (
-    <div className="container-page py-8">
-      <h1 className="text-3xl font-semibold text-navy">Giỏ hàng</h1>
-      <div className="surface mt-6 p-5">
+    <div className="container-page py-10">
+      <p className="eyebrow">Giỏ hàng</p>
+      <h1 className="headline mt-2 text-3xl md:text-4xl">Đơn hàng của bạn</h1>
+      <div className="mt-6 border border-line p-5">
         <p className="text-sm text-muted">
           {freeShippingRemaining > 0
             ? `Mua thêm ${formatVnd(freeShippingRemaining)} để được miễn phí giao hàng.`
             : "Đơn của bạn đã được miễn phí giao hàng."}
         </p>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-sand">
-          <div className="h-full rounded-full bg-teal" style={{ width: `${progress}%` }} />
+        <div className="mt-2 h-px overflow-hidden bg-line">
+          <div className="h-full bg-navy" style={{ width: `${progress}%` }} />
         </div>
       </div>
 
       {items.length === 0 ? (
-        <div className="surface mt-6 p-8 text-center">
+        <div className="mt-6 border border-line p-8 text-center">
           <p className="text-muted">Giỏ hàng đang trống.</p>
           <Link href="/products/" className="btn-primary mt-5">
             Tiếp tục mua sắm
@@ -51,9 +52,9 @@ export default function CartPage() {
               return (
                 <div
                   key={`${item.slug}-${item.variantLabel || ""}`}
-                  className="surface flex gap-4 p-4"
+                  className="flex gap-4 border border-line p-4"
                 >
-                  <div className="h-24 w-24 overflow-hidden rounded-2xl bg-sand">
+                  <div className="h-24 w-24 overflow-hidden bg-stone">
                     <ProductImage fileName={product.images[0]} alt={product.name} />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -66,21 +67,23 @@ export default function CartPage() {
                     {item.variantLabel ? (
                       <p className="text-sm text-muted">{item.variantLabel}</p>
                     ) : null}
-                    <p className="mt-1 text-sm">{formatVnd(product.selling_price)}</p>
+                    <p className="tabular-price mt-1 text-sm">
+                      {formatVnd(product.selling_price)}
+                    </p>
                     <div className="mt-3 flex items-center gap-2">
                       <button
                         type="button"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line"
+                        className="inline-flex h-9 w-9 items-center justify-center border border-line"
                         onClick={() =>
                           updateQuantity(item.slug, item.quantity - 1, item.variantLabel)
                         }
                       >
                         <Minus size={14} />
                       </button>
-                      <span>{item.quantity}</span>
+                      <span className="tabular-price">{item.quantity}</span>
                       <button
                         type="button"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line"
+                        className="inline-flex h-9 w-9 items-center justify-center border border-line"
                         onClick={() =>
                           updateQuantity(item.slug, item.quantity + 1, item.variantLabel)
                         }
@@ -100,18 +103,20 @@ export default function CartPage() {
               );
             })}
           </div>
-          <aside className="surface h-fit p-5">
+          <aside className="h-fit border border-line p-5">
             <div className="flex justify-between text-sm">
               <span className="text-muted">Tạm tính</span>
-              <span>{formatVnd(subtotal)}</span>
+              <span className="tabular-price">{formatVnd(subtotal)}</span>
             </div>
             <div className="mt-2 flex justify-between text-sm">
               <span className="text-muted">Phí giao hàng</span>
-              <span>{shippingFee === 0 ? "Miễn phí" : formatVnd(shippingFee)}</span>
+              <span className="tabular-price">
+                {shippingFee === 0 ? "Miễn phí" : formatVnd(shippingFee)}
+              </span>
             </div>
             <div className="mt-4 flex justify-between text-lg font-semibold text-navy">
               <span>Tổng cộng</span>
-              <span>{formatVnd(total)}</span>
+              <span className="tabular-price">{formatVnd(total)}</span>
             </div>
             <Link href="/checkout/" className="btn-primary mt-5 w-full">
               Thanh toán
