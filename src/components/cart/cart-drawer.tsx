@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useCart } from "@/context/cart-context";
 import { useUi } from "@/context/ui-context";
 import { FREE_SHIPPING_THRESHOLD } from "@/data/company";
+import { unitPriceForCartLine } from "@/lib/catalog-meta";
 import { formatVnd } from "@/lib/format";
 import { catalogService } from "@/services/catalog.service";
 import { BrandLockup } from "@/components/brand/brand-lockup";
@@ -78,6 +79,7 @@ export function CartDrawer() {
             items.map((item) => {
               const product = catalogService.getProductBySlugSync(item.slug);
               if (!product || product.selling_price === null) return null;
+              const unitPrice = unitPriceForCartLine(product, items, item.slug) ?? product.selling_price;
               return (
                 <div key={`${item.slug}-${item.variantLabel || ""}`} className="flex gap-3">
                   <div className="h-20 w-20 overflow-hidden bg-stone">
@@ -91,7 +93,7 @@ export function CartDrawer() {
                       <p className="text-xs text-muted">{item.variantLabel}</p>
                     ) : null}
                     <p className="tabular-price mt-1 text-sm font-medium">
-                      {formatVnd(product.selling_price)}
+                      {formatVnd(unitPrice)}
                     </p>
                     <div className="mt-2 flex items-center gap-2">
                       <button

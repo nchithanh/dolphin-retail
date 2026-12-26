@@ -40,7 +40,7 @@ export const seedOrders: CustomerOrder[] = [
       {
         status: "confirmed",
         label: "Đã xác nhận",
-        detail: "Đơn hàng nội địa đã được Dolphin Retail tiếp nhận.",
+        detail: "Đơn hàng nội địa đã được Dolphin Mart tiếp nhận.",
         at: "2026-01-08T09:25:00+07:00",
         done: true,
       },
@@ -219,12 +219,13 @@ export const seedGlobalOrders: GlobalOrderRequest[] = [
     currency: "VND",
     productPriceInput: 549000,
     productPriceVnd: 549000,
-    serviceFee: 180000,
+    serviceFee: 120000,
+    intlShippingFee: 150000,
     customsFee: 65880,
-    estimatedTotal: 794880,
+    estimatedTotal: 884880,
     depositRate: 0.5,
-    depositAmount: 397440,
-    remainingAmount: 397440,
+    depositAmount: 442440,
+    remainingAmount: 442440,
     timeline: [
       {
         status: "deposit_pending",
@@ -289,7 +290,9 @@ export const seedRfqs: RfqRequest[] = [
     quantity: "80 bao",
     needCoCq: true,
     needVat: true,
+    specRequirements: "HDPE virgin, MFI 0,3–0,8, CO/CQ theo lô.",
     targetDate: "2026-03-20",
+    deliveryLocation: "Kho Bình Dương",
     notes: "Cần CO/CQ theo lô, giao kho Bình Dương.",
     productSlug: "hat-nhua-hdpe-nguyen-sinh-25kg",
     timeline: [

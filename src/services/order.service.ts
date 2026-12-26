@@ -6,6 +6,7 @@ import {
   generateRfqCode,
   sleep,
 } from "@/lib/format";
+import { unitPriceForCartLine } from "@/lib/catalog-meta";
 import { estimateGlobalOrder, splitDeposit } from "@/lib/global-estimate";
 import { getStorageRaw, setStorageRaw } from "@/lib/local-store";
 import { STORAGE_KEYS } from "@/lib/storage";
@@ -64,7 +65,9 @@ export type RfqInput = {
   quantity: string;
   needCoCq: boolean;
   needVat: boolean;
+  specRequirements: string;
   targetDate: string;
+  deliveryLocation: string;
   notes: string;
   productSlug?: string;
 };
@@ -96,7 +99,7 @@ function domesticTimeline(): CustomerOrder["timeline"] {
     {
       status: "confirmed",
       label: "Đã xác nhận",
-      detail: "Dolphin Retail đã tiếp nhận đơn hàng nội địa của bạn.",
+      detail: "Dolphin Mart đã tiếp nhận đơn hàng nội địa của bạn.",
       at: now,
       done: true,
     },
@@ -215,7 +218,7 @@ export const orderService = {
           slug: product.slug,
           name: product.name,
           quantity: item.quantity,
-          unitPrice: product.selling_price,
+          unitPrice: unitPriceForCartLine(product, input.items, item.slug) ?? product.selling_price,
           variantLabel: item.variantLabel,
         };
       })
@@ -279,6 +282,7 @@ export const orderService = {
       productPriceInput: input.productPriceInput,
       productPriceVnd: estimate.productPriceVnd,
       serviceFee: estimate.serviceFee,
+      intlShippingFee: estimate.intlShippingFee,
       customsFee: estimate.customsFee,
       estimatedTotal: estimate.estimatedTotal,
       depositRate: input.depositRate,
@@ -311,7 +315,9 @@ export const orderService = {
       quantity: input.quantity,
       needCoCq: input.needCoCq,
       needVat: input.needVat,
+      specRequirements: input.specRequirements,
       targetDate: input.targetDate,
+      deliveryLocation: input.deliveryLocation,
       notes: input.notes,
       productSlug: input.productSlug,
       timeline: rfqTimeline(),
@@ -331,7 +337,10 @@ export const orderService = {
     return mergeByCode(
       readSaved<GlobalOrderRequest>(STORAGE_KEYS.globalOrders),
       seedGlobalOrders,
-    );
+    ).map((item) => ({
+      ...item,
+      intlShippingFee: item.intlShippingFee ?? 0,
+    }));
   },
 
   listRfqs(): RfqRequest[] {
@@ -339,6 +348,8 @@ export const orderService = {
       ...item,
       kind: "rfq" as const,
       timeline: item.timeline ?? rfqTimeline(),
+      specRequirements: item.specRequirements ?? "",
+      deliveryLocation: item.deliveryLocation ?? "",
     }));
   },
 

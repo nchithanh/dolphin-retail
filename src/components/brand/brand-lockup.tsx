@@ -12,9 +12,9 @@ type BrandLockupProps = {
 };
 
 const SIZE = {
-  sm: { logo: 36, word: "text-[12px]", sub: "text-[10px]" },
-  md: { logo: 44, word: "text-[13px]", sub: "text-[10px]" },
-  lg: { logo: 56, word: "text-base", sub: "text-[11px]" },
+  sm: { logo: 32, word: "text-[12px]", sub: "text-[10px]" },
+  md: { logo: 38, word: "text-[13px]", sub: "text-[10px]" },
+  lg: { logo: 48, word: "text-base", sub: "text-[11px]" },
 };
 
 export function BrandLockup({
@@ -26,10 +26,10 @@ export function BrandLockup({
 }: BrandLockupProps) {
   const scale = SIZE[size];
   const content = (
-    <span className={cn("flex min-w-0 items-center gap-2.5", className)}>
+    <span className={cn("flex min-w-0 items-center gap-2", className)}>
       <Image
         src={brandLogoSrc()}
-        alt="Dolphin"
+        alt="Dolphin Mart"
         width={scale.logo}
         height={scale.logo}
         unoptimized
@@ -39,22 +39,22 @@ export function BrandLockup({
       <span className="min-w-0 leading-none">
         <span
           className={cn(
-            "block truncate font-bold tracking-[0.16em]",
+            "block truncate font-bold tracking-[0.14em]",
             scale.word,
             tone === "dark" ? "text-white" : "text-foreground",
           )}
         >
-          DOLPHIN
+          DOLPHIN MART
         </span>
         {showRetail ? (
           <span
             className={cn(
-              "mt-1 block truncate font-medium tracking-[0.22em]",
+              "mt-1 block truncate font-medium tracking-[0.04em]",
               scale.sub,
               tone === "dark" ? "text-white/70" : "text-brand",
             )}
           >
-            RETAIL
+            vận hành bởi Dolphin Software
           </span>
         ) : null}
       </span>
@@ -63,7 +63,7 @@ export function BrandLockup({
 
   if (!href) return content;
   return (
-    <Link href={href} className="min-w-0" aria-label="DOLPHIN RETAIL">
+    <Link href={href} className="min-w-0" aria-label="DOLPHIN MART">
       {content}
     </Link>
   );

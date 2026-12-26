@@ -23,6 +23,18 @@ export type ProductVariant = {
   options: string[];
 };
 
+export type PriceTier = {
+  minQty: number;
+  maxQty: number | null;
+  unitPrice: number;
+};
+
+export type StockStatus = "in_stock" | "low_stock" | "preorder" | "quote";
+
+export type LeadTimeBucket = "1-3" | "4-7" | "7-15" | "2-4w";
+
+export type SupplyChannel = "domestic" | "amazon" | "b2b";
+
 export type InternalProduct = {
   id: string;
   sku: string;
@@ -48,7 +60,15 @@ export type InternalProduct = {
   commission_rate: number | null;
   selling_price: number | null;
   compare_at_price: number | null;
+  price_tiers: PriceTier[];
+  stock_status: StockStatus;
+  stock_qty: number | null;
+  origin: string;
+  vat_invoice: boolean;
+  warranty: string;
   lead_time: string;
+  lead_time_bucket: LeadTimeBucket;
+  supply_channel: SupplyChannel;
   return_policy: string;
 };
 
@@ -163,6 +183,7 @@ export type GlobalOrderRequest = {
   productPriceInput: number;
   productPriceVnd: number;
   serviceFee: number;
+  intlShippingFee: number;
   customsFee: number;
   estimatedTotal: number;
   depositRate: GlobalDepositRate;
@@ -189,7 +210,9 @@ export type RfqRequest = {
   quantity: string;
   needCoCq: boolean;
   needVat: boolean;
+  specRequirements: string;
   targetDate: string;
+  deliveryLocation: string;
   notes: string;
   productSlug?: string;
   timeline: OrderTimelineEvent[];

@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Toaster } from "sonner";
 import { CartProvider } from "@/context/cart-context";
+import { CompareProvider, useCompare } from "@/context/compare-context";
 import { UiProvider } from "@/context/ui-context";
 
 function isProductDetailPath(pathname: string) {
@@ -13,6 +14,7 @@ function isProductDetailPath(pathname: string) {
 function StorefrontToaster() {
   const pathname = usePathname();
   const productDetail = isProductDetailPath(pathname);
+  const compareOpen = useCompare().slugs.length > 0;
   const [compactViewport, setCompactViewport] = useState(false);
 
   useEffect(() => {
@@ -24,8 +26,12 @@ function StorefrontToaster() {
   }, []);
 
   const compactBottom = productDetail
-    ? "calc(188px + env(safe-area-inset-bottom, 0px))"
-    : "calc(88px + env(safe-area-inset-bottom, 0px))";
+    ? compareOpen
+      ? "calc(220px + env(safe-area-inset-bottom, 0px))"
+      : "calc(188px + env(safe-area-inset-bottom, 0px))"
+    : compareOpen
+      ? "calc(136px + env(safe-area-inset-bottom, 0px))"
+      : "calc(88px + env(safe-area-inset-bottom, 0px))";
 
   return (
     <Toaster
@@ -48,10 +54,12 @@ function StorefrontToaster() {
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <CartProvider>
-      <UiProvider>
-        {children}
-        <StorefrontToaster />
-      </UiProvider>
+      <CompareProvider>
+        <UiProvider>
+          {children}
+          <StorefrontToaster />
+        </UiProvider>
+      </CompareProvider>
     </CartProvider>
   );
 }

@@ -1,22 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import useEmblaCarousel from "embla-carousel-react";
-import { ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { getCategory } from "@/data/categories";
 import { useCart } from "@/context/cart-context";
+import { useCompare } from "@/context/compare-context";
 import { useUi } from "@/context/ui-context";
+import {
+  STOCK_STATUS_LABEL,
+  SUPPLY_CHANNEL_LABEL,
+  formatTierRange,
+  supplyChannelOf,
+  unitPriceForQuantity,
+} from "@/lib/catalog-meta";
+import { formatVnd } from "@/lib/format";
 import { isGlobalOrder, isQuoteOnly } from "@/lib/storefront";
 import type { StorefrontProduct } from "@/types/commerce";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Badge } from "@/components/ui/badge";
 import { Price } from "./price";
 import { ProductCard } from "./product-card";
 import { ProductImage } from "./product-image";
@@ -31,27 +32,11 @@ export function ProductDetail({
   const router = useRouter();
   const { addItem } = useCart();
   const { openCart } = useUi();
-  const [quantity, setQuantity] = useState(1);
+  const compare = useCompare();
+  const [quantity, setQuantity] = useState(Math.max(1, product.moq > 1 && product.orderType === "buy_now" ? 1 : 1));
   const [selected, setSelected] = useState<Record<string, string>>(() =>
-    Object.fromEntries(
-      product.variants.map((variant) => [variant.id, variant.options[0]]),
-    ),
+    Object.fromEntries(product.variants.map((variant) => [variant.id, variant.options[0]])),
   );
-  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: product.images.length > 1 });
-  const [imageIndex, setImageIndex] = useState(0);
-
-  const onSelect = useCallback(() => {
-    if (!emblaApi) return;
-    setImageIndex(emblaApi.selectedScrollSnap());
-  }, [emblaApi]);
-
-  useEffect(() => {
-    if (!emblaApi) return;
-    emblaApi.on("select", onSelect);
-    return () => {
-      emblaApi.off("select", onSelect);
-    };
-  }, [emblaApi, onSelect]);
 
   const category = getCategory(product.category);
   const quoteOnly = isQuoteOnly(product);
@@ -74,95 +59,74 @@ export function ProductDetail({
     if (added) router.push("/checkout/");
   }
 
+  const facts = [
+    ["Mã SKU", product.sku],
+    ["Đơn vị tính", product.unit],
+    ["MOQ", `${product.moq} ${product.unit}`],
+    ["Tình trạng hàng", `${STOCK_STATUS_LABEL[product.stock_status]}${product.stock_qty !== null ? ` · ${product.stock_qty}` : ""}`],
+    ["Thời gian giao", product.lead_time],
+    ["Hình thức cung ứng", SUPPLY_CHANNEL_LABEL[supplyChannelOf(product)]],
+    ["Xuất xứ", product.origin],
+    ["Bảo hành", product.warranty],
+    ["Đổi trả", product.return_policy],
+    ["Hóa đơn VAT", product.vat_invoice ? "Có hỗ trợ xuất hóa đơn VAT" : "Không xuất VAT trên luồng này"],
+  ];
+
   return (
-    <div className="container-page min-w-0 py-5 pb-48 md:py-12 md:pb-16">
+    <div
+      className={`container-page min-w-0 py-4 md:pb-10 ${
+        compare.slugs.length > 0 ? "pb-64" : "pb-44"
+      }`}
+    >
       <p className="text-sm text-muted">
-        <Link href="/products/">Sản phẩm</Link>
+        <Link href="/products/">Catalog</Link>
         <span className="mx-2">/</span>
         {category?.name}
+        <span className="mx-2">/</span>
+        <span className="tabular-nums">{product.sku}</span>
       </p>
 
-      <div className="mt-4 grid min-w-0 gap-6 lg:mt-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-10">
-        <div className="order-2 min-w-0 lg:order-1">
-          <div className="relative overflow-hidden bg-stone">
-            <div ref={emblaRef} className="overflow-hidden">
-              <div className="flex">
-                {product.images.map((image, index) => (
-                  <div key={image} className="min-w-0 flex-[0_0_100%]">
-                    <div className="aspect-[5/4] sm:aspect-square">
-                      <ProductImage
-                        fileName={image}
-                        alt={`${product.name} ${index + 1}`}
-                        priority={index === 0}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            {product.images.length > 1 ? (
-              <>
-                <button
-                  type="button"
-                  aria-label="Ảnh trước"
-                  onClick={() => emblaApi?.scrollPrev()}
-                  className="absolute left-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-white"
-                >
-                  <ChevronLeft size={18} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Ảnh sau"
-                  onClick={() => emblaApi?.scrollNext()}
-                  className="absolute right-3 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center bg-white"
-                >
-                  <ChevronRight size={18} />
-                </button>
-              </>
-            ) : null}
-          </div>
-          <div className="mt-3 flex gap-3">
-            {product.images.map((image, index) => (
-              <button
-                key={image}
-                type="button"
-                onClick={() => emblaApi?.scrollTo(index)}
-                className={`h-20 w-20 overflow-hidden border bg-stone ${
-                  imageIndex === index ? "border-brand" : "border-line"
-                }`}
-              >
-                <ProductImage fileName={image} alt={`${product.name} ${index + 1}`} />
-              </button>
-            ))}
+      <div className="mt-3 grid min-w-0 gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <div className="min-w-0 border border-line bg-white">
+          <div className="aspect-square bg-stone">
+            <ProductImage fileName={product.images[0]} alt={product.name} priority />
           </div>
         </div>
 
-        <div className="order-1 min-w-0 lg:order-2 lg:sticky lg:top-36 lg:self-start">
-          <Badge variant="tint">{category?.name}</Badge>
-          <p className="mt-3 text-xs font-medium uppercase tracking-[0.14em] text-muted">
-            {product.sku}
-          </p>
-          <h1 className="headline mt-3 text-3xl md:text-4xl">{product.name}</h1>
-          <p className="mt-4 text-base leading-7 text-muted">{product.summary}</p>
-          <div className="mt-5">
-            <Price product={product} size="lg" />
+        <div className="min-w-0">
+          <p className="tabular-nums text-xs font-semibold text-brand">{product.sku}</p>
+          <h1 className="headline mt-1 text-2xl">{product.name}</h1>
+          <p className="mt-2 text-sm leading-6 text-muted">{product.summary}</p>
+          <div className="mt-3">
+            <Price product={product} size="lg" unitPrice={unitPriceForQuantity(product, quantity)} />
+          </div>
+
+          <div className="mt-3 overflow-x-auto">
+            <table className="data-table">
+              <tbody>
+                {facts.map(([label, value]) => (
+                  <tr key={label}>
+                    <th className="w-[160px]">{label}</th>
+                    <td className={label === "Mã SKU" || label === "MOQ" ? "tabular-nums" : ""}>{value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
 
           {product.variants.map((variant) => (
-            <div key={variant.id} className="mt-6">
-              <p className="mb-2 text-sm font-medium text-foreground">{variant.name}</p>
-              <div className="flex flex-wrap gap-2">
+            <div key={variant.id} className="mt-3">
+              <p className="mb-1 text-sm font-medium">{variant.name}</p>
+              <div className="flex flex-wrap gap-1.5">
                 {variant.options.map((option) => (
                   <button
                     key={option}
                     type="button"
-                    onClick={() =>
-                      setSelected((current) => ({ ...current, [variant.id]: option }))
-                    }
-                    className={`border px-3 py-2 text-sm ${
+                    onClick={() => setSelected((current) => ({ ...current, [variant.id]: option }))}
+                    className={`border px-2 py-1 text-sm ${
                       selected[variant.id] === option
                         ? "border-brand bg-brand text-white"
-                        : "border-line bg-white text-foreground"
+                        : "border-line bg-white"
                     }`}
                   >
                     {option}
@@ -172,14 +136,14 @@ export function ProductDetail({
             </div>
           ))}
 
-          {!quoteOnly ? (
-            <div className="mt-6 flex items-center gap-3">
-              <p className="text-sm font-medium text-foreground">Số lượng</p>
+          {!quoteOnly && !globalOrder ? (
+            <div className="mt-3 flex items-center gap-2">
+              <p className="text-sm font-medium">Số lượng</p>
               <div className="inline-flex items-center border border-line bg-white">
                 <button
                   type="button"
                   aria-label="Giảm số lượng"
-                  className="inline-flex h-11 w-11 items-center justify-center"
+                  className="inline-flex h-10 w-10 items-center justify-center"
                   onClick={() => setQuantity((value) => Math.max(1, value - 1))}
                 >
                   <Minus size={16} />
@@ -188,33 +152,19 @@ export function ProductDetail({
                 <button
                   type="button"
                   aria-label="Tăng số lượng"
-                  className="inline-flex h-11 w-11 items-center justify-center"
+                  className="inline-flex h-10 w-10 items-center justify-center"
                   onClick={() => setQuantity((value) => value + 1)}
                 >
                   <Plus size={16} />
                 </button>
               </div>
             </div>
-          ) : (
-            <p className="mt-6 text-sm text-muted">
-              Đơn tối thiểu: {product.moq} {product.unit}
-            </p>
-          )}
-
-          {globalOrder ? (
-            <p className="mt-4 border border-line bg-tint px-4 py-3 text-sm leading-6 text-brand-deep">
-              Sản phẩm này thuộc luồng đặt hộ quốc tế, giao dự kiến 2–4 tuần. Không
-              thêm vào giỏ giao nhanh nội địa.
-            </p>
           ) : null}
 
-          <div className="mt-6 hidden gap-3 md:flex">
+          <div className="mt-4 hidden flex-wrap gap-2 md:flex">
             {quoteOnly ? (
-              <Link
-                href={`/sourcing/?product=${product.slug}`}
-                className="btn-primary"
-              >
-                Yêu cầu báo giá
+              <Link href={`/sourcing/?product=${product.slug}`} className="btn-primary">
+                Thêm vào RFQ
               </Link>
             ) : globalOrder ? (
               <Link href={globalHref} className="btn-primary">
@@ -230,54 +180,67 @@ export function ProductDetail({
                 </button>
               </>
             )}
+            <button type="button" className="btn-secondary" onClick={() => compare.toggle(product.slug)}>
+              {compare.has(product.slug) ? "Bỏ so sánh" : "Thêm so sánh"}
+            </button>
           </div>
-
-          <Accordion type="single" collapsible className="mt-8 border-t border-line">
-            <AccordionItem value="specs">
-              <AccordionTrigger>Thông số</AccordionTrigger>
-              <AccordionContent>
-                <dl className="space-y-2">
-                  {product.specs.map((spec) => (
-                    <div key={spec.label} className="grid min-w-0 grid-cols-[minmax(0,140px)_minmax(0,1fr)] gap-3">
-                      <dt className="min-w-0">{spec.label}</dt>
-                      <dd className="min-w-0 font-medium text-foreground">{spec.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="shipping">
-              <AccordionTrigger>Giao hàng</AccordionTrigger>
-              <AccordionContent>{product.lead_time}</AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="returns">
-              <AccordionTrigger>Đổi trả & bảo hành</AccordionTrigger>
-              <AccordionContent>
-                {product.return_policy} Dolphin Retail chịu trách nhiệm một đầu mối.
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
         </div>
       </div>
 
-      <section className="mt-14">
-        <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">
-          Mô tả sản phẩm
-        </h2>
-        <p className="mt-3 max-w-3xl text-sm leading-7 text-muted">{product.description}</p>
-        <ul className="mt-4 space-y-2 text-sm text-foreground">
-          {product.highlights.map((item) => (
-            <li key={item} className="border-l-2 border-brand/40 pl-3">
-              {item}
-            </li>
-          ))}
-        </ul>
+      <section className="mt-5 grid gap-4 lg:grid-cols-2">
+        <div>
+          <h2 className="mb-2 text-sm font-semibold">Quy cách & thông số kỹ thuật</h2>
+          <div className="overflow-x-auto">
+          <table className="data-table">
+            <tbody>
+              {product.specs.map((spec) => (
+                <tr key={spec.label}>
+                  <th className="w-[180px]">{spec.label}</th>
+                  <td>{spec.value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          </div>
+        </div>
+        <div>
+          <h2 className="mb-2 text-sm font-semibold">Bảng bậc giá theo số lượng</h2>
+          <div className="overflow-x-auto">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Số lượng</th>
+                <th className="num">Đơn giá</th>
+              </tr>
+            </thead>
+            <tbody>
+              {product.price_tiers.length === 0 ? (
+                <tr>
+                  <td colSpan={2}>Giá chốt theo báo giá B2B.</td>
+                </tr>
+              ) : (
+                product.price_tiers.map((tier) => (
+                  <tr key={`${tier.minQty}-${tier.maxQty}`}>
+                    <td className="tabular-nums">{formatTierRange(tier.minQty, tier.maxQty, product.unit)}</td>
+                    <td className="num tabular-nums">{formatVnd(tier.unitPrice)}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-5">
+        <h2 className="text-sm font-semibold">Mô tả</h2>
+        <p className="mt-2 max-w-4xl text-sm leading-6 text-muted">{product.description}</p>
       </section>
 
       {related.length > 0 ? (
-        <section className="mt-16">
-          <h2 className="headline text-2xl">Sản phẩm liên quan</h2>
-          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4">
+        <section className="mt-6">
+          <h2 className="text-sm font-semibold">SKU cùng ngành hàng</h2>
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((item) => (
               <ProductCard key={item.slug} product={item} />
             ))}
@@ -285,15 +248,12 @@ export function ProductDetail({
         </section>
       ) : null}
 
-      <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-white p-3 md:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-white p-2 md:hidden">
         <div className="mb-2">
-          <Price product={product} />
+          <Price product={product} unitPrice={unitPriceForQuantity(product, quantity)} />
         </div>
         {quoteOnly ? (
-          <Link
-            href={`/sourcing/?product=${product.slug}`}
-            className="btn-primary w-full"
-          >
+          <Link href={`/sourcing/?product=${product.slug}`} className="btn-primary w-full">
             Yêu cầu báo giá
           </Link>
         ) : globalOrder ? (

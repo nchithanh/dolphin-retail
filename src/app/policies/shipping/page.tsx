@@ -5,7 +5,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
   "Chính sách giao hàng",
-  "Giao nhanh nội địa 1–3 ngày, đặt hộ quốc tế 2–4 tuần, và giao theo lô B2B của Dolphin Retail.",
+  "Giao nhanh nội địa 1–3 ngày, đặt hộ quốc tế 2–4 tuần, và giao theo lô B2B của Dolphin Mart.",
 );
 
 export default function ShippingPolicyPage() {

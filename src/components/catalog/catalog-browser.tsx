@@ -1,42 +1,35 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { SlidersHorizontal } from "lucide-react";
+import { LayoutGrid, SlidersHorizontal, Table2 } from "lucide-react";
 import { categories } from "@/data/categories";
 import { catalogService } from "@/services/catalog.service";
 import { ProductCard } from "@/components/product/product-card";
+import { ProductTable } from "@/components/catalog/product-table";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import {
+  LEAD_TIME_BUCKET_LABEL,
+  hasMoqTiers,
+  supplyChannelOf,
+} from "@/lib/catalog-meta";
 import { cn } from "@/lib/cn";
-import type { CategorySlug, OrderType } from "@/types/commerce";
+import { withBasePath } from "@/lib/paths";
+import type { CategorySlug, LeadTimeBucket, SupplyChannel } from "@/types/commerce";
 
-type SortKey = "featured" | "price-asc" | "price-desc" | "name";
-type CatalogGroup = "" | "consumer";
-
-const CONSUMER_CATEGORIES: CategorySlug[] = [
-  "pet-accessories",
-  "global-products",
-];
+type ViewMode = "grid" | "table";
 
 const PRICE_RANGES = [
   { id: "all", label: "Mọi mức giá", min: 0, max: Infinity },
   { id: "under-150", label: "Dưới 150.000 ₫", min: 0, max: 149999 },
   { id: "150-400", label: "150.000 – 400.000 ₫", min: 150000, max: 400000 },
   { id: "over-400", label: "Trên 400.000 ₫", min: 400001, max: Infinity },
-  { id: "quote", label: "Hàng báo giá", min: 0, max: Infinity },
 ];
 
 function parseCategory(value: string | null): CategorySlug | "all" {
@@ -46,373 +39,290 @@ function parseCategory(value: string | null): CategorySlug | "all" {
   return "all";
 }
 
-function parseGroup(value: string | null): CatalogGroup {
-  return value === "consumer" ? "consumer" : "";
-}
-
-function serializeCatalogParams(
-  query: string,
-  category: CategorySlug | "all",
-  group: CatalogGroup,
-) {
-  const params = new URLSearchParams();
-  if (query.trim()) params.set("q", query);
-  if (category !== "all") params.set("category", category);
-  else if (group) params.set("group", group);
-  return params.toString();
-}
-
 export function CatalogBrowser() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const products = catalogService.listProductsSync();
   const urlQuery = searchParams.get("q") || "";
-  const urlCategory = parseCategory(searchParams.get("category"));
-  const urlGroup = urlCategory === "all" ? parseGroup(searchParams.get("group")) : "";
-  const urlSerialized = serializeCatalogParams(urlQuery, urlCategory, urlGroup);
+  const category = parseCategory(searchParams.get("category"));
+  const view: ViewMode = searchParams.get("view") === "table" ? "table" : "grid";
 
   const [query, setQuery] = useState(urlQuery);
-  const [category, setCategory] = useState<CategorySlug | "all">(urlCategory);
-  const [group, setGroup] = useState<CatalogGroup>(urlGroup);
-  const [orderType, setOrderType] = useState<OrderType | "all">("all");
+  const [syncedQuery, setSyncedQuery] = useState(urlQuery);
+  const [searchFocused, setSearchFocused] = useState(false);
+  if (urlQuery !== syncedQuery) {
+    setSyncedQuery(urlQuery);
+    if (!searchFocused) {
+      setQuery(urlQuery);
+    }
+  }
+
+  const [channel, setChannel] = useState<SupplyChannel | "all">("all");
   const [priceRange, setPriceRange] = useState("all");
-  const [sort, setSort] = useState<SortKey>("featured");
+  const [leadTime, setLeadTime] = useState<LeadTimeBucket | "all">("all");
+  const [moqOnly, setMoqOnly] = useState(false);
+  const [inStockOnly, setInStockOnly] = useState(false);
+  const [vatOnly, setVatOnly] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const catalogRef = useRef({
-    query: urlQuery,
-    category: urlCategory,
-    group: urlGroup,
-    inFlightWrites: [] as string[],
-  });
-
-  useEffect(() => {
-    const local = catalogRef.current;
-    const localSerialized = serializeCatalogParams(
-      local.query,
-      local.category,
-      local.group,
-    );
-    const landedIndex = local.inFlightWrites.indexOf(urlSerialized);
-
-    if (landedIndex !== -1) {
-      local.inFlightWrites = local.inFlightWrites.slice(landedIndex + 1);
-      return;
-    }
-
-    if (localSerialized === urlSerialized) {
-      local.inFlightWrites = [];
-      return;
-    }
-
-    local.inFlightWrites = [];
-    local.query = urlQuery;
-    local.category = urlCategory;
-    local.group = urlGroup;
-    setQuery(urlQuery);
-    setCategory(urlCategory);
-    setGroup(urlGroup);
-  }, [urlSerialized, urlQuery, urlCategory, urlGroup]);
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 768px)");
-    const closeSheetOnDesktop = () => {
+    const closeOnDesktop = () => {
       if (media.matches) setSheetOpen(false);
     };
-    closeSheetOnDesktop();
-    media.addEventListener("change", closeSheetOnDesktop);
-    return () => media.removeEventListener("change", closeSheetOnDesktop);
+    media.addEventListener("change", closeOnDesktop);
+    return () => media.removeEventListener("change", closeOnDesktop);
   }, []);
 
-  function syncUrl(
+  function catalogQueryString(
     nextQuery: string,
     nextCategory: CategorySlug | "all",
-    nextGroup: CatalogGroup,
+    nextView: ViewMode,
   ) {
-    const qs = serializeCatalogParams(nextQuery, nextCategory, nextGroup);
-    if (qs === urlSerialized) return;
-    catalogRef.current.inFlightWrites = [...catalogRef.current.inFlightWrites, qs];
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    const params = new URLSearchParams();
+    const trimmed = nextQuery.trim();
+    if (trimmed) params.set("q", trimmed);
+    if (nextCategory !== "all") params.set("category", nextCategory);
+    if (nextView === "table") params.set("view", "table");
+    return params.toString();
+  }
+
+  function catalogHref(
+    nextQuery: string,
+    nextCategory: CategorySlug | "all",
+    nextView: ViewMode,
+  ) {
+    const qs = catalogQueryString(nextQuery, nextCategory, nextView);
+    return qs ? `${pathname}?${qs}` : pathname;
+  }
+
+  function syncUrl(nextQuery: string, nextCategory: CategorySlug | "all", nextView: ViewMode) {
+    router.replace(catalogHref(nextQuery, nextCategory, nextView), { scroll: false });
+  }
+
+  function writeQueryUrl(nextQuery: string, nextCategory: CategorySlug | "all", nextView: ViewMode) {
+    window.history.replaceState(
+      window.history.state,
+      "",
+      withBasePath(catalogHref(nextQuery, nextCategory, nextView)),
+    );
   }
 
   const filtered = useMemo(() => {
     const range = PRICE_RANGES.find((item) => item.id === priceRange) || PRICE_RANGES[0];
     const q = query.trim().toLowerCase();
-    const list = products.filter((product) => {
+    return products.filter((product) => {
       const matchesQuery =
         !q ||
-        [product.name, product.summary, product.sku, ...product.tags]
+        [product.name, product.summary, product.sku, product.origin, ...product.tags]
           .join(" ")
           .toLowerCase()
           .includes(q);
-      const matchesCategory =
-        category !== "all"
-          ? product.category === category
-          : group === "consumer"
-            ? CONSUMER_CATEGORIES.includes(product.category)
-            : true;
-      const matchesOrder = orderType === "all" || product.orderType === orderType;
+      const matchesCategory = category === "all" || product.category === category;
+      const matchesChannel = channel === "all" || supplyChannelOf(product) === channel;
       const matchesPrice =
         range.id === "all"
           ? true
-          : range.id === "quote"
-            ? product.selling_price === null
-            : product.selling_price !== null &&
-              product.selling_price >= range.min &&
-              product.selling_price <= range.max;
-      return matchesQuery && matchesCategory && matchesOrder && matchesPrice;
+          : product.selling_price !== null &&
+            product.selling_price >= range.min &&
+            product.selling_price <= range.max;
+      const matchesLead = leadTime === "all" || product.lead_time_bucket === leadTime;
+      const matchesMoq = !moqOnly || hasMoqTiers(product);
+      const matchesStock = !inStockOnly || product.stock_status === "in_stock" || product.stock_status === "low_stock";
+      const matchesVat = !vatOnly || product.vat_invoice;
+      return (
+        matchesQuery &&
+        matchesCategory &&
+        matchesChannel &&
+        matchesPrice &&
+        matchesLead &&
+        matchesMoq &&
+        matchesStock &&
+        matchesVat
+      );
     });
-
-    return list.sort((a, b) => {
-      if (sort === "name") return a.name.localeCompare(b.name, "vi");
-      if (sort === "price-asc") {
-        return (a.selling_price ?? Number.MAX_SAFE_INTEGER) - (b.selling_price ?? Number.MAX_SAFE_INTEGER);
-      }
-      if (sort === "price-desc") {
-        return (b.selling_price ?? -1) - (a.selling_price ?? -1);
-      }
-      return Number(b.featured) - Number(a.featured);
-    });
-  }, [products, query, category, group, orderType, priceRange, sort]);
-
-  const pills = [
-    group === "consumer" && category === "all" ? "Tiêu dùng & Quốc tế" : null,
-    category !== "all"
-      ? categories.find((item) => item.slug === category)?.shortName
-      : null,
-    orderType === "buy_now" ? "Mua ngay" : null,
-    orderType === "global_order" ? "Đặt hộ quốc tế" : null,
-    orderType === "rfq" ? "Yêu cầu báo giá" : null,
-    priceRange !== "all"
-      ? PRICE_RANGES.find((item) => item.id === priceRange)?.label
-      : null,
-    query.trim() ? `“${query.trim()}”` : null,
-  ].filter(Boolean) as string[];
-
-  function selectCategory(nextCategory: CategorySlug | "all") {
-    catalogRef.current.category = nextCategory;
-    catalogRef.current.group = "";
-    setCategory(nextCategory);
-    setGroup("");
-    syncUrl(query, nextCategory, "");
-  }
+  }, [products, query, category, channel, priceRange, leadTime, moqOnly, inStockOnly, vatOnly]);
 
   const filters = (
-    <div className="space-y-5">
+    <div className="space-y-4 text-sm">
       <label className="block">
-        <span className="mb-2 block text-sm font-medium text-foreground">Tìm kiếm</span>
+        <span className="mb-1 block text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+          SKU / từ khóa
+        </span>
         <input
           value={query}
+          onFocus={() => {
+            setSearchFocused(true);
+          }}
+          onBlur={() => {
+            setSearchFocused(false);
+            writeQueryUrl(query, category, view);
+          }}
           onChange={(event) => {
-            const next = event.target.value;
-            catalogRef.current.query = next;
-            setQuery(next);
-            syncUrl(next, category, group);
+            setQuery(event.target.value);
           }}
           className="field"
-          placeholder="Tên hoặc SKU"
+          placeholder="DM-PET-001, giấy K80..."
         />
       </label>
-      <div>
-        <p className="mb-2 text-sm font-medium text-foreground">Danh mục</p>
-        <div className="flex flex-wrap gap-2">
-          <FilterChip
-            active={category === "all" && group !== "consumer"}
-            onClick={() => selectCategory("all")}
-          >
-            Tất cả
-          </FilterChip>
-          <FilterChip
-            active={group === "consumer" && category === "all"}
+      <FilterGroup title="Ngành hàng">
+        <Chip active={category === "all"} onClick={() => { syncUrl(query, "all", view); }}>
+          Tất cả
+        </Chip>
+        {categories.map((item) => (
+          <Chip
+            key={item.slug}
+            active={category === item.slug}
             onClick={() => {
-              catalogRef.current.category = "all";
-              catalogRef.current.group = "consumer";
-              setCategory("all");
-              setGroup("consumer");
-              syncUrl(query, "all", "consumer");
+              syncUrl(query, item.slug, view);
             }}
           >
-            Tiêu dùng
-          </FilterChip>
-          {categories.map((item) => (
-            <FilterChip
-              key={item.slug}
-              active={category === item.slug}
-              onClick={() => selectCategory(item.slug)}
-            >
-              {item.shortName}
-            </FilterChip>
-          ))}
-        </div>
+            {item.shortName}
+          </Chip>
+        ))}
+      </FilterGroup>
+      <FilterGroup title="Hình thức cung ứng">
+        {(
+          [
+            ["all", "Tất cả"],
+            ["domestic", "Nội địa"],
+            ["amazon", "Đặt hộ Amazon"],
+            ["b2b", "Báo giá B2B"],
+          ] as const
+        ).map(([id, label]) => (
+          <Chip key={id} active={channel === id} onClick={() => setChannel(id)}>
+            {label}
+          </Chip>
+        ))}
+      </FilterGroup>
+      <FilterGroup title="Khoảng giá">
+        {PRICE_RANGES.map((item) => (
+          <Chip key={item.id} active={priceRange === item.id} onClick={() => setPriceRange(item.id)}>
+            {item.label}
+          </Chip>
+        ))}
+      </FilterGroup>
+      <FilterGroup title="Thời gian giao">
+        <Chip active={leadTime === "all"} onClick={() => setLeadTime("all")}>
+          Tất cả
+        </Chip>
+        {(Object.keys(LEAD_TIME_BUCKET_LABEL) as LeadTimeBucket[]).map((bucket) => (
+          <Chip key={bucket} active={leadTime === bucket} onClick={() => setLeadTime(bucket)}>
+            {LEAD_TIME_BUCKET_LABEL[bucket]}
+          </Chip>
+        ))}
+      </FilterGroup>
+      <div className="space-y-2">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={moqOnly} onChange={(event) => setMoqOnly(event.target.checked)} />
+          Có bậc giá sỉ / MOQ
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={inStockOnly} onChange={(event) => setInStockOnly(event.target.checked)} />
+          Sẵn hàng
+        </label>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={vatOnly} onChange={(event) => setVatOnly(event.target.checked)} />
+          Có xuất VAT
+        </label>
       </div>
-      <div>
-        <p className="mb-2 text-sm font-medium text-foreground">Hình thức</p>
-        <div className="flex flex-wrap gap-2">
-          <FilterChip active={orderType === "all"} onClick={() => setOrderType("all")}>
-            Tất cả
-          </FilterChip>
-          <FilterChip
-            active={orderType === "buy_now"}
-            onClick={() => setOrderType("buy_now")}
-          >
-            Mua ngay
-          </FilterChip>
-          <FilterChip
-            active={orderType === "global_order"}
-            onClick={() => setOrderType("global_order")}
-          >
-            Đặt hộ quốc tế
-          </FilterChip>
-          <FilterChip active={orderType === "rfq"} onClick={() => setOrderType("rfq")}>
-            Báo giá B2B
-          </FilterChip>
-        </div>
-      </div>
-      <div>
-        <p className="mb-2 text-sm font-medium text-foreground">Khoảng giá</p>
-        <div className="flex flex-wrap gap-2">
-          {PRICE_RANGES.map((item) => (
-            <FilterChip
-              key={item.id}
-              active={priceRange === item.id}
-              onClick={() => setPriceRange(item.id)}
-            >
-              {item.label}
-            </FilterChip>
-          ))}
-        </div>
-      </div>
-      <label className="block">
-        <span className="mb-2 block text-sm font-medium text-foreground">Sắp xếp</span>
-        <Select value={sort} onValueChange={(value) => setSort(value as SortKey)}>
-          <SelectTrigger>
-            <SelectValue placeholder="Sắp xếp" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="featured">Nổi bật trước</SelectItem>
-            <SelectItem value="price-asc">Giá tăng dần</SelectItem>
-            <SelectItem value="price-desc">Giá giảm dần</SelectItem>
-            <SelectItem value="name">Tên A–Z</SelectItem>
-          </SelectContent>
-        </Select>
-      </label>
     </div>
   );
 
   return (
-    <div className="container-page min-w-0 py-10">
-      <div className="flex min-w-0 items-end justify-between gap-3">
-        <div className="min-w-0">
-          <p className="eyebrow">Catalog trực tiếp</p>
-          <h1 className="headline mt-2 text-3xl md:text-4xl">Sản phẩm</h1>
-          <p className="mt-2 text-sm text-muted">{filtered.length} sản phẩm phù hợp</p>
+    <div className="container-page min-w-0 py-4">
+      <div className="flex min-w-0 flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="eyebrow">Catalog SKU</p>
+          <h1 className="headline mt-1 text-2xl">Sản phẩm Dolphin Mart</h1>
+          <p className="tabular-nums mt-1 text-sm text-muted">{filtered.length} SKU phù hợp</p>
         </div>
-        <Button
-          type="button"
-          variant="secondary"
-          className="md:hidden"
-          onClick={() => setSheetOpen(true)}
-        >
-          <SlidersHorizontal size={16} />
-          Lọc
-        </Button>
+        <div className="flex items-center gap-2">
+          <div className="inline-flex border border-line bg-white">
+            <button
+              type="button"
+              className={cn("inline-flex min-h-10 items-center gap-1 px-3 text-sm", view === "grid" ? "bg-brand text-white" : "")}
+              onClick={() => {
+                syncUrl(query, category, "grid");
+              }}
+            >
+              <LayoutGrid size={15} />
+              Lưới
+            </button>
+            <button
+              type="button"
+              className={cn("inline-flex min-h-10 items-center gap-1 px-3 text-sm", view === "table" ? "bg-brand text-white" : "")}
+              onClick={() => {
+                syncUrl(query, category, "table");
+              }}
+            >
+              <Table2 size={15} />
+              Bảng
+            </button>
+          </div>
+          <Button type="button" variant="secondary" className="md:hidden" onClick={() => setSheetOpen(true)}>
+            <SlidersHorizontal size={16} />
+            Lọc
+          </Button>
+        </div>
       </div>
 
-      <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
-        <FilterChip
-          active={category === "all" && group !== "consumer"}
-          onClick={() => selectCategory("all")}
-        >
+      <div className="mt-3 flex gap-2 overflow-x-auto pb-1 md:hidden">
+        <Chip active={category === "all"} onClick={() => { syncUrl(query, "all", view); }}>
           Tất cả
-        </FilterChip>
-        <FilterChip
-          active={group === "consumer" && category === "all"}
-          onClick={() => {
-            catalogRef.current.category = "all";
-            catalogRef.current.group = "consumer";
-            setCategory("all");
-            setGroup("consumer");
-            syncUrl(query, "all", "consumer");
-          }}
-        >
-          Tiêu dùng
-        </FilterChip>
+        </Chip>
         {categories.map((item) => (
-          <FilterChip
+          <Chip
             key={item.slug}
             active={category === item.slug}
-            onClick={() => selectCategory(item.slug)}
+            onClick={() => {
+              syncUrl(query, item.slug, view);
+            }}
           >
-            {item.tabLabel}
-          </FilterChip>
+            {item.shortName}
+          </Chip>
         ))}
       </div>
 
-      {pills.length > 0 ? (
-        <div className="mt-4 flex flex-wrap gap-2">
-          {pills.map((pill) => (
-            <span
-              key={pill}
-              className="border border-line bg-tint px-3 py-1 text-xs font-medium text-brand-deep"
-            >
-              {pill}
-            </span>
-          ))}
-        </div>
-      ) : null}
-
-      <div className="mt-8 grid min-w-0 gap-8 md:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="hidden h-fit min-w-0 border border-line bg-white p-5 md:block">{filters}</aside>
-        <div className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-3 lg:gap-x-6">
-          {filtered.map((product) => (
-            <ProductCard key={product.slug} product={product} />
-          ))}
+      <div className="mt-4 grid min-w-0 gap-4 md:grid-cols-[240px_minmax(0,1fr)]">
+        <aside className="hidden h-fit min-w-0 border border-line bg-white p-3 md:block">{filters}</aside>
+        <div className="min-w-0">
+          {view === "table" ? (
+            <>
+              <div className="hidden md:block">
+                <ProductTable products={filtered} />
+              </div>
+              <div className="grid grid-cols-1 gap-2 md:hidden">
+                {filtered.map((product) => (
+                  <ProductCard key={product.slug} product={product} />
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+              {filtered.map((product) => (
+                <ProductCard key={product.slug} product={product} />
+              ))}
+            </div>
+          )}
+          {filtered.length === 0 ? (
+            <div className="mt-4 border border-line bg-white p-6 text-center text-sm text-muted">
+              Không có SKU khớp bộ lọc.
+            </div>
+          ) : null}
         </div>
       </div>
 
-      {filtered.length === 0 ? (
-        <div className="mt-10 border border-line bg-white p-8 text-center">
-          <p className="text-sm text-muted">
-            Chưa có sản phẩm khớp bộ lọc. Đặt lại để xem toàn bộ catalog.
-          </p>
-          <button
-            type="button"
-            className="btn-primary mt-5"
-            onClick={() => {
-              catalogRef.current.query = "";
-              catalogRef.current.category = "all";
-              catalogRef.current.group = "";
-              setQuery("");
-              setCategory("all");
-              setGroup("");
-              setOrderType("all");
-              setPriceRange("all");
-              setSort("featured");
-              syncUrl("", "all", "");
-            }}
-          >
-            Xóa bộ lọc
-          </button>
-        </div>
-      ) : null}
-
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <SheetContent
-          side="bottom"
-          overlayClassName="md:hidden"
-          className="md:hidden"
-        >
+        <SheetContent side="bottom" overlayClassName="md:hidden" className="md:hidden">
           <SheetHeader>
-            <SheetTitle>Lọc & sắp xếp</SheetTitle>
+            <SheetTitle>Bộ lọc catalog</SheetTitle>
           </SheetHeader>
-          <div className="overflow-y-auto px-5 py-4">
+          <div className="overflow-y-auto px-4 py-3">
             {filters}
-            <Button
-              type="button"
-              className="mt-6 w-full"
-              onClick={() => setSheetOpen(false)}
-            >
-              Xem {filtered.length} sản phẩm
+            <Button type="button" className="mt-4 w-full" onClick={() => setSheetOpen(false)}>
+              Xem {filtered.length} SKU
             </Button>
           </div>
         </SheetContent>
@@ -421,7 +331,16 @@ export function CatalogBrowser() {
   );
 }
 
-function FilterChip({
+function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted">{title}</p>
+      <div className="flex flex-wrap gap-1.5">{children}</div>
+    </div>
+  );
+}
+
+function Chip({
   active,
   onClick,
   children,
@@ -435,10 +354,8 @@ function FilterChip({
       type="button"
       onClick={onClick}
       className={cn(
-        "shrink-0 whitespace-nowrap border px-3 py-2 text-sm",
-        active
-          ? "border-brand bg-brand text-white"
-          : "border-line bg-white text-foreground",
+        "shrink-0 whitespace-nowrap border px-2 py-1 text-[12px]",
+        active ? "border-brand bg-brand text-white" : "border-line bg-white text-foreground",
       )}
     >
       {children}

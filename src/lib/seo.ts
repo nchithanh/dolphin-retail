@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-const SITE_NAME = "DOLPHIN RETAIL";
+const SITE_NAME = "DOLPHIN MART";
 
 export function pageMetadata(title: string, description: string): Metadata {
   return {

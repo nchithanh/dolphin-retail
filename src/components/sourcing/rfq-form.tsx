@@ -26,7 +26,9 @@ const emptyForm = {
   quantity: "",
   needCoCq: true,
   needVat: true,
+  specRequirements: "",
   targetDate: "",
+  deliveryLocation: "",
   notes: "",
 };
 
@@ -102,7 +104,13 @@ export function RfqForm() {
       next.productRef = "Nhập tên sản phẩm, SKU hoặc quy cách vật tư.";
     }
     if (!form.quantity.trim()) next.quantity = "Vui lòng nhập số lượng / MOQ dự kiến.";
+    if (form.specRequirements.trim().length < 3) {
+      next.specRequirements = "Nhập yêu cầu quy cách hoặc chứng từ.";
+    }
     if (!form.targetDate) next.targetDate = "Chọn ngày cần hàng dự kiến.";
+    if (form.deliveryLocation.trim().length < 2) {
+      next.deliveryLocation = "Nhập địa điểm giao hàng.";
+    }
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -123,7 +131,9 @@ export function RfqForm() {
         quantity: form.quantity.trim(),
         needCoCq: form.needCoCq,
         needVat: form.needVat,
+        specRequirements: form.specRequirements.trim(),
         targetDate: form.targetDate,
+        deliveryLocation: form.deliveryLocation.trim(),
         notes: form.notes.trim(),
         productSlug: prefillProduct?.slug,
       });
@@ -137,13 +147,13 @@ export function RfqForm() {
   }
 
   return (
-    <div className="container-page grid min-w-0 gap-8 py-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+    <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
       <div className="min-w-0">
-        <p className="eyebrow">Báo giá B2B / Industrial Sourcing</p>
-        <h1 className="headline mt-2 text-3xl md:text-4xl">Gửi yêu cầu báo giá</h1>
-        <p className="mt-3 max-w-xl text-sm leading-7 text-muted">
-          Dành cho vật tư công nghiệp và đơn sỉ vật tư kinh doanh. Hàng đặt hộ
-          Amazon / quốc tế đi theo trang Đặt hộ quốc tế, không gửi tại form này.
+        <p className="eyebrow">Form RFQ kỹ thuật</p>
+        <h2 className="headline mt-1 text-xl">Gửi yêu cầu báo giá</h2>
+        <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
+          Dành cho vật tư công nghiệp và đơn sỉ. Hàng đặt hộ Amazon đi theo trang
+          Đặt hộ Amazon, không gửi tại form này.
         </p>
 
         {submitted ? (
@@ -153,7 +163,7 @@ export function RfqForm() {
               Mã báo giá <span className="whitespace-nowrap">{submitted.code}</span>
             </h2>
             <p className="mt-3 text-sm leading-7 text-muted">
-              Dolphin Retail sẽ liên hệ qua Zalo hoặc điện thoại trong giờ làm việc
+              Dolphin Mart sẽ liên hệ qua Zalo hoặc điện thoại trong giờ làm việc
               để xác nhận quy cách, số lượng và lịch giao.
             </p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
@@ -175,13 +185,13 @@ export function RfqForm() {
         ) : (
           <form onSubmit={onSubmit} className="surface mt-6 grid gap-4 p-5 md:p-6" noValidate>
             <Field
-              label="Tên công ty"
+              label="Tên doanh nghiệp"
               error={errors.companyName}
               value={form.companyName}
               onChange={(value) => update("companyName", value)}
             />
             <Field
-              label="Mã số thuế"
+              label="MST / xuất VAT"
               optional
               error={errors.taxCode}
               value={form.taxCode}
@@ -225,7 +235,7 @@ export function RfqForm() {
               </select>
             </label>
             <Field
-              label="Sản phẩm / SKU hoặc vật tư theo yêu cầu"
+              label="Sản phẩm & sản lượng / SKU"
               error={errors.productRef}
               value={form.productRef}
               onChange={(value) => update("productRef", value)}
@@ -237,11 +247,23 @@ export function RfqForm() {
               onChange={(value) => update("quantity", value)}
             />
             <Field
-              label="Ngày cần hàng dự kiến"
+              label="Yêu cầu quy cách / chứng từ"
+              error={errors.specRequirements}
+              value={form.specRequirements}
+              onChange={(value) => update("specRequirements", value)}
+            />
+            <Field
+              label="Tiến độ cần hàng"
               type="date"
               error={errors.targetDate}
               value={form.targetDate}
               onChange={(value) => update("targetDate", value)}
+            />
+            <Field
+              label="Địa điểm giao"
+              error={errors.deliveryLocation}
+              value={form.deliveryLocation}
+              onChange={(value) => update("deliveryLocation", value)}
             />
             <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-navy">
               <input

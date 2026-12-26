@@ -1,91 +1,49 @@
 import Link from "next/link";
-import Image from "next/image";
 import { categories } from "@/data/categories";
 import { company } from "@/data/company";
 import { catalogService } from "@/services/catalog.service";
-import { brandLogoSrc } from "@/lib/paths";
 import { pageMetadata } from "@/lib/seo";
-import { HeroCarousel } from "@/components/home/hero-carousel";
-import { HomeMerchandising } from "@/components/home/home-merchandising";
-import { EditorialImage } from "@/components/product/product-image";
-import { BrandLockup } from "@/components/brand/brand-lockup";
+import { formatVnd } from "@/lib/format";
+import {
+  LEAD_TIME_BUCKET_LABEL,
+  STOCK_STATUS_LABEL,
+  SUPPLY_CHANNEL_LABEL,
+  supplyChannelOf,
+  wholesalePrice,
+} from "@/lib/catalog-meta";
 
 export const metadata = pageMetadata(
-  "Cửa hàng trực tiếp",
-  "Dolphin Retail: mua hàng nội địa giao 1–3 ngày, đặt hộ quốc tế 2–4 tuần, và báo giá B2B một đầu mối.",
+  "Catalog tiện ích B2B/B2C",
+  "Dolphin Mart: catalog SKU nội địa, đặt hộ Amazon 2–4 tuần và báo giá vật tư nhà máy. Vận hành bởi Dolphin Software.",
 );
-
-const TRACKS = [
-  {
-    href: "/products/",
-    kicker: "Luồng 1",
-    title: "Mua hàng nội địa",
-    text: "Pet và vật tư cửa hàng, Dolphin bán trực tiếp, giao nhanh 1–3 ngày.",
-    cta: "Xem sản phẩm nội địa",
-  },
-  {
-    href: "/global-order/",
-    kicker: "Luồng 2",
-    title: "Đặt hộ quốc tế",
-    text: "Amazon, Mỹ, Nhật, Taobao. Ước tính chi phí, đặt cọc 50–100%, giao 2–4 tuần.",
-    cta: "Ước tính & đặt cọc",
-  },
-  {
-    href: "/sourcing/",
-    kicker: "Luồng 3",
-    title: "Báo giá B2B",
-    text: "Hạt nhựa, vật tư nhà máy và đơn sỉ. Gửi RFQ hoặc chat Zalo.",
-    cta: "Gửi yêu cầu báo giá",
-  },
-];
-
-const STANDARDS = [
-  {
-    title: "Dolphin trực tiếp kiểm định & bán",
-    text: "Mỗi SKU đi qua một đầu mối Dolphin trước khi lên kệ.",
-  },
-  {
-    title: "Ba luồng mua hàng tách biệt",
-    text: "Giỏ nội địa, đặt hộ quốc tế và báo giá B2B không trộn lẫn.",
-  },
-  {
-    title: "Giá minh bạch & xuất VAT",
-    text: "Giá bán lẻ rõ ràng, hóa đơn VAT cho đơn doanh nghiệp.",
-  },
-  {
-    title: "Đổi trả một đầu mối qua Dolphin",
-    text: "Hậu mãi theo đúng chính sách từng luồng hàng.",
-  },
-];
 
 export default function HomePage() {
   const products = catalogService.listProductsSync();
-  const skuCount = (slug: string) =>
-    products.filter((product) => product.category === slug).length;
+  const featured = products.filter((product) => product.featured).slice(0, 12);
 
   return (
     <div>
-      <HeroCarousel />
-
       <section className="border-b border-line bg-white">
-        <div className="container-page min-w-0 py-10">
-          <p className="eyebrow">Ba cách mua tại Dolphin</p>
-          <h2 className="headline mt-2 text-2xl md:text-3xl">
-            Chọn đúng luồng trước khi đặt hàng
-          </h2>
-          <div className="mt-6 grid min-w-0 gap-3 md:grid-cols-3">
-            {TRACKS.map((track) => (
-              <Link
-                key={track.href}
-                href={track.href}
-                className="min-w-0 border border-line bg-mist p-5 transition hover:border-brand"
-              >
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
-                  {track.kicker}
-                </p>
-                <h3 className="mt-2 text-lg font-semibold text-foreground">{track.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted">{track.text}</p>
-                <p className="mt-4 text-sm font-semibold text-brand">{track.cta}</p>
+        <div className="container-page grid gap-4 py-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-end">
+          <div>
+            <p className="eyebrow">DOLPHIN MART · vận hành bởi Dolphin Software</p>
+            <h1 className="headline mt-1 text-2xl md:text-3xl">
+              Catalog SKU tiện ích cho cửa hàng, nhà máy và đặt hộ Amazon
+            </h1>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-muted">
+              Tra cứu mã SKU, quy cách, bậc giá MOQ, tồn kho, thời gian giao và VAT.
+              Ba luồng tách biệt: nội địa 1–3 ngày, Amazon 2–4 tuần, báo giá B2B.
+            </p>
+          </div>
+          <div className="grid grid-cols-3 gap-2 text-center">
+            {[
+              ["/products/", "Nội địa", "1–3 ngày"],
+              ["/global-order/", "Amazon", "2–4 tuần"],
+              ["/sourcing/", "B2B RFQ", "Theo lô"],
+            ].map(([href, title, note]) => (
+              <Link key={href} href={href} className="border border-line bg-mist px-2 py-3">
+                <p className="text-sm font-semibold">{title}</p>
+                <p className="tabular-nums mt-1 text-[11px] text-muted">{note}</p>
               </Link>
             ))}
           </div>
@@ -93,102 +51,177 @@ export default function HomePage() {
       </section>
 
       <section className="border-b border-line bg-white">
-        <div className="container-page min-w-0 py-10">
-          <div className="flex min-w-0 items-end justify-between gap-4">
-            <div className="min-w-0">
-              <p className="eyebrow">Danh mục</p>
-              <h2 className="headline mt-2 text-2xl md:text-3xl">
-                Bốn nhóm hàng trên cùng một kệ Dolphin
-              </h2>
-            </div>
-            <Link href="/products/" className="hidden text-sm font-semibold text-brand md:inline">
-              Tất cả sản phẩm
+        <div className="container-page py-4">
+          <div className="mb-2 flex items-end justify-between gap-3">
+            <h2 className="text-base font-semibold">Ngành hàng</h2>
+            <Link href="/products/" className="text-sm font-semibold text-brand">
+              Mở catalog đầy đủ
             </Link>
           </div>
-          <div className="mt-6 grid min-w-0 grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          <div className="hidden overflow-x-auto md:block">
+            <table className="data-table min-w-[720px]">
+              <thead>
+                <tr>
+                  <th>Mã nhóm</th>
+                  <th>Ngành hàng</th>
+                  <th>Đối tượng</th>
+                  <th>Hình thức</th>
+                  <th className="num">SKU</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                {categories.map((category) => (
+                  <tr key={category.slug}>
+                    <td className="tabular-nums font-medium">{category.priority}</td>
+                    <td>
+                      <p className="font-semibold">{category.name}</p>
+                      <p className="text-muted">{category.description}</p>
+                    </td>
+                    <td>{category.audience}</td>
+                    <td>{category.positioning}</td>
+                    <td className="num tabular-nums">
+                      {products.filter((product) => product.category === category.slug).length}
+                    </td>
+                    <td>
+                      <Link
+                        href={
+                          category.slug === "global-products"
+                            ? "/global-order/"
+                            : category.slug === "industrial-supplies"
+                              ? "/sourcing/"
+                              : `/products/?category=${category.slug}`
+                        }
+                        className="font-semibold text-brand"
+                      >
+                        Xem
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="grid gap-2 md:hidden">
             {categories.map((category) => (
               <Link
                 key={category.slug}
-                href={`/products/?category=${category.slug}`}
-                className="group min-w-0 border border-line bg-mist"
+                href={
+                  category.slug === "global-products"
+                    ? "/global-order/"
+                    : category.slug === "industrial-supplies"
+                      ? "/sourcing/"
+                      : `/products/?category=${category.slug}`
+                }
+                className="border border-line bg-mist p-3"
               >
-                <div className="aspect-square overflow-hidden bg-stone">
-                  <EditorialImage
-                    fileName={category.image}
-                    alt={category.name}
-                    className="transition duration-500 group-hover:scale-[1.04]"
-                  />
-                </div>
-                <div className="p-3 md:p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">
-                    {skuCount(category.slug)} SKU
-                  </p>
-                  <h3 className="mt-1 text-sm font-semibold text-foreground md:text-base">
-                    {category.name}
-                  </h3>
-                </div>
+                <p className="text-sm font-semibold">{category.name}</p>
+                <p className="mt-1 text-xs text-muted">{category.positioning}</p>
+                <p className="tabular-nums mt-1 text-xs text-brand">
+                  {products.filter((product) => product.category === category.slug).length} SKU
+                </p>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      <HomeMerchandising />
-
-      <section className="border-y border-line bg-white">
-        <div className="container-page grid min-w-0 divide-y divide-line md:grid-cols-4 md:divide-x md:divide-y-0">
-          {STANDARDS.map((item) => (
-            <div key={item.title} className="min-w-0 px-0 py-6 md:px-5 md:py-8">
-              <p className="text-sm font-semibold text-foreground">{item.title}</p>
-              <p className="mt-2 text-sm leading-6 text-muted">{item.text}</p>
-            </div>
+      <section className="container-page py-4">
+        <div className="mb-2 flex items-end justify-between gap-3">
+          <h2 className="text-base font-semibold">SKU nổi bật</h2>
+          <Link href="/products/?view=table" className="text-sm font-semibold text-brand">
+            Xem dạng bảng
+          </Link>
+        </div>
+        <div className="hidden overflow-x-auto border border-line bg-white md:block">
+          <table className="data-table min-w-[980px]">
+            <thead>
+              <tr>
+                <th>SKU</th>
+                <th>Tên & quy cách</th>
+                <th>ĐVT</th>
+                <th className="num">Giá lẻ</th>
+                <th className="num">Giá sỉ/MOQ</th>
+                <th>Giao hàng</th>
+                <th>VAT</th>
+                <th>Kho</th>
+                <th>Cung ứng</th>
+              </tr>
+            </thead>
+            <tbody>
+              {featured.map((product) => (
+                <tr key={product.slug}>
+                  <td className="tabular-nums font-semibold">
+                    <Link href={`/products/${product.slug}/`} className="text-brand">
+                      {product.sku}
+                    </Link>
+                  </td>
+                  <td>
+                    <Link href={`/products/${product.slug}/`} className="font-medium">
+                      {product.name}
+                    </Link>
+                    <p className="text-muted">{product.summary}</p>
+                  </td>
+                  <td>{product.unit}</td>
+                  <td className="num tabular-nums">
+                    {product.selling_price === null ? "—" : formatVnd(product.selling_price)}
+                  </td>
+                  <td className="num tabular-nums">
+                    {wholesalePrice(product) === null
+                      ? `MOQ ${product.moq}`
+                      : `${formatVnd(wholesalePrice(product) ?? 0)} · MOQ ${product.moq}`}
+                  </td>
+                  <td className="tabular-nums">{LEAD_TIME_BUCKET_LABEL[product.lead_time_bucket]}</td>
+                  <td>{product.vat_invoice ? "Có" : "Không"}</td>
+                  <td>
+                    {STOCK_STATUS_LABEL[product.stock_status]}
+                    {product.stock_qty !== null ? (
+                      <span className="tabular-nums text-muted"> · {product.stock_qty}</span>
+                    ) : null}
+                  </td>
+                  <td>{SUPPLY_CHANNEL_LABEL[supplyChannelOf(product)]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="grid gap-2 md:hidden">
+          {featured.slice(0, 6).map((product) => (
+            <Link
+              key={product.slug}
+              href={`/products/${product.slug}/`}
+              className="border border-line bg-white p-3"
+            >
+              <p className="tabular-nums text-xs font-semibold text-brand">{product.sku}</p>
+              <p className="text-sm font-semibold">{product.name}</p>
+              <p className="tabular-nums mt-1 text-xs text-muted">
+                {product.selling_price === null ? "Báo giá" : formatVnd(product.selling_price)} · MOQ{" "}
+                {product.moq} {product.unit} · {LEAD_TIME_BUCKET_LABEL[product.lead_time_bucket]}
+              </p>
+            </Link>
           ))}
         </div>
       </section>
 
-      <section className="relative overflow-hidden bg-midnight text-white">
-        <Image
-          src={brandLogoSrc()}
-          alt=""
-          width={280}
-          height={280}
-          unoptimized
-          className="pointer-events-none absolute -right-6 top-1/2 h-52 w-52 -translate-y-1/2 opacity-15 md:h-64 md:w-64"
-        />
-        <div className="container-page relative grid min-w-0 gap-8 py-14 md:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] md:items-center">
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
-              Báo giá B2B
+      <section className="border-t border-line bg-white">
+        <div className="container-page grid gap-3 py-4 md:grid-cols-3">
+          <div className="border border-line p-3">
+            <p className="text-sm font-semibold">Liên hệ vận hành</p>
+            <p className="mt-1 text-sm text-muted">
+              {company.representative} · {company.phone} · {company.email}
             </p>
-            <h2 className="mt-3 max-w-xl text-3xl font-semibold tracking-[-0.025em]">
-              Cần hạt nhựa, vật tư nhà máy hoặc đơn sỉ cửa hàng?
-            </h2>
-            <p className="mt-4 max-w-xl text-sm leading-7 text-white/75">
-              Gửi quy cách, số lượng và lịch cần hàng. Dolphin phản hồi báo giá,
-              chứng từ VAT và tiến độ giao. Hotline / Zalo {company.phone}.
-            </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/sourcing/"
-                className="inline-flex min-h-12 items-center bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-ink"
-              >
-                Gửi yêu cầu báo giá
-              </Link>
-              <Link
-                href="/global-order/"
-                className="inline-flex min-h-12 items-center border border-white/30 px-5 text-sm font-semibold text-white"
-              >
-                Đặt hộ quốc tế
-              </Link>
-            </div>
           </div>
-          <div className="min-w-0 text-sm leading-7 text-white/70">
-            <BrandLockup href="" tone="dark" />
-            <p className="mt-4">
-              {company.parentBrand} · {company.parentTagline}
-              <br />
-              {company.retailLockup}
+          <div className="border border-line p-3">
+            <p className="text-sm font-semibold">Pháp lý</p>
+            <p className="mt-1 text-sm text-muted">
+              MST {company.taxCode} · ĐKKD {company.businessLicense}
             </p>
+          </div>
+          <div className="border border-line p-3">
+            <p className="text-sm font-semibold">Zalo báo giá</p>
+            <a href={company.zaloUrl} className="mt-1 inline-block text-sm font-semibold text-brand">
+              {company.zaloUrl}
+            </a>
           </div>
         </div>
       </section>

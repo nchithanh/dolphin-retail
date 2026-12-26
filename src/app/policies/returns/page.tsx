@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
   "Đổi trả và bảo hành",
-  "Điều kiện đổi trả hàng nội địa, đặt hộ quốc tế và hàng công nghiệp B2B của Dolphin Retail.",
+  "Điều kiện đổi trả hàng nội địa, đặt hộ quốc tế và hàng công nghiệp B2B của Dolphin Mart.",
 );
 
 export default function ReturnsPolicyPage() {
@@ -16,7 +16,7 @@ export default function ReturnsPolicyPage() {
         thông thường, hoặc phát sinh lỗi từ nhà sản xuất.
       </p>
       <p>
-        Dolphin Retail từ chối đổi trả hàng nội địa đã qua sử dụng làm mất giá
+        Dolphin Mart từ chối đổi trả hàng nội địa đã qua sử dụng làm mất giá
         trị thương mại, hàng đặt theo quy cách riêng, hoặc sản phẩm vệ sinh thú
         cưng đã mở và sử dụng, trừ trường hợp lỗi kỹ thuật.
       </p>

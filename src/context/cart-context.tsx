@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { catalogService } from "@/services/catalog.service";
+import { unitPriceForCartLine } from "@/lib/catalog-meta";
 import { isDomesticBuyNow } from "@/lib/storefront";
 import {
   getStorageRaw,
@@ -116,7 +117,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const value = useMemo<CartContextValue>(() => {
     const subtotal = items.reduce((sum, item) => {
       const product = catalogService.getProductBySlugSync(item.slug);
-      return sum + (product?.selling_price || 0) * item.quantity;
+      const unitPrice = product ? unitPriceForCartLine(product, items, item.slug) : null;
+      return sum + (unitPrice || 0) * item.quantity;
     }, 0);
     const shippingFee =
       subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD

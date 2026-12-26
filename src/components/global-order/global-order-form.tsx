@@ -170,7 +170,7 @@ export function GlobalOrderForm() {
             Mã yêu cầu <span className="whitespace-nowrap">{submitted.code}</span>
           </h1>
           <p className="mt-3 text-sm leading-7 text-muted">
-            Dolphin sẽ liên hệ để xác nhận giá cuối và hướng dẫn{" "}
+            Dolphin Mart sẽ liên hệ để xác nhận giá cuối và hướng dẫn{" "}
             {submitted.depositRate === 1 ? "thanh toán 100%" : "đặt cọc 50%"}. Giao dự
             kiến 2–4 tuần sau khi mua thành công.
           </p>
@@ -195,15 +195,15 @@ export function GlobalOrderForm() {
   }
 
   return (
-    <div className="container-page grid min-w-0 gap-8 py-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
-      <form onSubmit={onSubmit} className="min-w-0 space-y-4" noValidate>
-        <p className="eyebrow">Luồng tách biệt · Không vào giỏ nội địa</p>
-        <h1 className="headline text-3xl md:text-4xl">Đặt hộ quốc tế / Amazon</h1>
-        <p className="max-w-2xl text-sm leading-7 text-muted">
-          Dán link Amazon, Mỹ, Nhật, Taobao hoặc chọn sản phẩm Dolphin đã tuyển. Xem
-          trước chi phí, chọn đặt cọc 50% hoặc thanh toán 100%.
-        </p>
-
+    <div className="container-page min-w-0 py-4">
+      <p className="eyebrow">Luồng tách biệt · Không vào giỏ nội địa</p>
+      <h1 className="headline mt-1 text-2xl md:text-3xl">Đặt hộ Amazon & quốc tế</h1>
+      <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
+        Luồng tách khỏi giỏ nội địa. Dán link Amazon hoặc chọn SKU tham chiếu, xem
+        bảng chi phí từng dòng, chọn cọc 50% hoặc 100%. Giao dự kiến 2–4 tuần.
+      </p>
+    <div className="mt-4 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+      <form onSubmit={onSubmit} className="order-2 min-w-0 space-y-4 lg:order-1" noValidate>
         <section className="surface grid gap-4 p-5">
           <h2 className="font-semibold text-navy">1. Nguồn sản phẩm</h2>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -223,7 +223,7 @@ export function GlobalOrderForm() {
               }`}
               onClick={() => update("sourceType", "catalog")}
             >
-              Chọn từ catalog Dolphin
+              Chọn SKU Amazon tham chiếu
             </button>
           </div>
 
@@ -398,54 +398,83 @@ export function GlobalOrderForm() {
         </button>
       </form>
 
-      <aside className="min-w-0 space-y-4">
+      <aside className="order-1 min-w-0 space-y-4 lg:order-2">
         <div className="surface p-5">
           <h2 className="font-semibold text-navy">Ước tính chi phí minh bạch</h2>
           <p className="mt-2 text-xs leading-5 text-muted">
             Tỷ giá tham khảo 1 USD = {USD_VND_REFERENCE_RATE.toLocaleString("vi-VN")} ₫.
-            Số liệu mang tính dự kiến, chốt lại sau khi Dolphin kiểm tra link.
+            Số liệu mang tính dự kiến, chốt lại sau khi Dolphin Mart kiểm tra link.
           </p>
           {selectedCatalog ? (
             <p className="mt-3 text-sm text-muted">Đang chọn: {selectedCatalog.shortName}</p>
           ) : null}
-          <dl className="mt-4 space-y-3 text-sm">
-            <div className="flex justify-between gap-3">
-              <dt className="text-muted">Giá sản phẩm dự kiến</dt>
-              <dd className="tabular-price font-medium">{formatVnd(estimate.productPriceVnd)}</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-muted">Phí mua hộ & vận chuyển quốc tế</dt>
-              <dd className="tabular-price font-medium">{formatVnd(estimate.serviceFee)}</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-muted">Thuế / phụ phí thông quan dự kiến</dt>
-              <dd className="tabular-price font-medium">{formatVnd(estimate.customsFee)}</dd>
-            </div>
-            <div className="flex justify-between gap-3 border-t border-line pt-3 text-base font-semibold">
-              <dt>Tổng chi phí dự kiến</dt>
-              <dd className="tabular-price">{formatVnd(estimate.estimatedTotal)}</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-muted">Thanh toán ngay</dt>
-              <dd className="tabular-price font-medium">{formatVnd(deposit.depositAmount)}</dd>
-            </div>
-            <div className="flex justify-between gap-3">
-              <dt className="text-muted">Còn lại khi hàng về Việt Nam</dt>
-              <dd className="tabular-price font-medium">{formatVnd(deposit.remainingAmount)}</dd>
-            </div>
-          </dl>
+          <div className="mt-4 min-w-0">
+            <table className="data-table w-full table-fixed">
+              <tbody>
+                <tr>
+                  <th className="w-[58%]">
+                    {form.currency === "USD"
+                      ? "Giá gốc ước tính (USD → VND)"
+                      : "Giá gốc ước tính (VND)"}
+                  </th>
+                  <td className="num tabular-nums">
+                    {form.currency === "USD" ? (
+                      <>
+                        <span className="block text-[11px] font-normal text-muted">
+                          {unitPrice || 0} USD × {quantity}
+                        </span>
+                        {formatVnd(estimate.productPriceVnd)}
+                      </>
+                    ) : (
+                      formatVnd(estimate.productPriceVnd)
+                    )}
+                  </td>
+                </tr>
+                <tr>
+                  <th>Phí dịch vụ mua hộ</th>
+                  <td className="num tabular-nums">{formatVnd(estimate.serviceFee)}</td>
+                </tr>
+                <tr>
+                  <th>Vận chuyển quốc tế & thông quan dự kiến</th>
+                  <td className="num tabular-nums">
+                    {formatVnd(estimate.intlShippingFee + estimate.customsFee)}
+                    <span className="mt-1 block whitespace-normal text-[11px] font-normal text-muted">
+                      VCQT {formatVnd(estimate.intlShippingFee)} · Thông quan {formatVnd(estimate.customsFee)}
+                    </span>
+                  </td>
+                </tr>
+                <tr>
+                  <th>Tổng tạm tính</th>
+                  <td className="num tabular-nums font-semibold">{formatVnd(estimate.estimatedTotal)}</td>
+                </tr>
+                <tr>
+                  <th>Tiền cọc ({form.depositRate === 1 ? "100%" : "50%"})</th>
+                  <td className="num tabular-nums">{formatVnd(deposit.depositAmount)}</td>
+                </tr>
+                <tr>
+                  <th>Thanh toán khi nhận hàng</th>
+                  <td className="num tabular-nums">{formatVnd(deposit.remainingAmount)}</td>
+                </tr>
+                <tr>
+                  <th>Thời gian dự kiến</th>
+                  <td className="tabular-nums">2–4 tuần</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <div className="border border-line bg-midnight p-5 text-white">
           <h2 className="font-semibold">Điều khoản đặt hộ quốc tế</h2>
           <ul className="mt-3 space-y-2 text-sm leading-6 text-white/75">
             <li>Thời gian giao dự kiến 2–4 tuần sau khi mua thành công.</li>
-            <li>Dolphin kiểm tra hàng theo link/thông số trước khi mua.</li>
+            <li>Dolphin Mart kiểm tra hàng theo link/thông số trước khi mua.</li>
             <li>Hỗ trợ khiếu nại theo chính sách hãng hoặc sàn gốc.</li>
-            <li>Không áp dụng đổi trả cảm tính như hàng nội địa.</li>
+            <li>Chính sách đổi trả/bảo hành riêng, không áp dụng như hàng nội địa.</li>
           </ul>
         </div>
       </aside>
+    </div>
     </div>
   );
 }

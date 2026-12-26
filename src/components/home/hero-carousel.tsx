@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 const SLIDES = [
   {
     image: "hero-flagship.webp",
-    kicker: "Dolphin Retail Flagship",
+    kicker: "Dolphin Mart Flagship",
     title: "Ba luồng mua hàng, một đầu mối Dolphin.",
     text: "Nội địa giao nhanh 1–3 ngày, đặt hộ quốc tế 2–4 tuần, và báo giá B2B — tách biệt rõ ràng.",
     href: "/products/",

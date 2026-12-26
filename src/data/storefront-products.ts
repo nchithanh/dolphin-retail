@@ -4,13 +4,13 @@ import type { StorefrontProduct } from "@/types/commerce";
 export const storefrontProducts: StorefrontProduct[] = [
   {
     "id": "prd-pet-001",
-    "sku": "DR-PET-001",
+    "sku": "DM-PET-001",
     "slug": "bo-day-dat-phan-quang-vong-co-dem",
     "name": "Bộ dây dắt phản quang & vòng cổ đệm êm",
     "shortName": "Dây dắt phản quang",
     "category": "pet-accessories",
     "summary": "Dây dắt 1,5 m có sợi phản quang, vòng cổ đệm lưới thoáng khí cho chó đi dạo tối.",
-    "description": "Bộ gồm dây dắt nylon dệt chắc và vòng cổ đệm êm, phù hợp chó nhỏ đến trung bình. Sợi phản quang giúp dễ nhận diện khi đi bộ buổi tối. Khóa kim loại chống gỉ, tay cầm bọc neoprene không cấn tay. Có thể điều chỉnh vòng cổ theo chu vi cổ thú cưng.",
+    "description": "Bộ gồm dây dắt nylon dệt chắc và vòng cổ đệm êm, phù hợp chó nhỏ đến trung bình. Sợi phản quang giúp dễ nhận diện khi đi bộ buổi tối. Khóa kim loại chống gỉ, tay cầm bọc neoprene không cấn tay.",
     "highlights": [
       "Sợi phản quang nhìn rõ khi trời tối",
       "Đệm lưới thoáng, giảm cọ xát cổ",
@@ -34,8 +34,8 @@ export const storefrontProducts: StorefrontProduct[] = [
         "value": "Navy / Teal"
       },
       {
-        "label": "Xuất xứ",
-        "value": "Việt Nam"
+        "label": "Quy cách đóng gói",
+        "value": "1 bộ / túi"
       }
     ],
     "variants": [
@@ -71,18 +71,42 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 169000,
     "compare_at_price": 199000,
+    "stock_qty": 86,
+    "origin": "Việt Nam",
     "lead_time": "Giao nhanh 1–3 ngày",
-    "return_policy": "Đổi trả trong 7 ngày nếu còn nguyên tem, chưa qua sử dụng ngoài trời."
+    "return_policy": "Đổi trả trong 7 ngày nếu còn nguyên tem, chưa qua sử dụng ngoài trời.",
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 9,
+        "unitPrice": 169000
+      },
+      {
+        "minQty": 10,
+        "maxQty": 49,
+        "unitPrice": 158860
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 148720
+      }
+    ],
+    "stock_status": "in_stock",
+    "vat_invoice": true,
+    "warranty": "Bảo hành 3 tháng lỗi nhà sản xuất.",
+    "lead_time_bucket": "1-3",
+    "supply_channel": "domestic"
   },
   {
     "id": "prd-pet-002",
-    "sku": "DR-PET-002",
+    "sku": "DM-PET-002",
     "slug": "bong-cao-su-dung-banh-thuong",
     "name": "Bóng cao su tự nhiên đựng bánh thưởng",
     "shortName": "Bóng đựng bánh thưởng",
     "category": "pet-accessories",
     "summary": "Bóng cao su đàn hồi, có khe thả hạt để chó vừa chơi vừa tìm thưởng.",
-    "description": "Đồ chơi nhai làm từ cao su tự nhiên, bề mặt có gờ massage nướu. Chủ nuôi nhét hạt hoặc bánh thưởng vào khoang giữa; chó phải lăn và đẩy bóng để lấy thưởng. Dễ rửa, không chứa BPA. Phù hợp chó thích nhai và cần vận động trong nhà.",
+    "description": "Đồ chơi nhai làm từ cao su tự nhiên, bề mặt có gờ massage nướu. Chủ nuôi nhét hạt hoặc bánh thưởng vào khoang giữa. Dễ rửa, không chứa BPA.",
     "highlights": [
       "Cao su tự nhiên, không BPA",
       "Khe thả thưởng kích thích tìm kiếm",
@@ -91,7 +115,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     "specs": [
       {
         "label": "Đường kính",
-        "value": "7 cm"
+        "value": "7 cm / 9 cm"
       },
       {
         "label": "Chất liệu",
@@ -104,10 +128,6 @@ export const storefrontProducts: StorefrontProduct[] = [
       {
         "label": "Màu sắc",
         "value": "Cam đất"
-      },
-      {
-        "label": "Xuất xứ",
-        "value": "Việt Nam"
       }
     ],
     "variants": [
@@ -134,18 +154,42 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 89000,
     "compare_at_price": 109000,
+    "stock_qty": 120,
     "lead_time": "Giao nhanh 1–3 ngày",
-    "return_policy": "Đổi trả trong 7 ngày nếu sản phẩm lỗi từ nhà sản xuất."
+    "return_policy": "Đổi trả trong 7 ngày nếu sản phẩm lỗi từ nhà sản xuất.",
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 9,
+        "unitPrice": 89000
+      },
+      {
+        "minQty": 10,
+        "maxQty": 49,
+        "unitPrice": 83660
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 78320
+      }
+    ],
+    "stock_status": "in_stock",
+    "origin": "Việt Nam",
+    "vat_invoice": true,
+    "warranty": "Bảo hành 3 tháng lỗi nhà sản xuất.",
+    "lead_time_bucket": "1-3",
+    "supply_channel": "domestic"
   },
   {
     "id": "prd-pet-003",
-    "sku": "DR-PET-003",
+    "sku": "DM-PET-003",
     "slug": "nha-ve-sinh-meo-kin-khu-mui",
     "name": "Nhà vệ sinh mèo kín khử mùi kèm xẻng",
     "shortName": "Nhà vệ sinh mèo kín",
     "category": "pet-accessories",
     "summary": "Khay kín có cửa lật, khay than hoạt tính và xẻng xúc cát đi kèm.",
-    "description": "Nhà vệ sinh dạng hộp kín giúp hạn chế cát văng và mùi trong căn hộ. Cửa trước dạng rèm mềm, nắp trên mở để vệ sinh. Kèm khay lọc than hoạt tính và xẻng xúc. Thành trong trơn, dễ lau. Phù hợp mèo trưởng thành dưới 6 kg.",
+    "description": "Nhà vệ sinh dạng hộp kín giúp hạn chế cát văng và mùi trong căn hộ. Cửa trước dạng rèm mềm, nắp trên mở để vệ sinh. Kèm khay lọc than hoạt tính và xẻng xúc.",
     "highlights": [
       "Thiết kế kín, giảm cát văng",
       "Kèm xẻng và khay than hoạt tính",
@@ -167,10 +211,6 @@ export const storefrontProducts: StorefrontProduct[] = [
       {
         "label": "Phụ kiện",
         "value": "Xẻng + khay than"
-      },
-      {
-        "label": "Xuất xứ",
-        "value": "Việt Nam"
       }
     ],
     "variants": [
@@ -197,18 +237,42 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 389000,
     "compare_at_price": 459000,
+    "stock_qty": 24,
+    "stock_status": "low_stock",
     "lead_time": "Giao nhanh 1–3 ngày",
-    "return_policy": "Đổi trả trong 7 ngày nếu còn nguyên hộp, chưa đổ cát sử dụng."
+    "return_policy": "Đổi trả trong 7 ngày nếu còn nguyên hộp, chưa đổ cát sử dụng.",
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 9,
+        "unitPrice": 389000
+      },
+      {
+        "minQty": 10,
+        "maxQty": 49,
+        "unitPrice": 365660
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 342320
+      }
+    ],
+    "origin": "Việt Nam",
+    "vat_invoice": true,
+    "warranty": "Bảo hành 3 tháng lỗi nhà sản xuất.",
+    "lead_time_bucket": "1-3",
+    "supply_channel": "domestic"
   },
   {
     "id": "prd-pet-004",
-    "sku": "DR-PET-004",
+    "sku": "DM-PET-004",
     "slug": "luoc-chai-long-thu-cung-tu-lam-sach",
     "name": "Lược chải lông thú cưng tự làm sạch",
     "shortName": "Lược chải lông tự sạch",
     "category": "pet-accessories",
     "summary": "Đầu lược nút bấm đẩy lông rối ra ngoài, dùng cho chó mèo lông ngắn và vừa.",
-    "description": "Lược có hàng răng inox bo tròn, không cào da. Sau khi chải, nhấn nút để tấm đẩy đưa lớp lông ra khỏi răng lược — không cần dùng tay gỡ. Tay cầm chống trượt. Phù hợp chải hằng ngày để giảm lông rụng trong nhà.",
+    "description": "Lược có hàng răng inox bo tròn, không cào da. Sau khi chải, nhấn nút để tấm đẩy đưa lớp lông ra khỏi răng lược. Tay cầm chống trượt.",
     "highlights": [
       "Nút đẩy lông, vệ sinh một chạm",
       "Răng inox bo đầu, êm da",
@@ -230,10 +294,6 @@ export const storefrontProducts: StorefrontProduct[] = [
       {
         "label": "Màu sắc",
         "value": "Trắng ngà / Navy"
-      },
-      {
-        "label": "Xuất xứ",
-        "value": "Trung Quốc, nhập khẩu chính ngạch"
       }
     ],
     "variants": [],
@@ -251,18 +311,274 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 119000,
     "compare_at_price": null,
+    "origin": "Trung Quốc, nhập khẩu chính ngạch",
+    "stock_qty": 64,
     "lead_time": "Giao nhanh 1–3 ngày",
-    "return_policy": "Đổi trả trong 7 ngày nếu còn nguyên seal."
+    "return_policy": "Đổi trả trong 7 ngày nếu còn nguyên seal.",
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 9,
+        "unitPrice": 119000
+      },
+      {
+        "minQty": 10,
+        "maxQty": 49,
+        "unitPrice": 111860
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 104720
+      }
+    ],
+    "stock_status": "in_stock",
+    "vat_invoice": true,
+    "warranty": "Bảo hành 3 tháng lỗi nhà sản xuất.",
+    "lead_time_bucket": "1-3",
+    "supply_channel": "domestic"
+  },
+  {
+    "id": "prd-pet-005",
+    "sku": "DM-PET-005",
+    "slug": "bat-an-inox-chong-truot-thu-cung",
+    "name": "Bát ăn inox chống trượt cho chó mèo",
+    "shortName": "Bát inox chống trượt",
+    "category": "pet-accessories",
+    "summary": "Bát inox 304 lòng sâu vừa, đế cao su chống trượt, dễ rửa máy.",
+    "description": "Bát ăn inox dùng hằng ngày cho chó mèo. Thành trong bóng, không bám mùi. Đế silicon giữ bát đứng yên khi thú cưng đẩy. Có 2 dung tích.",
+    "highlights": [
+      "Inox 304, không gỉ",
+      "Đế silicon chống trượt",
+      "Rửa máy rửa chén được"
+    ],
+    "specs": [
+      {
+        "label": "Dung tích",
+        "value": "400 ml / 800 ml"
+      },
+      {
+        "label": "Chất liệu",
+        "value": "Inox 304 + đế silicon"
+      },
+      {
+        "label": "Đường kính miệng",
+        "value": "14 cm / 18 cm"
+      },
+      {
+        "label": "Khối lượng",
+        "value": "180–260 g"
+      }
+    ],
+    "variants": [
+      {
+        "id": "size",
+        "name": "Dung tích",
+        "options": [
+          "400 ml",
+          "800 ml"
+        ]
+      }
+    ],
+    "images": [
+      "bong-cao-su-dung-banh-thuong.webp"
+    ],
+    "unit": "cái",
+    "moq": 1,
+    "featured": false,
+    "orderType": "buy_now",
+    "tags": [
+      "bát ăn",
+      "inox",
+      "chó",
+      "mèo"
+    ],
+    "selling_price": 79000,
+    "compare_at_price": 99000,
+    "stock_qty": 95,
+    "lead_time": "Giao nhanh 1–3 ngày",
+    "return_policy": "Đổi trả trong 7 ngày nếu còn nguyên tem.",
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 9,
+        "unitPrice": 79000
+      },
+      {
+        "minQty": 10,
+        "maxQty": 49,
+        "unitPrice": 74260
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 69520
+      }
+    ],
+    "stock_status": "in_stock",
+    "origin": "Việt Nam",
+    "vat_invoice": true,
+    "warranty": "Bảo hành 3 tháng lỗi nhà sản xuất.",
+    "lead_time_bucket": "1-3",
+    "supply_channel": "domestic"
+  },
+  {
+    "id": "prd-pet-006",
+    "sku": "DM-PET-006",
+    "slug": "tui-don-phan-cho-meo-120-tui",
+    "name": "Túi dọn phân chó mèo tự hủy (hộp 120 túi)",
+    "shortName": "Túi dọn phân 120 túi",
+    "category": "pet-accessories",
+    "summary": "Hộp 8 cuộn × 15 túi, có lõi giấy, dùng khi dắt chó đi dạo.",
+    "description": "Túi dọn phân dày vừa, miệng dễ xé, phù hợp hộp đựng túi gắn dây dắt. Hộp 120 túi dùng cho hộ nuôi chó đi dạo hằng ngày hoặc cửa hàng pet shop bán lẻ.",
+    "highlights": [
+      "120 túi / hộp",
+      "Dễ xé, không thủng khi dùng đúng cách",
+      "Có bậc giá sỉ cho pet shop"
+    ],
+    "specs": [
+      {
+        "label": "Quy cách",
+        "value": "8 cuộn × 15 túi"
+      },
+      {
+        "label": "Kích thước túi",
+        "value": "22 × 30 cm"
+      },
+      {
+        "label": "Chất liệu",
+        "value": "PE pha tinh bột"
+      },
+      {
+        "label": "Màu",
+        "value": "Xanh lá / đen"
+      }
+    ],
+    "variants": [],
+    "images": [
+      "luoc-chai-long-thu-cung-tu-lam-sach.webp"
+    ],
+    "unit": "hộp",
+    "moq": 1,
+    "featured": false,
+    "orderType": "buy_now",
+    "tags": [
+      "vệ sinh",
+      "đi dạo",
+      "pet shop"
+    ],
+    "selling_price": 59000,
+    "compare_at_price": null,
+    "stock_qty": 210,
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 11,
+        "unitPrice": 59000
+      },
+      {
+        "minQty": 12,
+        "maxQty": 47,
+        "unitPrice": 52000
+      },
+      {
+        "minQty": 48,
+        "maxQty": null,
+        "unitPrice": 47000
+      }
+    ],
+    "lead_time": "Giao nhanh 1–3 ngày",
+    "return_policy": "Đổi hộp lỗi xé túi hoặc thiếu cuộn trong 3 ngày.",
+    "stock_status": "in_stock",
+    "origin": "Việt Nam",
+    "vat_invoice": true,
+    "warranty": "Bảo hành 3 tháng lỗi nhà sản xuất.",
+    "lead_time_bucket": "1-3",
+    "supply_channel": "domestic"
+  },
+  {
+    "id": "prd-pet-007",
+    "sku": "DM-PET-007",
+    "slug": "nem-cao-mong-meo-song-carton",
+    "name": "Nệm cào móng mèo sóng carton kèm catnip",
+    "shortName": "Nệm cào móng mèo",
+    "category": "pet-accessories",
+    "summary": "Tấm carton sóng 2 mặt, kích thước 43 × 24 cm, kèm gói catnip.",
+    "description": "Nệm cào giúp mèo mài móng, giảm cào sofa. Carton sóng mật độ cao, dùng được hai mặt. Đặt sàn hoặc tựa tường. Phù hợp căn hộ và pet shop.",
+    "highlights": [
+      "Dùng được 2 mặt",
+      "Kèm catnip",
+      "Gọn, dễ thay khi mòn"
+    ],
+    "specs": [
+      {
+        "label": "Kích thước",
+        "value": "43 × 24 × 4 cm"
+      },
+      {
+        "label": "Chất liệu",
+        "value": "Carton sóng + giấy kraft"
+      },
+      {
+        "label": "Phụ kiện",
+        "value": "1 gói catnip"
+      },
+      {
+        "label": "Khối lượng",
+        "value": "Khoảng 420 g"
+      }
+    ],
+    "variants": [],
+    "images": [
+      "nha-ve-sinh-meo-kin-khu-mui.webp"
+    ],
+    "unit": "tấm",
+    "moq": 1,
+    "featured": false,
+    "orderType": "buy_now",
+    "tags": [
+      "mèo",
+      "cào móng",
+      "carton"
+    ],
+    "selling_price": 99000,
+    "compare_at_price": 129000,
+    "stock_qty": 70,
+    "lead_time": "Giao nhanh 1–3 ngày",
+    "return_policy": "Đổi trả trong 7 ngày nếu còn nguyên seal, chưa cho mèo cào.",
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 9,
+        "unitPrice": 99000
+      },
+      {
+        "minQty": 10,
+        "maxQty": 49,
+        "unitPrice": 93060
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 87120
+      }
+    ],
+    "stock_status": "in_stock",
+    "origin": "Việt Nam",
+    "vat_invoice": true,
+    "warranty": "Bảo hành 3 tháng lỗi nhà sản xuất.",
+    "lead_time_bucket": "1-3",
+    "supply_channel": "domestic"
   },
   {
     "id": "prd-biz-001",
-    "sku": "DR-BIZ-001",
+    "sku": "DM-BIZ-001",
     "slug": "giay-in-nhiet-k80x45-thung-50",
     "name": "Giấy in nhiệt K80×45mm (thùng 50 cuộn)",
     "shortName": "Giấy in nhiệt K80",
     "category": "business-supplies",
     "summary": "Cuộn giấy bill K80 đường kính 45 mm, dùng máy POS phổ biến tại cửa hàng.",
-    "description": "Giấy in nhiệt khổ 80 mm, lõi nhỏ gọn, in rõ hóa đơn bán lẻ, F&B và nhà thuốc. Bề mặt giấy mịn, ít bụi giấy, tương thích máy in nhiệt Epson, Xprinter và các dòng POS thông dụng. Đóng thùng 50 cuộn, phù hợp cửa hàng dùng hằng ngày.",
+    "description": "Giấy in nhiệt khổ 80 mm, lõi nhỏ gọn, in rõ hóa đơn bán lẻ, F&B và nhà thuốc. Tương thích máy in nhiệt Epson, Xprinter và các dòng POS thông dụng. Đóng thùng 50 cuộn.",
     "highlights": [
       "Khổ K80 chuẩn máy POS",
       "In rõ, ít kẹt giấy",
@@ -305,18 +621,42 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 429000,
     "compare_at_price": 479000,
+    "stock_qty": 36,
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 4,
+        "unitPrice": 429000
+      },
+      {
+        "minQty": 5,
+        "maxQty": 19,
+        "unitPrice": 409000
+      },
+      {
+        "minQty": 20,
+        "maxQty": null,
+        "unitPrice": 389000
+      }
+    ],
     "lead_time": "Giao nhanh 1–3 ngày",
-    "return_policy": "Đổi thùng lỗi kỹ thuật trong 3 ngày kể từ khi nhận hàng."
+    "return_policy": "Đổi thùng lỗi kỹ thuật trong 3 ngày kể từ khi nhận hàng.",
+    "stock_status": "in_stock",
+    "origin": "Việt Nam",
+    "vat_invoice": true,
+    "warranty": "Bảo hành 3 tháng lỗi nhà sản xuất.",
+    "lead_time_bucket": "1-3",
+    "supply_channel": "domestic"
   },
   {
     "id": "prd-biz-002",
-    "sku": "DR-BIZ-002",
+    "sku": "DM-BIZ-002",
     "slug": "tem-ma-vach-nhiet-50x30",
     "name": "Tem mã vạch nhiệt 50×30mm (1.000 tem)",
     "shortName": "Tem mã vạch 50×30",
     "category": "business-supplies",
     "summary": "Cuộn tem nhiệt trực tiếp 50×30 mm, 1.000 tem, dùng in mã SKU và vận đơn.",
-    "description": "Tem decal nhiệt không cần ribbon, bám tốt trên hộp carton, túi PE và chai nhựa. Kích thước 50×30 mm phù hợp máy in tem để bàn. Mỗi cuộn 1.000 tem, lõi 25 mm. Dùng cho shop online, kho mini và quầy thuốc.",
+    "description": "Tem decal nhiệt không cần ribbon, bám tốt trên hộp carton, túi PE và chai nhựa. Mỗi cuộn 1.000 tem, lõi 25 mm. Dùng cho shop online, kho mini và quầy thuốc.",
     "highlights": [
       "In nhiệt trực tiếp, không ribbon",
       "1.000 tem mỗi cuộn",
@@ -359,18 +699,42 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 69000,
     "compare_at_price": null,
+    "stock_qty": 180,
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 9,
+        "unitPrice": 69000
+      },
+      {
+        "minQty": 10,
+        "maxQty": 49,
+        "unitPrice": 64000
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 59000
+      }
+    ],
     "lead_time": "Giao nhanh 1–3 ngày",
-    "return_policy": "Đổi cuộn lỗi keo hoặc đứt tem trong 3 ngày."
+    "return_policy": "Đổi cuộn lỗi keo hoặc đứt tem trong 3 ngày.",
+    "stock_status": "in_stock",
+    "origin": "Việt Nam",
+    "vat_invoice": true,
+    "warranty": "Bảo hành 3 tháng lỗi nhà sản xuất.",
+    "lead_time_bucket": "1-3",
+    "supply_channel": "domestic"
   },
   {
     "id": "prd-biz-003",
-    "sku": "DR-BIZ-003",
+    "sku": "DM-BIZ-003",
     "slug": "bang-keo-dong-hang-48mm-loc-6",
     "name": "Băng keo đóng hàng trong suốt 48mm×100Y (lốc 6)",
     "shortName": "Băng keo 48mm lốc 6",
     "category": "business-supplies",
     "summary": "Băng keo OPP trong, dày vừa, đóng thùng carton chắc tay. Lốc 6 cuộn.",
-    "description": "Băng keo trong suốt khổ 48 mm, chiều dài 100 yard mỗi cuộn. Keo acrylic bám tốt trên carton tái chế và hộp giấy. Lõi giấy chắc, ít đứt khi kéo máy cắt cầm tay. Lốc 6 cuộn phù hợp shop đóng hàng mỗi ngày.",
+    "description": "Băng keo trong suốt khổ 48 mm, chiều dài 100 yard mỗi cuộn. Keo acrylic bám tốt trên carton tái chế và hộp giấy. Lốc 6 cuộn phù hợp shop đóng hàng mỗi ngày.",
     "highlights": [
       "Khổ 48 mm chuẩn đóng thùng",
       "100 yard mỗi cuộn",
@@ -413,18 +777,42 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 129000,
     "compare_at_price": 149000,
+    "stock_qty": 140,
     "lead_time": "Giao nhanh 1–3 ngày",
-    "return_policy": "Đổi lốc lỗi keo hoặc móp lõi trong 3 ngày."
+    "return_policy": "Đổi lốc lỗi keo hoặc móp lõi trong 3 ngày.",
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 9,
+        "unitPrice": 129000
+      },
+      {
+        "minQty": 10,
+        "maxQty": 49,
+        "unitPrice": 121260
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 113520
+      }
+    ],
+    "stock_status": "in_stock",
+    "origin": "Việt Nam",
+    "vat_invoice": true,
+    "warranty": "Bảo hành 3 tháng lỗi nhà sản xuất.",
+    "lead_time_bucket": "1-3",
+    "supply_channel": "domestic"
   },
   {
     "id": "prd-biz-004",
-    "sku": "DR-BIZ-004",
+    "sku": "DM-BIZ-004",
     "slug": "tui-gui-hang-chong-nuoc-100",
     "name": "Combo túi gửi hàng chống nước (100 túi)",
     "shortName": "Túi gửi hàng 100 cái",
     "category": "business-supplies",
     "summary": "Túi PE đóng hàng 2 lớp, miệng dán sẵn, combo 100 túi nhiều size phổ biến.",
-    "description": "Combo túi gửi hàng chống nước giúp shop online đóng đơn nhanh. Túi có lớp ngoài bóng, lớp trong xám bạc, miệng keo chắc. Combo 100 túi gồm các size thông dụng cho quần áo, phụ kiện và mỹ phẩm nhỏ. In sẵn ô ghi địa chỉ.",
+    "description": "Combo túi gửi hàng chống nước giúp shop online đóng đơn nhanh. Túi có lớp ngoài bóng, lớp trong xám bạc, miệng keo chắc. Combo 100 túi gồm các size thông dụng.",
     "highlights": [
       "Chống nước, miệng dán sẵn",
       "100 túi nhiều size thông dụng",
@@ -446,10 +834,6 @@ export const storefrontProducts: StorefrontProduct[] = [
       {
         "label": "Miệng túi",
         "value": "Keo dán niêm phong"
-      },
-      {
-        "label": "Màu",
-        "value": "Trắng sữa"
       }
     ],
     "variants": [],
@@ -467,18 +851,273 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 175000,
     "compare_at_price": 199000,
+    "stock_qty": 88,
     "lead_time": "Giao nhanh 1–3 ngày",
-    "return_policy": "Đổi combo lỗi miệng keo hoặc thủng túi trong 3 ngày."
+    "return_policy": "Đổi combo lỗi miệng keo hoặc thủng túi trong 3 ngày.",
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 9,
+        "unitPrice": 175000
+      },
+      {
+        "minQty": 10,
+        "maxQty": 49,
+        "unitPrice": 164500
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 154000
+      }
+    ],
+    "stock_status": "in_stock",
+    "origin": "Việt Nam",
+    "vat_invoice": true,
+    "warranty": "Bảo hành 3 tháng lỗi nhà sản xuất.",
+    "lead_time_bucket": "1-3",
+    "supply_channel": "domestic"
+  },
+  {
+    "id": "prd-biz-005",
+    "sku": "DM-BIZ-005",
+    "slug": "giay-in-nhiet-k57x38-thung-100",
+    "name": "Giấy in nhiệt K57×38mm (thùng 100 cuộn)",
+    "shortName": "Giấy in nhiệt K57",
+    "category": "business-supplies",
+    "summary": "Giấy bill khổ 57 mm cho máy POS cầm tay và máy in hóa đơn nhỏ.",
+    "description": "Giấy nhiệt K57 dùng phổ biến tại quán nhỏ, xe bán hàng và máy POS Bluetooth. Thùng 100 cuộn giúp cửa hàng nhập một lần cho cả tháng. Định lượng 55–58 gsm.",
+    "highlights": [
+      "Khổ K57 máy POS cầm tay",
+      "Thùng 100 cuộn",
+      "Có bậc giá sỉ"
+    ],
+    "specs": [
+      {
+        "label": "Khổ giấy",
+        "value": "57 mm"
+      },
+      {
+        "label": "Đường kính cuộn",
+        "value": "38 mm"
+      },
+      {
+        "label": "Quy cách",
+        "value": "Thùng 100 cuộn"
+      },
+      {
+        "label": "Định lượng",
+        "value": "55–58 gsm"
+      }
+    ],
+    "variants": [],
+    "images": [
+      "giay-in-nhiet-k80x45-thung-50.webp"
+    ],
+    "unit": "thùng",
+    "moq": 1,
+    "featured": false,
+    "orderType": "buy_now",
+    "tags": [
+      "POS",
+      "K57",
+      "F&B"
+    ],
+    "selling_price": 459000,
+    "compare_at_price": 499000,
+    "stock_qty": 22,
+    "stock_status": "low_stock",
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 4,
+        "unitPrice": 459000
+      },
+      {
+        "minQty": 5,
+        "maxQty": 14,
+        "unitPrice": 439000
+      },
+      {
+        "minQty": 15,
+        "maxQty": null,
+        "unitPrice": 419000
+      }
+    ],
+    "lead_time": "Giao nhanh 1–3 ngày",
+    "return_policy": "Đổi thùng lỗi kỹ thuật trong 3 ngày.",
+    "origin": "Việt Nam",
+    "vat_invoice": true,
+    "warranty": "Bảo hành 3 tháng lỗi nhà sản xuất.",
+    "lead_time_bucket": "1-3",
+    "supply_channel": "domestic"
+  },
+  {
+    "id": "prd-biz-006",
+    "sku": "DM-BIZ-006",
+    "slug": "hop-carton-dong-hang-20x15x10",
+    "name": "Hộp carton đóng hàng 20×15×10 cm (bó 50 hộp)",
+    "shortName": "Hộp carton 20×15×10",
+    "category": "business-supplies",
+    "summary": "Hộp carton 3 lớp, nắp gài, dùng đóng mỹ phẩm, phụ kiện và đơn shop online.",
+    "description": "Hộp carton nâu 3 lớp chịu lực vừa, dễ gấp, phù hợp đơn dưới 1,5 kg. Bó 50 hộp. Có thể in logo theo đơn sỉ từ 10 bó — gửi RFQ nếu cần in ấn.",
+    "highlights": [
+      "Carton 3 lớp",
+      "Bó 50 hộp",
+      "Phù hợp shop online"
+    ],
+    "specs": [
+      {
+        "label": "Kích thước trong",
+        "value": "20 × 15 × 10 cm"
+      },
+      {
+        "label": "Kết cấu",
+        "value": "Carton 3 lớp sóng B"
+      },
+      {
+        "label": "Quy cách",
+        "value": "Bó 50 hộp"
+      },
+      {
+        "label": "Tải đề xuất",
+        "value": "Dưới 1,5 kg/hộp"
+      }
+    ],
+    "variants": [],
+    "images": [
+      "bang-keo-dong-hang-48mm-loc-6.webp"
+    ],
+    "unit": "bó",
+    "moq": 1,
+    "featured": false,
+    "orderType": "buy_now",
+    "tags": [
+      "carton",
+      "đóng gói",
+      "shop online"
+    ],
+    "selling_price": 219000,
+    "compare_at_price": null,
+    "stock_qty": 54,
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 9,
+        "unitPrice": 219000
+      },
+      {
+        "minQty": 10,
+        "maxQty": 29,
+        "unitPrice": 205000
+      },
+      {
+        "minQty": 30,
+        "maxQty": null,
+        "unitPrice": 189000
+      }
+    ],
+    "lead_time": "Giao nhanh 1–3 ngày",
+    "return_policy": "Đổi bó hộp móp méo hoặc sai kích thước trong 3 ngày.",
+    "stock_status": "in_stock",
+    "origin": "Việt Nam",
+    "vat_invoice": true,
+    "warranty": "Bảo hành 3 tháng lỗi nhà sản xuất.",
+    "lead_time_bucket": "1-3",
+    "supply_channel": "domestic"
+  },
+  {
+    "id": "prd-biz-007",
+    "sku": "DM-BIZ-007",
+    "slug": "giay-a4-70gsm-ream-500",
+    "name": "Giấy A4 70 gsm (ream 500 tờ)",
+    "shortName": "Giấy A4 70 gsm",
+    "category": "business-supplies",
+    "summary": "Ream giấy A4 70 gsm dùng in văn phòng, báo giá và chứng từ nội bộ.",
+    "description": "Giấy A4 trắng, độ trắng vừa, chạy máy in laser và photocopy thông dụng. Đóng ream 500 tờ, có thể mua lẻ hoặc theo thùng 5 ream.",
+    "highlights": [
+      "A4 70 gsm",
+      "500 tờ/ream",
+      "Chạy máy laser phổ biến"
+    ],
+    "specs": [
+      {
+        "label": "Khổ giấy",
+        "value": "A4 210 × 297 mm"
+      },
+      {
+        "label": "Định lượng",
+        "value": "70 gsm"
+      },
+      {
+        "label": "Quy cách",
+        "value": "Ream 500 tờ"
+      },
+      {
+        "label": "Độ trắng",
+        "value": "ISO khoảng 102–104%"
+      }
+    ],
+    "variants": [
+      {
+        "id": "pack",
+        "name": "Quy cách",
+        "options": [
+          "1 ream",
+          "Thùng 5 ream"
+        ]
+      }
+    ],
+    "images": [
+      "giay-in-nhiet-k80x45-thung-50.webp"
+    ],
+    "unit": "ream",
+    "moq": 1,
+    "featured": false,
+    "orderType": "buy_now",
+    "tags": [
+      "A4",
+      "văn phòng",
+      "in ấn"
+    ],
+    "selling_price": 69000,
+    "compare_at_price": 79000,
+    "stock_qty": 160,
+    "lead_time": "Giao nhanh 1–3 ngày",
+    "return_policy": "Đổi ream ẩm mốc hoặc sai định lượng trong 3 ngày.",
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 9,
+        "unitPrice": 69000
+      },
+      {
+        "minQty": 10,
+        "maxQty": 49,
+        "unitPrice": 64860
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 60720
+      }
+    ],
+    "stock_status": "in_stock",
+    "origin": "Việt Nam",
+    "vat_invoice": true,
+    "warranty": "Bảo hành 3 tháng lỗi nhà sản xuất.",
+    "lead_time_bucket": "1-3",
+    "supply_channel": "domestic"
   },
   {
     "id": "prd-ind-001",
-    "sku": "DR-IND-001",
+    "sku": "DM-IND-001",
     "slug": "hat-nhua-hdpe-nguyen-sinh-25kg",
     "name": "Hạt nhựa HDPE nguyên sinh (bao 25kg)",
     "shortName": "Hạt HDPE 25kg",
     "category": "industrial-supplies",
     "summary": "Hạt HDPE virgin dùng thổi chai, ép ống và sản phẩm gia dụng. Báo giá theo lô.",
-    "description": "Hạt nhựa HDPE nguyên sinh, màu trắng sữa, dùng cho thổi chai, ép ống nước và chi tiết kỹ thuật. Giao bao 25 kg, có CO/CQ theo lô khi đặt hàng doanh nghiệp. Giá phụ thuộc sản lượng, chỉ số chảy và lịch giao — vui lòng gửi yêu cầu báo giá.",
+    "description": "Hạt nhựa HDPE nguyên sinh, màu trắng sữa, dùng cho thổi chai, ép ống nước và chi tiết kỹ thuật. Giao bao 25 kg, có CO/CQ theo lô khi đặt hàng doanh nghiệp.",
     "highlights": [
       "Hạt virgin, màu trắng sữa",
       "Bao 25 kg, giao theo pallet",
@@ -492,6 +1131,10 @@ export const storefrontProducts: StorefrontProduct[] = [
       {
         "label": "Loại hạt",
         "value": "HDPE nguyên sinh"
+      },
+      {
+        "label": "MFI tham khảo",
+        "value": "0,3–0,8 g/10 phút"
       },
       {
         "label": "Màu",
@@ -519,20 +1162,44 @@ export const storefrontProducts: StorefrontProduct[] = [
       "hạt nhựa",
       "B2B"
     ],
-    "selling_price": null,
+    "selling_price": 845000,
     "compare_at_price": null,
+    "price_tiers": [
+      {
+        "minQty": 40,
+        "maxQty": 199,
+        "unitPrice": 845000
+      },
+      {
+        "minQty": 200,
+        "maxQty": 799,
+        "unitPrice": 818000
+      },
+      {
+        "minQty": 800,
+        "maxQty": null,
+        "unitPrice": 792000
+      }
+    ],
+    "origin": "Việt Nam / nhập khẩu theo lô",
     "lead_time": "Đặt hàng 7–12 ngày",
-    "return_policy": "Hàng công nghiệp giao theo hợp đồng; khiếu nại chất lượng trong 48 giờ sau nhận hàng."
+    "lead_time_bucket": "7-15",
+    "return_policy": "Hàng công nghiệp giao theo hợp đồng; khiếu nại chất lượng trong 48 giờ sau nhận hàng.",
+    "stock_status": "quote",
+    "stock_qty": null,
+    "vat_invoice": true,
+    "warranty": "Bảo hành theo hợp đồng / CO-CQ từng lô.",
+    "supply_channel": "b2b"
   },
   {
     "id": "prd-ind-002",
-    "sku": "DR-IND-002",
+    "sku": "DM-IND-002",
     "slug": "hat-nhua-pp-homopolymer-25kg",
     "name": "Hạt nhựa PP Homopolymer nguyên sinh (bao 25kg)",
     "shortName": "Hạt PP Homopolymer 25kg",
     "category": "industrial-supplies",
     "summary": "Hạt PP homo virgin cho ép phun đồ gia dụng, nắp chai và linh kiện. Báo giá theo lô.",
-    "description": "Hạt PP Homopolymer nguyên sinh, độ cứng cao, phù hợp ép phun hộp gia dụng, nắp chai và chi tiết kỹ thuật. Đóng bao 25 kg. Dolphin Retail làm việc với nhà máy và thương nhân để chốt MFI, màu và lịch giao theo đơn doanh nghiệp.",
+    "description": "Hạt PP Homopolymer nguyên sinh, độ cứng cao, phù hợp ép phun hộp gia dụng, nắp chai và chi tiết kỹ thuật. Đóng bao 25 kg. Dolphin Mart chốt MFI, màu và lịch giao theo đơn doanh nghiệp.",
     "highlights": [
       "PP homo virgin, độ cứng cao",
       "Phù hợp ép phun gia dụng và nắp chai",
@@ -548,16 +1215,16 @@ export const storefrontProducts: StorefrontProduct[] = [
         "value": "PP Homopolymer nguyên sinh"
       },
       {
+        "label": "MFI tham khảo",
+        "value": "8–12 g/10 phút"
+      },
+      {
         "label": "Màu",
         "value": "Trong tự nhiên"
       },
       {
         "label": "Ứng dụng",
         "value": "Ép phun, nắp chai, gia dụng"
-      },
-      {
-        "label": "Chứng từ",
-        "value": "CO/CQ theo lô khi yêu cầu"
       }
     ],
     "variants": [],
@@ -573,20 +1240,44 @@ export const storefrontProducts: StorefrontProduct[] = [
       "hạt nhựa",
       "ép phun"
     ],
-    "selling_price": null,
+    "selling_price": 872000,
     "compare_at_price": null,
+    "price_tiers": [
+      {
+        "minQty": 40,
+        "maxQty": 199,
+        "unitPrice": 872000
+      },
+      {
+        "minQty": 200,
+        "maxQty": 799,
+        "unitPrice": 845000
+      },
+      {
+        "minQty": 800,
+        "maxQty": null,
+        "unitPrice": 819000
+      }
+    ],
+    "origin": "Việt Nam / nhập khẩu theo lô",
     "lead_time": "Đặt hàng 7–12 ngày",
-    "return_policy": "Hàng công nghiệp giao theo hợp đồng; khiếu nại chất lượng trong 48 giờ sau nhận hàng."
+    "return_policy": "Hàng công nghiệp giao theo hợp đồng; khiếu nại chất lượng trong 48 giờ sau nhận hàng.",
+    "stock_status": "quote",
+    "stock_qty": null,
+    "vat_invoice": true,
+    "warranty": "Bảo hành theo hợp đồng / CO-CQ từng lô.",
+    "lead_time_bucket": "7-15",
+    "supply_channel": "b2b"
   },
   {
     "id": "prd-ind-003",
-    "sku": "DR-IND-003",
+    "sku": "DM-IND-003",
     "slug": "mang-pe-quan-pallet-50cm",
     "name": "Màng PE quấn pallet công nghiệp 50cm",
     "shortName": "Màng PE pallet 50cm",
     "category": "industrial-supplies",
     "summary": "Màng stretch 50 cm quấn pallet kho vận. Báo giá theo thùng hoặc pallet.",
-    "description": "Màng PE co giãn dùng quấn pallet thành phẩm, carton và bao hàng trước khi xuất kho. Khổ 50 cm, độ dai phù hợp máy quấn hoặc quấn tay. Cung cấp theo thùng hoặc pallet tùy sản lượng kho. Giá và độ dày chốt theo đơn báo giá.",
+    "description": "Màng PE co giãn dùng quấn pallet thành phẩm, carton và bao hàng trước khi xuất kho. Khổ 50 cm, độ dai phù hợp máy quấn hoặc quấn tay.",
     "highlights": [
       "Khổ 50 cm chuẩn pallet",
       "Quấn tay hoặc máy quấn",
@@ -598,20 +1289,20 @@ export const storefrontProducts: StorefrontProduct[] = [
         "value": "50 cm"
       },
       {
+        "label": "Độ dày tham khảo",
+        "value": "17–23 micron"
+      },
+      {
+        "label": "Lõi",
+        "value": "76 mm"
+      },
+      {
         "label": "Ứng dụng",
         "value": "Quấn pallet kho vận"
       },
       {
         "label": "Hình thức giao",
         "value": "Thùng hoặc pallet"
-      },
-      {
-        "label": "Màu",
-        "value": "Trong tự nhiên"
-      },
-      {
-        "label": "Đối tượng",
-        "value": "Kho, nhà máy, 3PL"
       }
     ],
     "variants": [
@@ -628,7 +1319,7 @@ export const storefrontProducts: StorefrontProduct[] = [
       "mang-pe-quan-pallet-50cm.webp"
     ],
     "unit": "thùng",
-    "moq": 1,
+    "moq": 5,
     "featured": true,
     "orderType": "rfq",
     "tags": [
@@ -636,20 +1327,44 @@ export const storefrontProducts: StorefrontProduct[] = [
       "pallet",
       "kho vận"
     ],
-    "selling_price": null,
+    "selling_price": 568000,
     "compare_at_price": null,
+    "price_tiers": [
+      {
+        "minQty": 5,
+        "maxQty": 19,
+        "unitPrice": 568000
+      },
+      {
+        "minQty": 20,
+        "maxQty": 49,
+        "unitPrice": 542000
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 519000
+      }
+    ],
     "lead_time": "Đặt hàng 5–9 ngày",
-    "return_policy": "Hàng công nghiệp giao theo hợp đồng; khiếu nại chất lượng trong 48 giờ sau nhận hàng."
+    "lead_time_bucket": "7-15",
+    "return_policy": "Hàng công nghiệp giao theo hợp đồng; khiếu nại chất lượng trong 48 giờ sau nhận hàng.",
+    "stock_status": "quote",
+    "stock_qty": null,
+    "origin": "Việt Nam",
+    "vat_invoice": true,
+    "warranty": "Bảo hành theo hợp đồng / CO-CQ từng lô.",
+    "supply_channel": "b2b"
   },
   {
     "id": "prd-ind-004",
-    "sku": "DR-IND-004",
+    "sku": "DM-IND-004",
     "slug": "gang-tay-phu-pu-chong-truot",
     "name": "Găng tay bảo hộ phủ PU chống trượt (MOQ 500 đôi)",
     "shortName": "Găng tay PU chống trượt",
     "category": "industrial-supplies",
     "summary": "Găng sợi phủ PU lòng bàn tay, bám tốt khi lắp ráp và kho vận. MOQ 500 đôi.",
-    "description": "Găng tay bảo hộ dệt kim, phủ PU lòng bàn tay giúp cầm chi tiết nhỏ và thùng hàng chắc hơn găng vải thường. Cổ tay bo ôm, thoáng khí. Cung cấp theo size cho nhà máy, kho và đội bảo trì. Đơn tối thiểu 500 đôi — gửi yêu cầu báo giá để nhận bảng size và tiến độ.",
+    "description": "Găng tay bảo hộ dệt kim, phủ PU lòng bàn tay giúp cầm chi tiết nhỏ và thùng hàng chắc hơn găng vải thường. Cổ tay bo ôm, thoáng khí. Đơn tối thiểu 500 đôi.",
     "highlights": [
       "Phủ PU chống trượt lòng bàn tay",
       "Thoáng khí, cổ tay bo ôm",
@@ -700,20 +1415,352 @@ export const storefrontProducts: StorefrontProduct[] = [
       "găng tay",
       "nhà máy"
     ],
-    "selling_price": null,
+    "selling_price": 14500,
     "compare_at_price": null,
+    "price_tiers": [
+      {
+        "minQty": 500,
+        "maxQty": 1999,
+        "unitPrice": 14500
+      },
+      {
+        "minQty": 2000,
+        "maxQty": 4999,
+        "unitPrice": 13200
+      },
+      {
+        "minQty": 5000,
+        "maxQty": null,
+        "unitPrice": 12100
+      }
+    ],
+    "origin": "Việt Nam",
     "lead_time": "Đặt hàng 10–15 ngày",
-    "return_policy": "Hàng bảo hộ giao theo hợp đồng; đổi size lỗi sản xuất theo biên bản nhận hàng."
+    "return_policy": "Hàng bảo hộ giao theo hợp đồng; đổi size lỗi sản xuất theo biên bản nhận hàng.",
+    "stock_status": "quote",
+    "stock_qty": null,
+    "vat_invoice": true,
+    "warranty": "Bảo hành theo hợp đồng / CO-CQ từng lô.",
+    "lead_time_bucket": "7-15",
+    "supply_channel": "b2b"
+  },
+  {
+    "id": "prd-ind-005",
+    "sku": "DM-IND-005",
+    "slug": "hat-nhua-pe-tai-sinh-25kg",
+    "name": "Hạt nhựa PE tái sinh loại A (bao 25kg)",
+    "shortName": "Hạt PE tái sinh 25kg",
+    "category": "industrial-supplies",
+    "summary": "Hạt PE tái sinh loại A dùng ép sản phẩm không yêu cầu virgin, báo giá theo lô.",
+    "description": "Hạt PE tái sinh đã lọc tạp, dùng cho ống kỹ thuật, pallet nhựa và chi tiết không tiếp xúc thực phẩm. Màu xám hoặc đen theo lô. Cần xác nhận MFI trước khi chốt đơn.",
+    "highlights": [
+      "Loại A đã lọc tạp",
+      "Bao 25 kg",
+      "Giá theo sản lượng và màu"
+    ],
+    "specs": [
+      {
+        "label": "Quy cách",
+        "value": "Bao 25 kg"
+      },
+      {
+        "label": "Loại hạt",
+        "value": "PE tái sinh loại A"
+      },
+      {
+        "label": "Màu",
+        "value": "Xám / đen theo lô"
+      },
+      {
+        "label": "Ứng dụng",
+        "value": "Ống kỹ thuật, pallet, chi tiết công nghiệp"
+      },
+      {
+        "label": "Lưu ý",
+        "value": "Không dùng cho bao bì thực phẩm"
+      }
+    ],
+    "variants": [],
+    "images": [
+      "hat-nhua-hdpe-nguyen-sinh-25kg.webp"
+    ],
+    "unit": "bao",
+    "moq": 40,
+    "featured": false,
+    "orderType": "rfq",
+    "tags": [
+      "PE",
+      "tái sinh",
+      "hạt nhựa"
+    ],
+    "selling_price": 528000,
+    "compare_at_price": null,
+    "price_tiers": [
+      {
+        "minQty": 40,
+        "maxQty": 199,
+        "unitPrice": 528000
+      },
+      {
+        "minQty": 200,
+        "maxQty": 799,
+        "unitPrice": 505000
+      },
+      {
+        "minQty": 800,
+        "maxQty": null,
+        "unitPrice": 486000
+      }
+    ],
+    "lead_time": "Đặt hàng 7–12 ngày",
+    "return_policy": "Hàng công nghiệp giao theo hợp đồng; khiếu nại chất lượng trong 48 giờ sau nhận hàng.",
+    "stock_status": "quote",
+    "stock_qty": null,
+    "origin": "Việt Nam",
+    "vat_invoice": true,
+    "warranty": "Bảo hành theo hợp đồng / CO-CQ từng lô.",
+    "lead_time_bucket": "7-15",
+    "supply_channel": "b2b"
+  },
+  {
+    "id": "prd-ind-006",
+    "sku": "DM-IND-006",
+    "slug": "thung-carton-5-lop-60x40x40",
+    "name": "Thùng carton 5 lớp 60×40×40 cm (kiện 20 thùng)",
+    "shortName": "Thùng carton 5 lớp",
+    "category": "industrial-supplies",
+    "summary": "Thùng carton 5 lớp chịu lực kho vận, giao theo kiện. MOQ 10 kiện.",
+    "description": "Thùng carton 5 lớp dùng đóng hàng nặng, linh kiện và xuất kho. Kích thước 60×40×40 cm. Có thể đặt in flexo logo từ 50 kiện. Báo giá theo sản lượng và điểm giao.",
+    "highlights": [
+      "Carton 5 lớp",
+      "Kiện 20 thùng",
+      "MOQ 10 kiện"
+    ],
+    "specs": [
+      {
+        "label": "Kích thước",
+        "value": "60 × 40 × 40 cm"
+      },
+      {
+        "label": "Kết cấu",
+        "value": "Carton 5 lớp sóng BC"
+      },
+      {
+        "label": "Quy cách",
+        "value": "Kiện 20 thùng"
+      },
+      {
+        "label": "Tải đề xuất",
+        "value": "15–25 kg tùy hàng"
+      },
+      {
+        "label": "In ấn",
+        "value": "Flexo 1–2 màu theo RFQ"
+      }
+    ],
+    "variants": [],
+    "images": [
+      "mang-pe-quan-pallet-50cm.webp"
+    ],
+    "unit": "kiện",
+    "moq": 10,
+    "featured": false,
+    "orderType": "rfq",
+    "tags": [
+      "carton",
+      "kho vận",
+      "nhà máy"
+    ],
+    "selling_price": 372000,
+    "compare_at_price": null,
+    "price_tiers": [
+      {
+        "minQty": 10,
+        "maxQty": 49,
+        "unitPrice": 372000
+      },
+      {
+        "minQty": 50,
+        "maxQty": 199,
+        "unitPrice": 351000
+      },
+      {
+        "minQty": 200,
+        "maxQty": null,
+        "unitPrice": 334000
+      }
+    ],
+    "lead_time": "Đặt hàng 5–9 ngày",
+    "lead_time_bucket": "7-15",
+    "return_policy": "Hàng công nghiệp giao theo hợp đồng; khiếu nại chất lượng trong 48 giờ sau nhận hàng.",
+    "stock_status": "quote",
+    "stock_qty": null,
+    "origin": "Việt Nam",
+    "vat_invoice": true,
+    "warranty": "Bảo hành theo hợp đồng / CO-CQ từng lô.",
+    "supply_channel": "b2b"
+  },
+  {
+    "id": "prd-ind-007",
+    "sku": "DM-IND-007",
+    "slug": "ribbon-in-ma-vach-wax-110mm",
+    "name": "Ribbon in mã vạch wax 110mm × 300m",
+    "shortName": "Ribbon wax 110mm",
+    "category": "industrial-supplies",
+    "summary": "Ribbon wax khổ 110 mm, dài 300 m, dùng máy in tem công nghiệp.",
+    "description": "Ribbon wax cho máy in mã vạch để bàn và công nghiệp. In rõ trên tem giấy, phù hợp kho và nhà máy. Lõi 25 mm. Báo giá theo thùng 12 cuộn hoặc pallet.",
+    "highlights": [
+      "Wax 110 mm × 300 m",
+      "Lõi 25 mm",
+      "Dùng máy in tem công nghiệp"
+    ],
+    "specs": [
+      {
+        "label": "Khổ ribbon",
+        "value": "110 mm"
+      },
+      {
+        "label": "Chiều dài",
+        "value": "300 m/cuộn"
+      },
+      {
+        "label": "Loại mực",
+        "value": "Wax"
+      },
+      {
+        "label": "Lõi",
+        "value": "25 mm"
+      },
+      {
+        "label": "Ứng dụng",
+        "value": "Tem giấy kho, vận đơn nội bộ"
+      }
+    ],
+    "variants": [],
+    "images": [
+      "tem-ma-vach-nhiet-50x30.webp"
+    ],
+    "unit": "cuộn",
+    "moq": 12,
+    "featured": true,
+    "orderType": "rfq",
+    "tags": [
+      "ribbon",
+      "mã vạch",
+      "máy in tem"
+    ],
+    "selling_price": 118000,
+    "compare_at_price": null,
+    "price_tiers": [
+      {
+        "minQty": 12,
+        "maxQty": 47,
+        "unitPrice": 118000
+      },
+      {
+        "minQty": 48,
+        "maxQty": 119,
+        "unitPrice": 109000
+      },
+      {
+        "minQty": 120,
+        "maxQty": null,
+        "unitPrice": 99000
+      }
+    ],
+    "origin": "Trung Quốc, nhập khẩu chính ngạch",
+    "lead_time": "Đặt hàng 5–9 ngày",
+    "lead_time_bucket": "7-15",
+    "return_policy": "Đổi cuộn lỗi mực hoặc đứt ribbon theo biên bản nhận hàng.",
+    "stock_status": "quote",
+    "stock_qty": null,
+    "vat_invoice": true,
+    "warranty": "Bảo hành theo hợp đồng / CO-CQ từng lô.",
+    "supply_channel": "b2b"
+  },
+  {
+    "id": "prd-ind-008",
+    "sku": "DM-IND-008",
+    "slug": "mang-pe-quan-tay-10cm",
+    "name": "Màng PE quấn tay mini 10cm (thùng 24 cuộn)",
+    "shortName": "Màng PE quấn tay 10cm",
+    "category": "industrial-supplies",
+    "summary": "Màng stretch khổ 10 cm quấn kiện nhỏ, tay nắm sẵn. Thùng 24 cuộn.",
+    "description": "Màng PE mini dùng quấn hộp, bó hàng và cố định pallet nhỏ. Khổ 10 cm, có lõi tay cầm. Phù hợp kho mini, shop đóng hàng và line đóng gói nhà máy.",
+    "highlights": [
+      "Khổ 10 cm quấn tay",
+      "Thùng 24 cuộn",
+      "Có bậc giá sỉ"
+    ],
+    "specs": [
+      {
+        "label": "Khổ màng",
+        "value": "10 cm"
+      },
+      {
+        "label": "Độ dày tham khảo",
+        "value": "15–17 micron"
+      },
+      {
+        "label": "Quy cách",
+        "value": "Thùng 24 cuộn"
+      },
+      {
+        "label": "Chiều dài tham khảo",
+        "value": "150–200 m/cuộn"
+      }
+    ],
+    "variants": [],
+    "images": [
+      "mang-pe-quan-pallet-50cm.webp"
+    ],
+    "unit": "thùng",
+    "moq": 4,
+    "featured": false,
+    "orderType": "rfq",
+    "tags": [
+      "màng PE",
+      "đóng gói",
+      "kho"
+    ],
+    "selling_price": 349000,
+    "compare_at_price": null,
+    "price_tiers": [
+      {
+        "minQty": 4,
+        "maxQty": 19,
+        "unitPrice": 349000
+      },
+      {
+        "minQty": 20,
+        "maxQty": 49,
+        "unitPrice": 329000
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 309000
+      }
+    ],
+    "lead_time": "Đặt hàng 5–9 ngày",
+    "lead_time_bucket": "7-15",
+    "return_policy": "Hàng công nghiệp giao theo hợp đồng; khiếu nại chất lượng trong 48 giờ sau nhận hàng.",
+    "stock_status": "quote",
+    "stock_qty": null,
+    "origin": "Việt Nam",
+    "vat_invoice": true,
+    "warranty": "Bảo hành theo hợp đồng / CO-CQ từng lô.",
+    "supply_channel": "b2b"
   },
   {
     "id": "prd-glb-001",
-    "sku": "DR-GLB-001",
+    "sku": "DM-AMZ-001",
     "slug": "may-hut-bui-mini-khong-day",
     "name": "Máy hút bụi mini không dây bàn làm việc & ô tô",
     "shortName": "Máy hút bụi mini",
     "category": "global-products",
     "summary": "Máy hút cầm tay sạc USB-C, hút bụi bàn phím, ghế xe và khe nhỏ.",
-    "description": "Máy hút bụi mini không dây, lực hút đủ dùng cho bàn làm việc, sofa và nội thất ô tô. Pin sạc USB-C, hộp bụi tháo rời dễ đổ. Kèm đầu hút khe và đầu chổi. Nguồn hàng tuyển chọn từ đối tác quốc tế, bảo hành đổi mới theo chính sách Dolphin Retail.",
+    "description": "Máy hút bụi mini không dây, lực hút đủ dùng cho bàn làm việc, sofa và nội thất ô tô. Pin sạc USB-C, hộp bụi tháo rời dễ đổ. SKU tham chiếu Amazon, đặt hộ 2–4 tuần.",
     "highlights": [
       "Không dây, sạc USB-C",
       "Hộp bụi tháo rời",
@@ -738,7 +1785,7 @@ export const storefrontProducts: StorefrontProduct[] = [
       },
       {
         "label": "Nguồn hàng",
-        "value": "Tuyển chọn quốc tế"
+        "value": "Amazon / đối tác quốc tế"
       }
     ],
     "variants": [
@@ -761,22 +1808,47 @@ export const storefrontProducts: StorefrontProduct[] = [
     "tags": [
       "ô tô",
       "bàn làm việc",
-      "USB-C"
+      "USB-C",
+      "Amazon"
     ],
     "selling_price": 549000,
     "compare_at_price": 649000,
+    "origin": "Amazon US / OEM quốc tế",
+    "vat_invoice": false,
     "lead_time": "Đặt hộ quốc tế · Giao dự kiến 2–4 tuần",
-    "return_policy": "Dolphin kiểm tra hàng theo link/thông số trước khi mua, hỗ trợ khiếu nại theo chính sách hãng/sàn gốc. Không áp dụng đổi trả cảm tính như hàng nội địa."
+    "return_policy": "Dolphin Mart kiểm tra hàng theo link/thông số trước khi mua, hỗ trợ khiếu nại theo chính sách hãng/sàn gốc. Không áp dụng đổi trả cảm tính như hàng nội địa.",
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 9,
+        "unitPrice": 549000
+      },
+      {
+        "minQty": 10,
+        "maxQty": 49,
+        "unitPrice": 516060
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 483120
+      }
+    ],
+    "stock_status": "preorder",
+    "stock_qty": null,
+    "warranty": "Bảo hành theo hãng/sàn gốc; Dolphin Mart hỗ trợ khiếu nại một đầu mối.",
+    "lead_time_bucket": "2-4w",
+    "supply_channel": "amazon"
   },
   {
     "id": "prd-glb-002",
-    "sku": "DR-GLB-002",
+    "sku": "DM-AMZ-002",
     "slug": "den-led-cam-bien-usb-c-gan-tu",
     "name": "Bộ đèn LED cảm biến chuyển động USB-C gắn tủ",
     "shortName": "Đèn LED cảm biến gắn tủ",
     "category": "global-products",
     "summary": "Thanh LED mỏng dán dưới tủ bếp hoặc kệ, tự sáng khi có người lại gần.",
-    "description": "Bộ đèn LED thanh mảnh gắn dưới tủ bằng nam châm hoặc keo 3M. Cảm biến chuyển động bật sáng khi mở tủ hoặc đi ngang, tự tắt sau vài giây. Sạc USB-C, ánh sáng trung tính dễ chịu cho bếp và hành lang. Bộ gồm 2 thanh.",
+    "description": "Bộ đèn LED thanh mảnh gắn dưới tủ bằng nam châm hoặc keo 3M. Cảm biến chuyển động bật sáng khi mở tủ hoặc đi ngang. Sạc USB-C. Bộ gồm 2 thanh. Đặt hộ Amazon 2–4 tuần.",
     "highlights": [
       "Cảm biến chuyển động tự bật/tắt",
       "Sạc USB-C, không cần đi dây điện",
@@ -815,22 +1887,47 @@ export const storefrontProducts: StorefrontProduct[] = [
     "tags": [
       "đèn LED",
       "nhà bếp",
-      "cảm biến"
+      "cảm biến",
+      "Amazon"
     ],
     "selling_price": 329000,
     "compare_at_price": 389000,
+    "origin": "Amazon / Nhật Bản",
+    "vat_invoice": false,
     "lead_time": "Đặt hộ quốc tế · Giao dự kiến 2–4 tuần",
-    "return_policy": "Dolphin kiểm tra hàng theo link/thông số trước khi mua, hỗ trợ khiếu nại theo chính sách hãng/sàn gốc. Không áp dụng đổi trả cảm tính như hàng nội địa."
+    "return_policy": "Dolphin Mart kiểm tra hàng theo link/thông số trước khi mua, hỗ trợ khiếu nại theo chính sách hãng/sàn gốc. Không áp dụng đổi trả cảm tính như hàng nội địa.",
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 9,
+        "unitPrice": 329000
+      },
+      {
+        "minQty": 10,
+        "maxQty": 49,
+        "unitPrice": 309260
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 289520
+      }
+    ],
+    "stock_status": "preorder",
+    "stock_qty": null,
+    "warranty": "Bảo hành theo hãng/sàn gốc; Dolphin Mart hỗ trợ khiếu nại một đầu mối.",
+    "lead_time_bucket": "2-4w",
+    "supply_channel": "amazon"
   },
   {
     "id": "prd-glb-003",
-    "sku": "DR-GLB-003",
+    "sku": "DM-AMZ-003",
     "slug": "hop-sap-xep-day-o-cam-kieu-nhat",
     "name": "Hộp sắp xếp dây & ổ cắm phong cách Nhật tối giản",
     "shortName": "Hộp giấu dây kiểu Nhật",
     "category": "global-products",
     "summary": "Hộp gỗ công nghiệp giấu ổ cắm và dây nguồn, mặt bàn gọn hơn cho góc làm việc.",
-    "description": "Hộp sắp xếp dây kiểu tối giản, nắp nam châm, khe luồn dây hai đầu. Đặt vừa ổ cắm nhiều lỗ và adapter sạc. Bề mặt mờ, màu gỗ sáng, hợp bàn làm việc và kệ TV. Giúp che dây rối mà vẫn lấy điện thoại sạc dễ dàng.",
+    "description": "Hộp sắp xếp dây kiểu tối giản, nắp nam châm, khe luồn dây hai đầu. Đặt vừa ổ cắm nhiều lỗ và adapter sạc. SKU tham chiếu nguồn Nhật/Amazon, giao 2–4 tuần.",
     "highlights": [
       "Giấu ổ cắm và dây nguồn",
       "Nắp nam châm, khe luồn dây",
@@ -852,10 +1949,6 @@ export const storefrontProducts: StorefrontProduct[] = [
       {
         "label": "Màu",
         "value": "Gỗ sáng"
-      },
-      {
-        "label": "Nguồn hàng",
-        "value": "Tuyển chọn quốc tế"
       }
     ],
     "variants": [
@@ -878,11 +1971,284 @@ export const storefrontProducts: StorefrontProduct[] = [
     "tags": [
       "gọn nhà",
       "ổ cắm",
-      "bàn làm việc"
+      "bàn làm việc",
+      "Amazon"
     ],
     "selling_price": 379000,
     "compare_at_price": null,
+    "origin": "Nhật Bản / Amazon",
+    "vat_invoice": false,
     "lead_time": "Đặt hộ quốc tế · Giao dự kiến 2–4 tuần",
-    "return_policy": "Dolphin kiểm tra hàng theo link/thông số trước khi mua, hỗ trợ khiếu nại theo chính sách hãng/sàn gốc. Không áp dụng đổi trả cảm tính như hàng nội địa."
+    "return_policy": "Dolphin Mart kiểm tra hàng theo link/thông số trước khi mua, hỗ trợ khiếu nại theo chính sách hãng/sàn gốc. Không áp dụng đổi trả cảm tính như hàng nội địa.",
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 9,
+        "unitPrice": 379000
+      },
+      {
+        "minQty": 10,
+        "maxQty": 49,
+        "unitPrice": 356260
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 333520
+      }
+    ],
+    "stock_status": "preorder",
+    "stock_qty": null,
+    "warranty": "Bảo hành theo hãng/sàn gốc; Dolphin Mart hỗ trợ khiếu nại một đầu mối.",
+    "lead_time_bucket": "2-4w",
+    "supply_channel": "amazon"
+  },
+  {
+    "id": "prd-glb-004",
+    "sku": "DM-AMZ-004",
+    "slug": "den-pin-mini-usb-c-nam-cham",
+    "name": "Đèn pin mini USB-C đế nam châm bỏ túi",
+    "shortName": "Đèn pin mini nam châm",
+    "category": "global-products",
+    "summary": "Đèn pin bỏ túi, sạc USB-C, đế nam châm gắn capo hoặc kệ kim loại.",
+    "description": "Đèn pin mini dùng khi mất điện, sửa xe hoặc soi khoang máy. Thân nhôm, 3 mức sáng, sạc USB-C. SKU tham chiếu Amazon, đặt hộ 2–4 tuần.",
+    "highlights": [
+      "Sạc USB-C",
+      "Đế nam châm",
+      "3 mức sáng"
+    ],
+    "specs": [
+      {
+        "label": "Nguồn",
+        "value": "Pin sạc USB-C"
+      },
+      {
+        "label": "Độ sáng tối đa",
+        "value": "Khoảng 400 lumen"
+      },
+      {
+        "label": "Chất liệu thân",
+        "value": "Nhôm anode"
+      },
+      {
+        "label": "Khối lượng",
+        "value": "Khoảng 68 g"
+      },
+      {
+        "label": "Chống nước",
+        "value": "IPX4"
+      }
+    ],
+    "variants": [
+      {
+        "id": "color",
+        "name": "Màu",
+        "options": [
+          "Đen",
+          "Xám"
+        ]
+      }
+    ],
+    "images": [
+      "den-led-cam-bien-usb-c-gan-tu.webp"
+    ],
+    "unit": "cái",
+    "moq": 1,
+    "featured": false,
+    "orderType": "global_order",
+    "tags": [
+      "đèn pin",
+      "USB-C",
+      "Amazon"
+    ],
+    "selling_price": 219000,
+    "compare_at_price": 259000,
+    "origin": "Amazon US",
+    "vat_invoice": false,
+    "lead_time": "Đặt hộ quốc tế · Giao dự kiến 2–4 tuần",
+    "return_policy": "Dolphin Mart kiểm tra hàng theo link/thông số trước khi mua, hỗ trợ khiếu nại theo chính sách hãng/sàn gốc. Không áp dụng đổi trả cảm tính như hàng nội địa.",
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 9,
+        "unitPrice": 219000
+      },
+      {
+        "minQty": 10,
+        "maxQty": 49,
+        "unitPrice": 205860
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 192720
+      }
+    ],
+    "stock_status": "preorder",
+    "stock_qty": null,
+    "warranty": "Bảo hành theo hãng/sàn gốc; Dolphin Mart hỗ trợ khiếu nại một đầu mối.",
+    "lead_time_bucket": "2-4w",
+    "supply_channel": "amazon"
+  },
+  {
+    "id": "prd-glb-005",
+    "sku": "DM-AMZ-005",
+    "slug": "bo-kep-cap-usb-de-ban",
+    "name": "Bộ kẹp cố định cáp USB để bàn (6 kẹp)",
+    "shortName": "Kẹp cáp USB để bàn",
+    "category": "global-products",
+    "summary": "Bộ 6 kẹp silicon dán bàn, giữ cáp sạc không tuột xuống gầm.",
+    "description": "Kẹp cáp silicon dán cạnh bàn làm việc, giữ dây USB-C, Lightning và dây tai nghe. Bộ 6 kẹp nhiều rãnh. SKU tham chiếu Amazon, đặt hộ 2–4 tuần.",
+    "highlights": [
+      "6 kẹp / bộ",
+      "Dán cạnh bàn",
+      "Giữ cáp sạc gọn"
+    ],
+    "specs": [
+      {
+        "label": "Số lượng",
+        "value": "6 kẹp/bộ"
+      },
+      {
+        "label": "Chất liệu",
+        "value": "Silicon + keo 3M"
+      },
+      {
+        "label": "Rãnh cáp",
+        "value": "3–5 mm"
+      },
+      {
+        "label": "Màu",
+        "value": "Đen / trắng"
+      }
+    ],
+    "variants": [
+      {
+        "id": "color",
+        "name": "Màu",
+        "options": [
+          "Đen",
+          "Trắng"
+        ]
+      }
+    ],
+    "images": [
+      "hop-sap-xep-day-o-cam-kieu-nhat.webp"
+    ],
+    "unit": "bộ",
+    "moq": 1,
+    "featured": false,
+    "orderType": "global_order",
+    "tags": [
+      "cáp",
+      "bàn làm việc",
+      "Amazon"
+    ],
+    "selling_price": 129000,
+    "compare_at_price": null,
+    "origin": "Amazon US",
+    "vat_invoice": false,
+    "lead_time": "Đặt hộ quốc tế · Giao dự kiến 2–4 tuần",
+    "return_policy": "Dolphin Mart kiểm tra hàng theo link/thông số trước khi mua, hỗ trợ khiếu nại theo chính sách hãng/sàn gốc. Không áp dụng đổi trả cảm tính như hàng nội địa.",
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 9,
+        "unitPrice": 129000
+      },
+      {
+        "minQty": 10,
+        "maxQty": 49,
+        "unitPrice": 121260
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 113520
+      }
+    ],
+    "stock_status": "preorder",
+    "stock_qty": null,
+    "warranty": "Bảo hành theo hãng/sàn gốc; Dolphin Mart hỗ trợ khiếu nại một đầu mối.",
+    "lead_time_bucket": "2-4w",
+    "supply_channel": "amazon"
+  },
+  {
+    "id": "prd-glb-006",
+    "sku": "DM-AMZ-006",
+    "slug": "may-hut-bui-cam-tay-o-to-12v",
+    "name": "Máy hút bụi cầm tay ô tô cổng 12V",
+    "shortName": "Máy hút bụi ô tô 12V",
+    "category": "global-products",
+    "summary": "Máy hút bụi cắm tẩu 12V, dây 4,5 m, hút ghế và khe cửa xe.",
+    "description": "Máy hút bụi ô tô dùng nguồn tẩu 12V, lực hút ổn định khi nổ máy. Kèm đầu khe và đầu chổi. SKU tham chiếu Amazon, đặt hộ 2–4 tuần, không vào giỏ nội địa.",
+    "highlights": [
+      "Nguồn tẩu 12V",
+      "Dây 4,5 m",
+      "Kèm đầu khe và chổi"
+    ],
+    "specs": [
+      {
+        "label": "Nguồn",
+        "value": "Tẩu 12V ô tô"
+      },
+      {
+        "label": "Công suất tham khảo",
+        "value": "106–120 W"
+      },
+      {
+        "label": "Chiều dài dây",
+        "value": "4,5 m"
+      },
+      {
+        "label": "Dung tích hộp bụi",
+        "value": "Khoảng 500 ml"
+      },
+      {
+        "label": "Phụ kiện",
+        "value": "Đầu khe + đầu chổi"
+      }
+    ],
+    "variants": [],
+    "images": [
+      "may-hut-bui-mini-khong-day.webp"
+    ],
+    "unit": "máy",
+    "moq": 1,
+    "featured": true,
+    "orderType": "global_order",
+    "tags": [
+      "ô tô",
+      "12V",
+      "Amazon"
+    ],
+    "selling_price": 429000,
+    "compare_at_price": 499000,
+    "origin": "Amazon US",
+    "vat_invoice": false,
+    "lead_time": "Đặt hộ quốc tế · Giao dự kiến 2–4 tuần",
+    "return_policy": "Dolphin Mart kiểm tra hàng theo link/thông số trước khi mua, hỗ trợ khiếu nại theo chính sách hãng/sàn gốc. Không áp dụng đổi trả cảm tính như hàng nội địa.",
+    "price_tiers": [
+      {
+        "minQty": 1,
+        "maxQty": 9,
+        "unitPrice": 429000
+      },
+      {
+        "minQty": 10,
+        "maxQty": 49,
+        "unitPrice": 403260
+      },
+      {
+        "minQty": 50,
+        "maxQty": null,
+        "unitPrice": 377520
+      }
+    ],
+    "stock_status": "preorder",
+    "stock_qty": null,
+    "warranty": "Bảo hành theo hãng/sàn gốc; Dolphin Mart hỗ trợ khiếu nại một đầu mối.",
+    "lead_time_bucket": "2-4w",
+    "supply_channel": "amazon"
   }
 ];
