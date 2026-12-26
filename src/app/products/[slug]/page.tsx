@@ -1,15 +1,11 @@
 import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/product/product-detail";
-import { products } from "@/data/products";
-import {
-  getStorefrontProductBySlug,
-  getStorefrontRelatedProducts,
-} from "@/lib/storefront";
+import { catalogService } from "@/services/catalog.service";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return products.map((product) => ({ slug: product.slug }));
+  return catalogService.listProductsSync().map((product) => ({ slug: product.slug }));
 }
 
 export async function generateMetadata({
@@ -18,10 +14,15 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = getStorefrontProductBySlug(slug);
+  const product = await catalogService.getProductBySlug(slug);
   return {
     title: product?.name || "Sản phẩm",
     description: product?.summary,
+    openGraph: {
+      title: product?.name || "Sản phẩm",
+      description: product?.summary,
+      locale: "vi_VN",
+    },
   };
 }
 
@@ -31,13 +32,13 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = getStorefrontProductBySlug(slug);
+  const product = await catalogService.getProductBySlug(slug);
   if (!product) notFound();
 
   return (
     <ProductDetail
       product={product}
-      related={getStorefrontRelatedProducts(slug)}
+      related={await catalogService.getRelatedProducts(slug)}
     />
   );
 }

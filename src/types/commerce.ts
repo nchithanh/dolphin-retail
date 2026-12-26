@@ -1,6 +1,10 @@
-export type SupplyModel = "affiliate" | "dropship" | "trading" | "global_sourcing";
+export type SupplyModel =
+  | "dropship"
+  | "pos_partner"
+  | "trading"
+  | "global_sourcing";
 
-export type OrderType = "buy_now" | "rfq";
+export type OrderType = "buy_now" | "global_order" | "rfq";
 
 export type CategorySlug =
   | "pet-accessories"
@@ -39,7 +43,9 @@ export type InternalProduct = {
   tags: string[];
   supply_model: SupplyModel;
   supplier_id: string;
+  pos_store_id: string | null;
   cost_price: number;
+  commission_rate: number | null;
   selling_price: number | null;
   compare_at_price: number | null;
   lead_time: string;
@@ -48,7 +54,11 @@ export type InternalProduct = {
 
 export type StorefrontProduct = Omit<
   InternalProduct,
-  "supply_model" | "supplier_id" | "cost_price"
+  | "supply_model"
+  | "supplier_id"
+  | "pos_store_id"
+  | "cost_price"
+  | "commission_rate"
 >;
 
 export type Category = {
@@ -70,7 +80,7 @@ export type CartItem = {
   variantLabel?: string;
 };
 
-export type PaymentMethod = "cod" | "bank_transfer" | "b2b_net";
+export type PaymentMethod = "cod" | "bank_transfer";
 
 export type OrderStatus =
   | "confirmed"
@@ -80,7 +90,7 @@ export type OrderStatus =
   | "cancelled";
 
 export type OrderTimelineEvent = {
-  status: OrderStatus;
+  status: string;
   label: string;
   detail: string;
   at: string;
@@ -95,7 +105,14 @@ export type OrderLine = {
   variantLabel?: string;
 };
 
+export type VatInvoice = {
+  companyName: string;
+  taxCode: string;
+  invoiceEmail: string;
+};
+
 export type CustomerOrder = {
+  kind: "domestic";
   code: string;
   createdAt: string;
   status: OrderStatus;
@@ -103,13 +120,10 @@ export type CustomerOrder = {
   phone: string;
   email: string;
   address: string;
+  district: string;
   city: string;
   paymentMethod: PaymentMethod;
-  vatInvoice?: {
-    companyName: string;
-    taxCode: string;
-    invoiceEmail: string;
-  };
+  vatInvoice?: VatInvoice;
   items: OrderLine[];
   subtotal: number;
   shippingFee: number;
@@ -118,16 +132,74 @@ export type CustomerOrder = {
   source: "seed" | "checkout";
 };
 
-export type RfqRequest = {
+export type GlobalDepositRate = 0.5 | 1;
+
+export type GlobalOrderStatus =
+  | "deposit_pending"
+  | "deposit_received"
+  | "purchasing"
+  | "in_transit"
+  | "arrived_vn"
+  | "delivered";
+
+export type GlobalOrderRequest = {
+  kind: "global";
   code: string;
   createdAt: string;
+  status: GlobalOrderStatus;
+  customerName: string;
+  phone: string;
+  email: string;
+  address: string;
+  district: string;
+  city: string;
+  sourceType: "catalog" | "link";
+  productName: string;
+  productUrl: string;
+  sku: string;
+  quantity: number;
+  notes: string;
+  currency: "USD" | "VND";
+  productPriceInput: number;
+  productPriceVnd: number;
+  serviceFee: number;
+  customsFee: number;
+  estimatedTotal: number;
+  depositRate: GlobalDepositRate;
+  depositAmount: number;
+  remainingAmount: number;
+  timeline: OrderTimelineEvent[];
+  source: "seed" | "form";
+};
+
+export type RfqStatus = "received" | "quoting" | "quoted" | "closed";
+
+export type RfqRequest = {
+  kind: "rfq";
+  code: string;
+  createdAt: string;
+  status: RfqStatus;
   contactName: string;
   companyName: string;
+  taxCode: string;
   phone: string;
   email: string;
   category: CategorySlug | "other";
   productRef: string;
   quantity: string;
+  needCoCq: boolean;
+  needVat: boolean;
+  targetDate: string;
   notes: string;
   productSlug?: string;
+  timeline: OrderTimelineEvent[];
+  source: "seed" | "form";
+};
+
+export type TrackableRecord = CustomerOrder | GlobalOrderRequest | RfqRequest;
+
+export type CatalogQuery = {
+  q?: string;
+  category?: CategorySlug | "all";
+  orderType?: OrderType | "all";
 };

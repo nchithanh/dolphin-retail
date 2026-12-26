@@ -8,7 +8,8 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { getStorefrontProductBySlug } from "@/lib/storefront";
+import { catalogService } from "@/services/catalog.service";
+import { isDomesticBuyNow } from "@/lib/storefront";
 import {
   getStorageRaw,
   setStorageRaw,
@@ -26,7 +27,7 @@ type CartContextValue = {
   total: number;
   freeShippingRemaining: number;
   hydrated: boolean;
-  addItem: (slug: string, quantity?: number, variantLabel?: string) => void;
+  addItem: (slug: string, quantity?: number, variantLabel?: string) => boolean;
   updateQuantity: (slug: string, quantity: number, variantLabel?: string) => void;
   removeItem: (slug: string, variantLabel?: string) => void;
   clearCart: () => void;
@@ -38,9 +39,15 @@ function sameLine(item: CartItem, slug: string, variantLabel?: string) {
   return item.slug === slug && (item.variantLabel || "") === (variantLabel || "");
 }
 
+function isDomesticCartItem(item: CartItem) {
+  const product = catalogService.getProductBySlugSync(item.slug);
+  return Boolean(product && isDomesticBuyNow(product));
+}
+
 function parseCart(raw: string): CartItem[] {
   try {
-    return JSON.parse(raw) as CartItem[];
+    const parsed = JSON.parse(raw) as CartItem[];
+    return Array.isArray(parsed) ? parsed.filter(isDomesticCartItem) : [];
   } catch {
     return [];
   }
@@ -60,13 +67,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const items = useMemo(() => parseCart(raw), [raw]);
 
   const persist = useCallback((next: CartItem[]) => {
-    setStorageRaw(STORAGE_KEYS.cart, JSON.stringify(next));
+    setStorageRaw(STORAGE_KEYS.cart, JSON.stringify(next.filter(isDomesticCartItem)));
   }, []);
 
   const addItem = useCallback(
     (slug: string, quantity = 1, variantLabel?: string) => {
-      const product = getStorefrontProductBySlug(slug);
-      if (!product || product.selling_price === null) return;
+      const product = catalogService.getProductBySlugSync(slug);
+      if (!product || !isDomesticBuyNow(product)) return false;
       const current = parseCart(getStorageRaw(STORAGE_KEYS.cart, "[]"));
       const existing = current.find((item) => sameLine(item, slug, variantLabel));
       const next = existing
@@ -77,6 +84,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           )
         : [...current, { slug, quantity, variantLabel }];
       persist(next);
+      return true;
     },
     [persist],
   );
@@ -107,7 +115,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<CartContextValue>(() => {
     const subtotal = items.reduce((sum, item) => {
-      const product = getStorefrontProductBySlug(item.slug);
+      const product = catalogService.getProductBySlugSync(item.slug);
       return sum + (product?.selling_price || 0) * item.quantity;
     }, 0);
     const shippingFee =

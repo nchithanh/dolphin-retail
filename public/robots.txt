@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nchithanh.github.io/dolphin-retail/sitemap.xml

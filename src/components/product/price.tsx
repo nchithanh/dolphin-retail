@@ -23,6 +23,7 @@ export function Price({
           size === "lg" ? "text-2xl" : "text-[15px]"
         }`}
       >
+        {product.orderType === "global_order" ? "Giá tham khảo " : null}
         {formatVnd(product.selling_price)}
       </p>
       {product.compare_at_price ? (

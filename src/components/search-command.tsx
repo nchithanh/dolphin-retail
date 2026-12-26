@@ -7,7 +7,7 @@ import { Search } from "lucide-react";
 import { categories } from "@/data/categories";
 import { useUi } from "@/context/ui-context";
 import { formatVnd } from "@/lib/format";
-import { getStorefrontProducts } from "@/lib/storefront";
+import { catalogService } from "@/services/catalog.service";
 import {
   Dialog,
   DialogContent,
@@ -20,7 +20,7 @@ import { ProductImage } from "@/components/product/product-image";
 export function SearchCommand() {
   const router = useRouter();
   const { searchOpen, setSearchOpen, openSearch, closeSearch } = useUi();
-  const products = getStorefrontProducts();
+  const products = catalogService.listProductsSync();
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {

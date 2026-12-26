@@ -17,5 +17,6 @@ export function writeStorage<T>(key: string, value: T): void {
 export const STORAGE_KEYS = {
   cart: "dolphin-retail.cart",
   orders: "dolphin-retail.orders",
+  globalOrders: "dolphin-retail.global-orders",
   rfqs: "dolphin-retail.rfqs",
 } as const;

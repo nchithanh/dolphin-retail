@@ -7,7 +7,7 @@ import { useCart } from "@/context/cart-context";
 import { useUi } from "@/context/ui-context";
 import { FREE_SHIPPING_THRESHOLD } from "@/data/company";
 import { formatVnd } from "@/lib/format";
-import { getStorefrontProductBySlug } from "@/lib/storefront";
+import { catalogService } from "@/services/catalog.service";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { ProductImage } from "@/components/product/product-image";
 import {
@@ -45,7 +45,7 @@ export function CartDrawer() {
           <BrandLockup href="" size="sm" />
           <SheetTitle className="mt-3">Giỏ hàng Dolphin</SheetTitle>
           <SheetDescription>
-            Bán lẻ trực tiếp bởi Dolphin · Một đầu mối giao hàng và đổi trả.
+            Giỏ giao nhanh 1–3 ngày · Chỉ gồm hàng nội địa Dolphin bán trực tiếp.
           </SheetDescription>
         </SheetHeader>
 
@@ -65,10 +65,18 @@ export function CartDrawer() {
 
         <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
           {items.length === 0 ? (
-            <p className="text-sm text-muted">Giỏ hàng đang trống.</p>
+            <div className="py-6 text-center">
+              <p className="text-sm text-muted">Giỏ giao nhanh đang trống.</p>
+              <p className="mt-2 text-xs leading-5 text-muted">
+                Hàng đặt hộ quốc tế đi theo luồng riêng, không nằm trong giỏ này.
+              </p>
+              <Link href="/products/" onClick={closeCart} className="btn-secondary mt-4">
+                Xem sản phẩm nội địa
+              </Link>
+            </div>
           ) : (
             items.map((item) => {
-              const product = getStorefrontProductBySlug(item.slug);
+              const product = catalogService.getProductBySlugSync(item.slug);
               if (!product || product.selling_price === null) return null;
               return (
                 <div key={`${item.slug}-${item.variantLabel || ""}`} className="flex gap-3">
@@ -88,7 +96,8 @@ export function CartDrawer() {
                     <div className="mt-2 flex items-center gap-2">
                       <button
                         type="button"
-                        className="inline-flex h-8 w-8 items-center justify-center border border-line"
+                        aria-label="Giảm số lượng"
+                        className="inline-flex h-11 w-11 items-center justify-center border border-line"
                         onClick={() =>
                           updateQuantity(item.slug, item.quantity - 1, item.variantLabel)
                         }
@@ -100,7 +109,8 @@ export function CartDrawer() {
                       </span>
                       <button
                         type="button"
-                        className="inline-flex h-8 w-8 items-center justify-center border border-line"
+                        aria-label="Tăng số lượng"
+                        className="inline-flex h-11 w-11 items-center justify-center border border-line"
                         onClick={() =>
                           updateQuantity(item.slug, item.quantity + 1, item.variantLabel)
                         }

@@ -60,10 +60,11 @@ export function Footer() {
             Mua sắm
           </p>
           <div className="mt-4 flex flex-col gap-2 text-sm text-white/80">
-            <Link href="/products/">Tất cả sản phẩm</Link>
-            <Link href="/sourcing/">Tìm nguồn / B2B RFQ</Link>
+            <Link href="/products/">Sản phẩm nội địa</Link>
+            <Link href="/global-order/">Đặt hộ quốc tế</Link>
+            <Link href="/sourcing/">Báo giá B2B</Link>
             <Link href="/orders/">Tra cứu đơn hàng</Link>
-            <Link href="/cart/">Giỏ hàng</Link>
+            <Link href="/cart/">Giỏ hàng nội địa</Link>
             <a href={company.zaloUrl} target="_blank" rel="noreferrer">
               Zalo {company.zalo}
             </a>
@@ -85,7 +86,7 @@ export function Footer() {
       <div className="relative border-t border-white/10">
         <div className="container-page flex flex-col gap-2 py-4 pr-16 text-xs text-white/60 md:flex-row md:justify-between md:pr-28">
           <p>
-            {company.legalName} · MST {company.taxCode}
+            {company.legalName} · MST {company.taxCode} · {company.representative}
           </p>
           <p>
             {company.phone} · {company.email}

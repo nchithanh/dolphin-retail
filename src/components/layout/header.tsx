@@ -6,7 +6,7 @@ import { categories } from "@/data/categories";
 import { company } from "@/data/company";
 import { useCart } from "@/context/cart-context";
 import { useUi } from "@/context/ui-context";
-import { getStorefrontProducts } from "@/lib/storefront";
+import { catalogService } from "@/services/catalog.service";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { EditorialImage } from "@/components/product/product-image";
 import {
@@ -18,10 +18,18 @@ import {
   NavigationMenuTrigger,
 } from "@/components/ui/navigation-menu";
 
+const NAV_LINKS = [
+  { href: "/products/", label: "Sản phẩm nội địa" },
+  { href: "/global-order/", label: "Đặt hộ quốc tế" },
+  { href: "/sourcing/", label: "Báo giá B2B" },
+  { href: "/orders/", label: "Tra cứu đơn" },
+  { href: "/policies/", label: "Chính sách" },
+];
+
 export function Header() {
   const { itemCount } = useCart();
   const { openCart, openSearch } = useUi();
-  const products = getStorefrontProducts();
+  const products = catalogService.listProductsSync();
   const skuCount = (slug: string) =>
     products.filter((product) => product.category === slug).length;
 
@@ -54,20 +62,21 @@ export function Header() {
           <NavigationMenu className="hidden lg:flex">
             <NavigationMenuList>
               <NavigationMenuItem>
-                <NavigationMenuTrigger>Danh mục sản phẩm</NavigationMenuTrigger>
+                <NavigationMenuTrigger>Danh mục</NavigationMenuTrigger>
                 <NavigationMenuContent>
                   <div className="grid w-[min(760px,calc(100vw-48px))] gap-3 p-4 md:grid-cols-2">
                     {categories.map((category) => (
                       <NavigationMenuLink key={category.slug} asChild>
                         <Link
-                          href={`/products/?category=${category.slug}`}
+                          href={
+                            category.slug === "global-products"
+                              ? "/products/?category=global-products"
+                              : `/products/?category=${category.slug}`
+                          }
                           className="flex gap-3 border border-line p-3 transition hover:border-brand hover:bg-tint"
                         >
                           <div className="h-20 w-20 shrink-0 overflow-hidden bg-stone">
-                            <EditorialImage
-                              fileName={category.image}
-                              alt={category.name}
-                            />
+                            <EditorialImage fileName={category.image} alt={category.name} />
                           </div>
                           <span className="min-w-0">
                             <span className="block text-sm font-semibold text-foreground">
@@ -86,36 +95,18 @@ export function Header() {
                   </div>
                 </NavigationMenuContent>
               </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuLink asChild>
-                  <Link
-                    href="/products/"
-                    className="inline-flex h-11 items-center px-3 text-[13px] font-medium text-muted hover:text-foreground"
-                  >
-                    Tất cả sản phẩm
-                  </Link>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuLink asChild>
-                  <Link
-                    href="/sourcing/"
-                    className="inline-flex h-11 items-center px-3 text-[13px] font-medium text-muted hover:text-foreground"
-                  >
-                    Tìm nguồn / B2B RFQ
-                  </Link>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuLink asChild>
-                  <Link
-                    href="/orders/"
-                    className="inline-flex h-11 items-center px-3 text-[13px] font-medium text-muted hover:text-foreground"
-                  >
-                    Tra cứu đơn
-                  </Link>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
+              {NAV_LINKS.map((item) => (
+                <NavigationMenuItem key={item.href}>
+                  <NavigationMenuLink asChild>
+                    <Link
+                      href={item.href}
+                      className="inline-flex h-11 items-center px-3 text-[13px] font-medium text-muted hover:text-foreground"
+                    >
+                      {item.label}
+                    </Link>
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
+              ))}
             </NavigationMenuList>
           </NavigationMenu>
 
@@ -143,7 +134,7 @@ export function Header() {
               type="button"
               onClick={openCart}
               className="relative inline-flex h-11 w-11 items-center justify-center text-foreground hover:bg-tint"
-              aria-label="Mở giỏ hàng"
+              aria-label="Mở giỏ hàng nội địa"
             >
               <ShoppingBag size={20} />
               {itemCount > 0 ? (

@@ -46,7 +46,7 @@ export function DialogContent({
         {children}
         {showClose ? (
           <DialogPrimitive.Close
-            className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center text-foreground hover:bg-tint"
+            className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center text-foreground hover:bg-tint"
             aria-label="Đóng"
           >
             <X size={18} />

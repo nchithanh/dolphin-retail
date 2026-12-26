@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import { getCategory } from "@/data/categories";
 import { useCart } from "@/context/cart-context";
 import { useUi } from "@/context/ui-context";
-import { isQuoteOnly } from "@/lib/storefront";
+import { isGlobalOrder, isQuoteOnly } from "@/lib/storefront";
 import type { StorefrontProduct } from "@/types/commerce";
 import {
   Accordion,
@@ -55,19 +55,23 @@ export function ProductDetail({
 
   const category = getCategory(product.category);
   const quoteOnly = isQuoteOnly(product);
+  const globalOrder = isGlobalOrder(product);
   const variantLabel = useMemo(
     () => product.variants.map((variant) => selected[variant.id]).join(" · "),
     [product.variants, selected],
   );
+  const globalHref = `/global-order/?sku=${product.slug}${
+    variantLabel ? `&variant=${encodeURIComponent(variantLabel)}` : ""
+  }`;
 
   function addToCart() {
-    addItem(product.slug, quantity, variantLabel || undefined);
-    openCart();
+    const added = addItem(product.slug, quantity, variantLabel || undefined);
+    if (added) openCart();
   }
 
   function buyNow() {
-    addItem(product.slug, quantity, variantLabel || undefined);
-    router.push("/checkout/");
+    const added = addItem(product.slug, quantity, variantLabel || undefined);
+    if (added) router.push("/checkout/");
   }
 
   return (
@@ -174,6 +178,7 @@ export function ProductDetail({
               <div className="inline-flex items-center border border-line bg-white">
                 <button
                   type="button"
+                  aria-label="Giảm số lượng"
                   className="inline-flex h-11 w-11 items-center justify-center"
                   onClick={() => setQuantity((value) => Math.max(1, value - 1))}
                 >
@@ -182,6 +187,7 @@ export function ProductDetail({
                 <span className="tabular-price w-8 text-center">{quantity}</span>
                 <button
                   type="button"
+                  aria-label="Tăng số lượng"
                   className="inline-flex h-11 w-11 items-center justify-center"
                   onClick={() => setQuantity((value) => value + 1)}
                 >
@@ -195,6 +201,13 @@ export function ProductDetail({
             </p>
           )}
 
+          {globalOrder ? (
+            <p className="mt-4 border border-line bg-tint px-4 py-3 text-sm leading-6 text-brand-deep">
+              Sản phẩm này thuộc luồng đặt hộ quốc tế, giao dự kiến 2–4 tuần. Không
+              thêm vào giỏ giao nhanh nội địa.
+            </p>
+          ) : null}
+
           <div className="mt-6 hidden gap-3 md:flex">
             {quoteOnly ? (
               <Link
@@ -202,6 +215,10 @@ export function ProductDetail({
                 className="btn-primary"
               >
                 Yêu cầu báo giá
+              </Link>
+            ) : globalOrder ? (
+              <Link href={globalHref} className="btn-primary">
+                Ước tính & đặt cọc
               </Link>
             ) : (
               <>
@@ -278,6 +295,10 @@ export function ProductDetail({
             className="btn-primary w-full"
           >
             Yêu cầu báo giá
+          </Link>
+        ) : globalOrder ? (
+          <Link href={globalHref} className="btn-primary w-full">
+            Ước tính & đặt cọc
           </Link>
         ) : (
           <div className="grid grid-cols-2 gap-2">
