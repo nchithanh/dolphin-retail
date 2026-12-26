@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
   "Thông tin đơn vị vận hành",
-  "Dolphin Retail vận hành bởi Dolphin Software. Người đại diện Nguyễn Chí Thành, hotline 0779 937 633.",
+  "Dolphin Mart vận hành bởi Dolphin Software. Người đại diện Nguyễn Chí Thành, hotline 0779 937 633.",
 );
 
 export default function CompanyInfoPage() {

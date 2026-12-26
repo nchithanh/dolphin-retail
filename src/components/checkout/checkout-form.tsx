@@ -128,16 +128,38 @@ export function CheckoutForm() {
     return (
       <div className="container-page py-10">
         <div className="surface mx-auto max-w-2xl p-6 md:p-8">
-          <p className="eyebrow text-navy">Đặt hàng thành công</p>
+          <p className="eyebrow text-navy">Biên nhận Dolphin Mart</p>
           <h1 className="headline mt-2 text-3xl">
             Mã đơn <span className="whitespace-nowrap">{order.code}</span>
           </h1>
           <p className="mt-3 text-sm leading-7 text-muted">
-            Cảm ơn {order.customerName}. Dùng mã này để tra cứu đơn giao nhanh nội địa.
+            {company.legalName}. Cảm ơn {order.customerName}. Dùng mã này để tra cứu đơn giao nhanh nội địa.
             {order.paymentMethod === "bank_transfer"
-              ? ` Vui lòng chuyển khoản và ghi nội dung ${order.code}. Dolphin sẽ gửi thông tin tài khoản qua Zalo ${company.zalo}.`
+              ? ` Vui lòng chuyển khoản và ghi nội dung ${order.code}. Dolphin Mart sẽ gửi thông tin tài khoản qua Zalo ${company.zalo}.`
               : " Bạn thanh toán khi nhận hàng."}
           </p>
+          <dl className="mt-4 divide-y divide-line border border-line text-sm">
+            <div className="flex justify-between gap-3 px-3 py-2">
+              <dt className="text-muted">Người bán</dt>
+              <dd>{company.brand}</dd>
+            </div>
+            <div className="flex justify-between gap-3 px-3 py-2">
+              <dt className="text-muted">Hotline / Zalo</dt>
+              <dd className="tabular-nums">{company.phone}</dd>
+            </div>
+            <div className="flex justify-between gap-3 px-3 py-2">
+              <dt className="text-muted">Tạm tính</dt>
+              <dd className="tabular-nums">{formatVnd(order.subtotal)}</dd>
+            </div>
+            <div className="flex justify-between gap-3 px-3 py-2">
+              <dt className="text-muted">Phí giao</dt>
+              <dd className="tabular-nums">{formatVnd(order.shippingFee)}</dd>
+            </div>
+            <div className="flex justify-between gap-3 px-3 py-2 font-semibold">
+              <dt>Tổng thanh toán</dt>
+              <dd className="tabular-nums">{formatVnd(order.total)}</dd>
+            </div>
+          </dl>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link href={`/orders/?code=${order.code}`} className="btn-primary">
               Tra cứu đơn hàng

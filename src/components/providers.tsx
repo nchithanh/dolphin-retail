@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Toaster } from "sonner";
 import { CartProvider } from "@/context/cart-context";
+import { CompareProvider } from "@/context/compare-context";
 import { UiProvider } from "@/context/ui-context";
 
 function isProductDetailPath(pathname: string) {
@@ -48,10 +49,12 @@ function StorefrontToaster() {
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <CartProvider>
-      <UiProvider>
-        {children}
-        <StorefrontToaster />
-      </UiProvider>
+      <CompareProvider>
+        <UiProvider>
+          {children}
+          <StorefrontToaster />
+        </UiProvider>
+      </CompareProvider>
     </CartProvider>
   );
 }

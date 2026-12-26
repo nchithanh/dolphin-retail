@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
   "Không tìm thấy trang",
-  "Đường dẫn không tồn tại trên cửa hàng Dolphin Retail.",
+  "Đường dẫn không tồn tại trên cửa hàng Dolphin Mart.",
 );
 
 export default function NotFound() {

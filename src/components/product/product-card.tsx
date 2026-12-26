@@ -1,17 +1,21 @@
 "use client";
 
-import { useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { getCategory } from "@/data/categories";
 import { useCart } from "@/context/cart-context";
+import { useCompare } from "@/context/compare-context";
 import { useUi } from "@/context/ui-context";
+import {
+  LEAD_TIME_BUCKET_LABEL,
+  STOCK_STATUS_LABEL,
+  SUPPLY_CHANNEL_LABEL,
+  supplyChannelOf,
+  wholesalePrice,
+} from "@/lib/catalog-meta";
+import { formatVnd } from "@/lib/format";
 import { isGlobalOrder, isQuoteOnly } from "@/lib/storefront";
 import type { StorefrontProduct } from "@/types/commerce";
-import { Badge } from "@/components/ui/badge";
-import { Price } from "./price";
 import { ProductImage } from "./product-image";
 
 export function ProductCard({ product }: { product: StorefrontProduct }) {
@@ -19,15 +23,11 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
   const quoteOnly = isQuoteOnly(product);
   const globalOrder = isGlobalOrder(product);
   const { addItem } = useCart();
-  const { openCart, openQuickView } = useUi();
-  const router = useRouter();
-  const lastPointerType = useRef<string | null>(null);
+  const { openCart } = useUi();
+  const compare = useCompare();
+  const wholesale = wholesalePrice(product);
 
   function addToCart() {
-    if (product.variants.length > 0) {
-      openQuickView(product.slug);
-      return;
-    }
     const added = addItem(product.slug, 1);
     if (!added) {
       toast.error("Sản phẩm này không thuộc giỏ giao nhanh nội địa.");
@@ -39,96 +39,80 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
     });
   }
 
-  const badge = quoteOnly
-    ? "B2B · Báo giá"
-    : globalOrder
-      ? "Đặt hộ quốc tế"
-      : category?.shortName;
-
   return (
-    <article
-      className="group flex h-full min-w-0 flex-col"
-      onPointerDown={(event) => {
-        lastPointerType.current = event.pointerType;
-      }}
-    >
-      <div className="relative aspect-square overflow-hidden bg-stone">
-        <Link href={`/products/${product.slug}/`} className="block h-full">
-          <motion.div
-            className="h-full"
-            whileHover={{ y: -4 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-          >
-            <ProductImage
-              fileName={product.images[0]}
-              alt={product.name}
-              className="transition duration-500 group-hover:scale-[1.03]"
-            />
-          </motion.div>
-        </Link>
-        <Badge className="absolute left-3 top-3" variant="tint">
-          {badge}
-        </Badge>
-        <button
-          type="button"
-          onClick={(event) => {
-            const clickPointerType =
-              "pointerType" in event.nativeEvent
-                ? String(event.nativeEvent.pointerType || "")
-                : "";
-            const pointerType = clickPointerType || lastPointerType.current;
-            if (event.detail !== 0 && pointerType && pointerType !== "mouse") {
-              router.push(`/products/${product.slug}/`);
-              return;
-            }
-            openQuickView(product.slug);
-          }}
-          className="absolute inset-x-3 bottom-3 hidden min-h-11 bg-white/95 text-sm font-semibold text-foreground shadow-sm transition md:block md:pointer-events-none md:translate-y-2 md:opacity-0 md:group-focus-within:pointer-events-auto md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 md:focus-visible:pointer-events-auto md:focus-visible:translate-y-0 md:focus-visible:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:md:group-hover:pointer-events-auto [@media(hover:hover)_and_(pointer:fine)]:md:group-hover:translate-y-0 [@media(hover:hover)_and_(pointer:fine)]:md:group-hover:opacity-100 [@media(pointer:coarse)]:hidden"
-        >
-          Xem nhanh
-        </button>
-      </div>
-      <button
-        type="button"
-        onClick={() => openQuickView(product.slug)}
-        className="mt-2 min-h-11 self-start text-sm font-medium text-brand underline-offset-4 hover:underline md:hidden [@media(pointer:coarse)]:md:inline"
-      >
-        Xem nhanh
-      </button>
-      <Link href={`/products/${product.slug}/`} className="mt-3 flex flex-1 flex-col">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-          {category?.name}
-        </p>
-        <h3 className="mt-1 line-clamp-2 min-h-[2.6em] text-[15px] font-semibold leading-snug tracking-[-0.02em] text-foreground">
-          {product.name}
-        </h3>
-        <div className="mt-2 min-h-[2.6em]">
-          <Price product={product} />
-        </div>
+    <article className="flex h-full min-w-0 flex-col border border-line bg-white">
+      <Link href={`/products/${product.slug}/`} className="relative block aspect-[4/3] overflow-hidden bg-stone">
+        <ProductImage fileName={product.images[0]} alt={product.name} />
       </Link>
-      {quoteOnly ? (
-        <Link
-          href={`/sourcing/?product=${product.slug}`}
-          className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-brand underline-offset-4 hover:underline"
-        >
-          Yêu cầu báo giá
+      <div className="flex flex-1 flex-col p-2.5">
+        <p className="tabular-nums text-[11px] font-semibold text-brand">{product.sku}</p>
+        <Link href={`/products/${product.slug}/`} className="mt-0.5 line-clamp-2 text-[13px] font-semibold leading-snug">
+          {product.name}
         </Link>
-      ) : globalOrder ? (
-        <Link
-          href={`/global-order/?sku=${product.slug}`}
-          className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-brand underline-offset-4 hover:underline"
-        >
-          Đặt hộ quốc tế
-        </Link>
-      ) : (
-        <button
-          type="button"
-          onClick={addToCart}
-          className="mt-3 min-h-11 self-start text-sm font-medium text-brand underline-offset-4 hover:underline"
-        >
-          Thêm vào giỏ
-        </button>
-      )}
+        <p className="mt-1 line-clamp-2 text-[12px] text-muted">{product.summary}</p>
+        <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
+          <div>
+            <dt className="text-muted">ĐVT</dt>
+            <dd className="font-medium">{product.unit}</dd>
+          </div>
+          <div>
+            <dt className="text-muted">MOQ</dt>
+            <dd className="tabular-nums font-medium">{product.moq}</dd>
+          </div>
+          <div>
+            <dt className="text-muted">Giá lẻ</dt>
+            <dd className="tabular-nums font-semibold">
+              {product.selling_price === null ? "Báo giá" : formatVnd(product.selling_price)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted">Giá sỉ</dt>
+            <dd className="tabular-nums font-medium">
+              {wholesale === null ? "—" : formatVnd(wholesale)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted">Kho</dt>
+            <dd>
+              {STOCK_STATUS_LABEL[product.stock_status]}
+              {product.stock_qty !== null ? (
+                <span className="tabular-nums"> · {product.stock_qty}</span>
+              ) : null}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted">Giao</dt>
+            <dd className="tabular-nums">{LEAD_TIME_BUCKET_LABEL[product.lead_time_bucket]}</dd>
+          </div>
+        </dl>
+        <p className="mt-2 text-[11px] text-muted">
+          {category?.shortName} · {SUPPLY_CHANNEL_LABEL[supplyChannelOf(product)]} · VAT{" "}
+          {product.vat_invoice ? "có" : "không"} · {product.origin}
+        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <label className="inline-flex items-center gap-1 text-[12px]">
+            <input
+              type="checkbox"
+              checked={compare.has(product.slug)}
+              onChange={() => compare.toggle(product.slug)}
+            />
+            So sánh
+          </label>
+          {quoteOnly ? (
+            <Link href={`/sourcing/?product=${product.slug}`} className="text-[12px] font-semibold text-brand">
+              RFQ
+            </Link>
+          ) : globalOrder ? (
+            <Link href={`/global-order/?sku=${product.slug}`} className="text-[12px] font-semibold text-brand">
+              Đặt hộ
+            </Link>
+          ) : (
+            <button type="button" onClick={addToCart} className="text-[12px] font-semibold text-brand">
+              Thêm giỏ
+            </button>
+          )}
+        </div>
+      </div>
     </article>
   );
 }

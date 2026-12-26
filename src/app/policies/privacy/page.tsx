@@ -4,14 +4,14 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
   "Chính sách bảo mật",
-  "Cách Dolphin Retail thu thập, sử dụng, lưu trữ và hỗ trợ chỉnh sửa dữ liệu khách hàng.",
+  "Cách Dolphin Mart thu thập, sử dụng, lưu trữ và hỗ trợ chỉnh sửa dữ liệu khách hàng.",
 );
 
 export default function PrivacyPolicyPage() {
   return (
     <PolicyShell title="Chính sách bảo mật thông tin">
       <p>
-        Dolphin Retail thu thập họ tên, số điện thoại, email, địa chỉ giao hàng
+        Dolphin Mart thu thập họ tên, số điện thoại, email, địa chỉ giao hàng
         và thông tin xuất hóa đơn khi bạn đặt mua nội địa, đặt hộ quốc tế hoặc
         gửi yêu cầu báo giá.
       </p>

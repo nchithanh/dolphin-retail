@@ -1,8 +1,8 @@
-# DOLPHIN RETAIL
+# DOLPHIN MART
 
-Cửa hàng bán lẻ trực tiếp đa ngành cho khách cá nhân và doanh nghiệp tại Việt Nam.
+Catalog tiện ích B2B/B2C cho khách cá nhân và doanh nghiệp tại Việt Nam. Vận hành bởi Dolphin Software.
 
-**SHOP SMART. SOURCE BETTER.**
+**Nội địa · Đặt hộ Amazon · Báo giá nhà máy**
 
 ## Chạy local
 

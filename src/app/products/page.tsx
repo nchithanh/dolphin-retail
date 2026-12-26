@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
   "Sản phẩm",
-  "Catalog Dolphin Retail: hàng nội địa giao nhanh, sản phẩm đặt hộ quốc tế và vật tư báo giá B2B.",
+  "Catalog Dolphin Mart: SKU nội địa, đặt hộ Amazon và vật tư báo giá B2B.",
 );
 
 export default function ProductsPage() {

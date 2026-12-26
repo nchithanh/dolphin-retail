@@ -13,18 +13,18 @@ const beVietnam = Be_Vietnam_Pro({
 
 export const metadata: Metadata = {
   title: {
-    default: "DOLPHIN RETAIL — SHOP SMART. SOURCE BETTER.",
-    template: "%s · DOLPHIN RETAIL",
+    default: "DOLPHIN MART — vận hành bởi Dolphin Software",
+    template: "%s · DOLPHIN MART",
   },
   description:
-    "DOLPHIN RETAIL · SHOP SMART. SOURCE BETTER. Mua hàng nội địa giao nhanh, đặt hộ quốc tế và báo giá B2B thuộc hệ sinh thái Dolphin.",
+    "DOLPHIN MART · vận hành bởi Dolphin Software. Catalog nội địa, đặt hộ Amazon 2–4 tuần và báo giá B2B nhà máy.",
   openGraph: {
-    title: "DOLPHIN RETAIL — SHOP SMART. SOURCE BETTER.",
+    title: "DOLPHIN MART — vận hành bởi Dolphin Software",
     description:
-      "Mua hàng nội địa giao 1–3 ngày, đặt hộ quốc tế 2–4 tuần và báo giá B2B một đầu mối.",
+      "Cửa hàng tiện ích B2B/B2C: SKU nội địa giao nhanh, đặt hộ Amazon và báo giá vật tư nhà máy.",
     locale: "vi_VN",
     type: "website",
-    siteName: "DOLPHIN RETAIL",
+    siteName: "DOLPHIN MART",
   },
 };
 

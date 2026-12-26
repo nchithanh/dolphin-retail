@@ -45,9 +45,9 @@ export function SearchCommand() {
         className="top-[12%] w-[min(720px,calc(100%-24px))] translate-y-0 overflow-hidden p-0"
       >
         <DialogHeader className="sr-only">
-          <DialogTitle>Tìm kiếm Dolphin Retail</DialogTitle>
+          <DialogTitle>Tìm kiếm Dolphin Mart</DialogTitle>
           <DialogDescription>
-            Tìm sản phẩm và danh mục trong cửa hàng Dolphin.
+            Tìm SKU, sản phẩm và ngành hàng trên Dolphin Mart.
           </DialogDescription>
         </DialogHeader>
         <Command className="bg-white" label="Tìm kiếm sản phẩm">

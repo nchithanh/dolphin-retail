@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
   "Tra cứu đơn hàng",
-  "Tra cứu đơn nội địa DR-, yêu cầu đặt hộ GLB- và báo giá B2B RFQ- của Dolphin Retail.",
+  "Tra cứu đơn nội địa DR-, yêu cầu đặt hộ GLB- và báo giá B2B RFQ- của Dolphin Mart.",
 );
 
 export default function OrdersPage() {

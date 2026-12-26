@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
   "Đặt hộ quốc tế",
-  "Đặt hộ Amazon và hàng quốc tế với Dolphin Retail. Ước tính chi phí minh bạch, đặt cọc 50% hoặc thanh toán 100%, giao dự kiến 2–4 tuần.",
+  "Đặt hộ Amazon và hàng quốc tế với Dolphin Mart. Bảng chi phí từng dòng, đặt cọc 50% hoặc 100%, giao dự kiến 2–4 tuần.",
 );
 
 export default function GlobalOrderPage() {

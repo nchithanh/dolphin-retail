@@ -11,8 +11,8 @@
   --midnight: #181029;
   --violet-night: #2e1065;
   --tint: #f5f3ff;
-  --stone: #f2f0eb;
-  --sand: #f2f0eb;
+  --stone: #f3f4f6;
+  --sand: #f8f7fa;
   --mist: #f8f7fa;
   --line: #e5e7eb;
   --card: #ffffff;
@@ -62,6 +62,8 @@
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-be-vietnam), "Be Vietnam Pro", sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
     text-rendering: optimizeLegibility;
   }
 
@@ -86,11 +88,15 @@
     outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 @layer components {
   .container-page {
-    width: min(1240px, calc(100% - 32px));
+    width: min(1440px, calc(100% - 24px));
     margin-inline: auto;
   }
 
@@ -102,13 +108,13 @@
   .eyebrow {
     font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--muted);
   }
 
   .headline {
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
     color: var(--foreground);
     font-weight: 700;
   }
@@ -118,12 +124,13 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 48px;
-    padding: 0 20px;
+    min-height: 40px;
+    padding: 0 14px;
     border: 0;
     background: var(--brand);
     color: white;
     font-weight: 600;
+    font-size: 13px;
     letter-spacing: 0.01em;
     transition: background 0.15s ease;
   }
@@ -145,12 +152,13 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 48px;
-    padding: 0 20px;
+    min-height: 40px;
+    padding: 0 14px;
     border: 1px solid var(--line);
     background: white;
     color: var(--foreground);
     font-weight: 600;
+    font-size: 13px;
     transition: border-color 0.15s ease, background 0.15s ease;
   }
 
@@ -161,11 +169,12 @@
 
   .field {
     width: 100%;
-    min-height: 48px;
-    padding: 12px 14px;
+    min-height: 40px;
+    padding: 8px 10px;
     border: 1px solid var(--line);
     background: white;
     color: var(--foreground);
+    font-size: 13px;
   }
 
   .field:focus {
@@ -173,8 +182,47 @@
     border-color: var(--brand);
   }
 
-  .tabular-price {
+  .tabular-price,
+  .tabular-nums {
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum";
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  .data-table th,
+  .data-table td {
+    border: 1px solid var(--line);
+    padding: 7px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .data-table th {
+    background: #f8f7fa;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .data-table thead th {
+    white-space: nowrap;
+  }
+
+  .data-table tbody th {
+    white-space: normal;
+  }
+
+  .data-table td.num,
+  .data-table th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 }

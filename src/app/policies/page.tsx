@@ -6,14 +6,14 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata(
   "Chính sách",
-  "Thông tin đơn vị vận hành, giao hàng, đổi trả và bảo mật dữ liệu của Dolphin Retail.",
+  "Thông tin đơn vị vận hành, giao hàng, đổi trả và bảo mật dữ liệu của Dolphin Mart.",
 );
 
 export default function PoliciesPage() {
   return (
     <PolicyShell title="Chính sách cửa hàng">
       <p>
-        Dolphin Retail công bố các chính sách giao dịch điện tử để khách hàng nắm
+        Dolphin Mart công bố các chính sách giao dịch điện tử để khách hàng nắm
         rõ quyền lợi trước khi mua hàng nội địa, đặt hộ quốc tế hoặc gửi yêu cầu
         báo giá B2B.
       </p>
