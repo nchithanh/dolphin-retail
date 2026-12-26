@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { getCategory } from "@/data/categories";
 import { useCart } from "@/context/cart-context";
 import { useUi } from "@/context/ui-context";
-import { isQuoteOnly } from "@/lib/storefront";
+import { isGlobalOrder, isQuoteOnly } from "@/lib/storefront";
 import type { StorefrontProduct } from "@/types/commerce";
 import { Badge } from "@/components/ui/badge";
 import { Price } from "./price";
@@ -17,6 +17,7 @@ import { ProductImage } from "./product-image";
 export function ProductCard({ product }: { product: StorefrontProduct }) {
   const category = getCategory(product.category);
   const quoteOnly = isQuoteOnly(product);
+  const globalOrder = isGlobalOrder(product);
   const { addItem } = useCart();
   const { openCart, openQuickView } = useUi();
   const router = useRouter();
@@ -27,12 +28,22 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
       openQuickView(product.slug);
       return;
     }
-    addItem(product.slug, 1);
+    const added = addItem(product.slug, 1);
+    if (!added) {
+      toast.error("Sản phẩm này không thuộc giỏ giao nhanh nội địa.");
+      return;
+    }
     toast.success("Đã thêm vào giỏ", {
       description: product.shortName,
       action: { label: "Xem giỏ", onClick: openCart },
     });
   }
+
+  const badge = quoteOnly
+    ? "B2B · Báo giá"
+    : globalOrder
+      ? "Đặt hộ quốc tế"
+      : category?.shortName;
 
   return (
     <article
@@ -56,7 +67,7 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
           </motion.div>
         </Link>
         <Badge className="absolute left-3 top-3" variant="tint">
-          {quoteOnly ? "B2B · Báo giá" : category?.shortName}
+          {badge}
         </Badge>
         <button
           type="button"
@@ -72,7 +83,7 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
             }
             openQuickView(product.slug);
           }}
-          className="absolute inset-x-3 bottom-3 hidden min-h-10 bg-white/95 text-sm font-semibold text-foreground shadow-sm transition md:block md:pointer-events-none md:translate-y-2 md:opacity-0 md:group-focus-within:pointer-events-auto md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 md:focus-visible:pointer-events-auto md:focus-visible:translate-y-0 md:focus-visible:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:md:group-hover:pointer-events-auto [@media(hover:hover)_and_(pointer:fine)]:md:group-hover:translate-y-0 [@media(hover:hover)_and_(pointer:fine)]:md:group-hover:opacity-100 [@media(pointer:coarse)]:hidden"
+          className="absolute inset-x-3 bottom-3 hidden min-h-11 bg-white/95 text-sm font-semibold text-foreground shadow-sm transition md:block md:pointer-events-none md:translate-y-2 md:opacity-0 md:group-focus-within:pointer-events-auto md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 md:focus-visible:pointer-events-auto md:focus-visible:translate-y-0 md:focus-visible:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:md:group-hover:pointer-events-auto [@media(hover:hover)_and_(pointer:fine)]:md:group-hover:translate-y-0 [@media(hover:hover)_and_(pointer:fine)]:md:group-hover:opacity-100 [@media(pointer:coarse)]:hidden"
         >
           Xem nhanh
         </button>
@@ -80,7 +91,7 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
       <button
         type="button"
         onClick={() => openQuickView(product.slug)}
-        className="mt-2 self-start text-sm font-medium text-brand underline-offset-4 hover:underline md:hidden [@media(pointer:coarse)]:md:inline"
+        className="mt-2 min-h-11 self-start text-sm font-medium text-brand underline-offset-4 hover:underline md:hidden [@media(pointer:coarse)]:md:inline"
       >
         Xem nhanh
       </button>
@@ -98,15 +109,22 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
       {quoteOnly ? (
         <Link
           href={`/sourcing/?product=${product.slug}`}
-          className="mt-3 text-sm font-medium text-brand underline-offset-4 hover:underline"
+          className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-brand underline-offset-4 hover:underline"
         >
           Yêu cầu báo giá
+        </Link>
+      ) : globalOrder ? (
+        <Link
+          href={`/global-order/?sku=${product.slug}`}
+          className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-brand underline-offset-4 hover:underline"
+        >
+          Đặt hộ quốc tế
         </Link>
       ) : (
         <button
           type="button"
           onClick={addToCart}
-          className="mt-3 self-start text-sm font-medium text-brand underline-offset-4 hover:underline"
+          className="mt-3 min-h-11 self-start text-sm font-medium text-brand underline-offset-4 hover:underline"
         >
           Thêm vào giỏ
         </button>

@@ -1,7 +1,12 @@
 import { storefrontProducts } from "@/data/storefront-products";
 import type { StorefrontProduct } from "@/types/commerce";
 
-export { isQuoteOnly, toStorefrontProduct } from "@/lib/storefront-map";
+export {
+  isDomesticBuyNow,
+  isGlobalOrder,
+  isQuoteOnly,
+  toStorefrontProduct,
+} from "@/lib/storefront-map";
 
 export function getStorefrontProducts(): StorefrontProduct[] {
   return storefrontProducts;

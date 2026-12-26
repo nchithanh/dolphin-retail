@@ -6,7 +6,8 @@ import { motion } from "framer-motion";
 import { getCategory } from "@/data/categories";
 import { useCart } from "@/context/cart-context";
 import { useUi } from "@/context/ui-context";
-import { getStorefrontProductBySlug, isQuoteOnly } from "@/lib/storefront";
+import { catalogService } from "@/services/catalog.service";
+import { isGlobalOrder, isQuoteOnly } from "@/lib/storefront";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -43,6 +44,7 @@ function QuickViewBody({ product }: { product: StorefrontProduct }) {
   const { addItem } = useCart();
   const category = getCategory(product.category);
   const quoteOnly = isQuoteOnly(product);
+  const globalOrder = isGlobalOrder(product);
   const [selected, setSelected] = useState<Record<string, string>>(() =>
     defaultVariantSelection(product),
   );
@@ -56,7 +58,8 @@ function QuickViewBody({ product }: { product: StorefrontProduct }) {
 
   function addToCart() {
     if (product.variants.length > 0 && !variantsComplete) return;
-    addItem(product.slug, 1, variantLabel);
+    const added = addItem(product.slug, 1, variantLabel);
+    if (!added) return;
     closeQuickView();
     openCart();
   }
@@ -135,6 +138,14 @@ function QuickViewBody({ product }: { product: StorefrontProduct }) {
             >
               Gửi yêu cầu báo giá
             </Link>
+          ) : globalOrder ? (
+            <Link
+              href={`/global-order/?sku=${product.slug}`}
+              onClick={closeQuickView}
+              className="btn-primary"
+            >
+              Đặt hộ quốc tế
+            </Link>
           ) : (
             <button
               type="button"
@@ -161,7 +172,7 @@ function QuickViewBody({ product }: { product: StorefrontProduct }) {
 export function QuickViewDialog() {
   const { quickViewSlug, closeQuickView } = useUi();
   const product = quickViewSlug
-    ? getStorefrontProductBySlug(quickViewSlug)
+    ? catalogService.getProductBySlugSync(quickViewSlug)
     : undefined;
 
   return (

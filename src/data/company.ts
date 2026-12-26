@@ -4,14 +4,15 @@ export const company = {
   parentTagline: "Cùng bạn băng qua mọi đại dương",
   parentWebsite: "https://dolphin-software.io.vn",
   parentHost: "dolphin-software.io.vn",
-  legalName: "Công ty TNHH Dolphin Retail",
+  legalName: "Dolphin Retail – vận hành bởi Dolphin Software",
+  operator: "Dolphin Retail – vận hành bởi Dolphin Software",
   tagline: "SHOP SMART. SOURCE BETTER.",
   retailLockup: "DOLPHIN RETAIL · SHOP SMART. SOURCE BETTER.",
-  taxCode: "0312345678",
-  businessLicense: "0312345678 do Sở KH&ĐT TP.HCM cấp ngày 12/03/2024",
-  representative: "Nguyễn Minh Khang",
-  address: "128 Nguyễn Thị Minh Khai, Phường Bến Thành, Quận 1, TP. Hồ Chí Minh",
-  warehouse: "Kho Tân Bình, TP. Hồ Chí Minh",
+  taxCode: "Đang cập nhật",
+  businessLicense: "Đang cập nhật",
+  representative: "Nguyễn Chí Thành",
+  address: "Đang cập nhật (TP. Hồ Chí Minh)",
+  warehouse: "Điều phối giao hàng tại TP. Hồ Chí Minh",
   email: "support@dolphin-software.io.vn",
   supportEmail: "support@dolphin-software.io.vn",
   phone: "0779 937 633",
@@ -23,3 +24,4 @@ export const company = {
 
 export const FREE_SHIPPING_THRESHOLD = 499000;
 export const STANDARD_SHIPPING_FEE = 30000;
+export const USD_VND_REFERENCE_RATE = 25500;

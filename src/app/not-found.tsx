@@ -1,4 +1,10 @@
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata(
+  "Không tìm thấy trang",
+  "Đường dẫn không tồn tại trên cửa hàng Dolphin Retail.",
+);
 
 export default function NotFound() {
   return (
@@ -8,7 +14,7 @@ export default function NotFound() {
       <p className="mt-3 text-muted">
         Đường dẫn có thể đã đổi. Bạn có thể quay về trang chủ hoặc xem sản phẩm.
       </p>
-      <div className="mt-8 flex justify-center gap-3">
+      <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <Link href="/" className="btn-primary">
           Về trang chủ
         </Link>

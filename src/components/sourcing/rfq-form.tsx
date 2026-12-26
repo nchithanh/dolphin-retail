@@ -1,33 +1,32 @@
 "use client";
 
 import { FormEvent, useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { categories } from "@/data/categories";
 import { company } from "@/data/company";
 import { BrandLockup } from "@/components/brand/brand-lockup";
-import { getStorefrontProductBySlug } from "@/lib/storefront";
-import {
-  generateRfqCode,
-  isValidEmail,
-  isValidPhone,
-} from "@/lib/format";
-import {
-  getStorageRaw,
-  setStorageRaw,
-  subscribeStorageKey,
-} from "@/lib/local-store";
+import { Field } from "@/components/forms/field";
+import { catalogService } from "@/services/catalog.service";
+import { orderService } from "@/services/order.service";
+import { isValidEmail, isValidPhone, isValidTaxCode } from "@/lib/format";
+import { getStorageRaw, subscribeStorageKey } from "@/lib/local-store";
 import { STORAGE_KEYS } from "@/lib/storage";
 import type { CategorySlug, RfqRequest } from "@/types/commerce";
 
 const emptyForm = {
   contactName: "",
   companyName: "",
+  taxCode: "",
   phone: "",
   email: "",
   category: "industrial-supplies" as CategorySlug | "other",
   productRef: "",
   quantity: "",
+  needCoCq: true,
+  needVat: true,
+  targetDate: "",
   notes: "",
 };
 
@@ -35,13 +34,15 @@ export function RfqForm() {
   const searchParams = useSearchParams();
   const productSlug = searchParams.get("product") || "";
   const prefillProduct = productSlug
-    ? getStorefrontProductBySlug(productSlug)
+    ? catalogService.getProductBySlugSync(productSlug)
     : undefined;
 
   const [form, setForm] = useState(() => ({
     ...emptyForm,
     category: prefillProduct?.category ?? emptyForm.category,
-    productRef: prefillProduct?.name ?? "",
+    productRef: prefillProduct
+      ? `${prefillProduct.name} (${prefillProduct.sku})`
+      : "",
   }));
   const [prefilledSlug, setPrefilledSlug] = useState(productSlug);
 
@@ -50,10 +51,13 @@ export function RfqForm() {
     setForm((current) => ({
       ...current,
       category: prefillProduct?.category ?? emptyForm.category,
-      productRef: prefillProduct?.name ?? "",
+      productRef: prefillProduct
+        ? `${prefillProduct.name} (${prefillProduct.sku})`
+        : "",
     }));
   }
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<RfqRequest | null>(null);
   const historyRaw = useSyncExternalStore(
     (listener) => subscribeStorageKey(STORAGE_KEYS.rfqs, listener),
@@ -70,11 +74,13 @@ export function RfqForm() {
 
   const categoryOptions = useMemo(
     () => [
-      ...categories.map((category) => ({
-        value: category.slug,
-        label: category.name,
-      })),
-      { value: "other", label: "Nhu cầu khác / link Amazon, Taobao" },
+      ...categories
+        .filter((category) => category.slug !== "global-products")
+        .map((category) => ({
+          value: category.slug,
+          label: category.name,
+        })),
+      { value: "other", label: "Vật tư khác / quy cách riêng" },
     ],
     [],
   );
@@ -87,85 +93,105 @@ export function RfqForm() {
     const next: Record<string, string> = {};
     if (form.contactName.trim().length < 2) next.contactName = "Vui lòng nhập họ tên.";
     if (form.companyName.trim().length < 2) next.companyName = "Vui lòng nhập tên công ty.";
-    if (!isValidPhone(form.phone)) next.phone = "Số điện thoại / Zalo chưa hợp lệ.";
-    if (!isValidEmail(form.email)) next.email = "Email chưa hợp lệ.";
-    if (form.productRef.trim().length < 3) {
-      next.productRef = "Nhập tên sản phẩm hoặc đường dẫn tham khảo.";
+    if (form.taxCode.trim() && !isValidTaxCode(form.taxCode)) {
+      next.taxCode = "Mã số thuế gồm 10 hoặc 13 số.";
     }
-    if (!form.quantity.trim()) next.quantity = "Vui lòng nhập số lượng dự kiến.";
+    if (!isValidPhone(form.phone)) next.phone = "Số điện thoại / Zalo chưa hợp lệ.";
+    if (form.email.trim() && !isValidEmail(form.email)) next.email = "Email chưa hợp lệ.";
+    if (form.productRef.trim().length < 3) {
+      next.productRef = "Nhập tên sản phẩm, SKU hoặc quy cách vật tư.";
+    }
+    if (!form.quantity.trim()) next.quantity = "Vui lòng nhập số lượng / MOQ dự kiến.";
+    if (!form.targetDate) next.targetDate = "Chọn ngày cần hàng dự kiến.";
     setErrors(next);
     return Object.keys(next).length === 0;
   }
 
-  function onSubmit(event: FormEvent) {
+  async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!validate()) return;
-    const request: RfqRequest = {
-      code: generateRfqCode(),
-      createdAt: new Date().toISOString(),
-      contactName: form.contactName.trim(),
-      companyName: form.companyName.trim(),
-      phone: form.phone.trim(),
-      email: form.email.trim(),
-      category: form.category,
-      productRef: form.productRef.trim(),
-      quantity: form.quantity.trim(),
-      notes: form.notes.trim(),
-      productSlug: prefillProduct?.slug,
-    };
-    const nextHistory = [request, ...history].slice(0, 8);
-    setStorageRaw(STORAGE_KEYS.rfqs, JSON.stringify(nextHistory));
-    toast.success("Đã gửi yêu cầu báo giá", { description: request.code });
-    setSubmitted(request);
+    if (!validate() || submitting) return;
+    setSubmitting(true);
+    try {
+      const request = await orderService.submitRfq({
+        contactName: form.contactName.trim(),
+        companyName: form.companyName.trim(),
+        taxCode: form.taxCode.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        category: form.category,
+        productRef: form.productRef.trim(),
+        quantity: form.quantity.trim(),
+        needCoCq: form.needCoCq,
+        needVat: form.needVat,
+        targetDate: form.targetDate,
+        notes: form.notes.trim(),
+        productSlug: prefillProduct?.slug,
+      });
+      toast.success("Đã gửi yêu cầu báo giá", { description: request.code });
+      setSubmitted(request);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không gửi được yêu cầu.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
     <div className="container-page grid min-w-0 gap-8 py-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
       <div className="min-w-0">
-        <p className="eyebrow">Đặt hàng / B2B</p>
-        <h1 className="headline mt-2 text-3xl md:text-4xl">
-          Gửi yêu cầu nguồn hàng
-        </h1>
+        <p className="eyebrow">Báo giá B2B / Industrial Sourcing</p>
+        <h1 className="headline mt-2 text-3xl md:text-4xl">Gửi yêu cầu báo giá</h1>
         <p className="mt-3 max-w-xl text-sm leading-7 text-muted">
-          Dành cho vật tư công nghiệp, đơn số lượng lớn và sản phẩm cần tìm từ
-          Amazon, Taobao hoặc nhà cung cấp nước ngoài.
+          Dành cho vật tư công nghiệp và đơn sỉ vật tư kinh doanh. Hàng đặt hộ
+          Amazon / quốc tế đi theo trang Đặt hộ quốc tế, không gửi tại form này.
         </p>
 
         {submitted ? (
           <div className="surface mt-6 p-6">
             <p className="eyebrow text-emerald">Đã nhận yêu cầu</p>
             <h2 className="headline mt-2 text-2xl">
-              Mã báo giá{" "}
-              <span className="whitespace-nowrap">{submitted.code}</span>
+              Mã báo giá <span className="whitespace-nowrap">{submitted.code}</span>
             </h2>
             <p className="mt-3 text-sm leading-7 text-muted">
-              Dolphin Retail sẽ liên hệ qua Zalo hoặc email trong giờ làm việc để
-              xác nhận quy cách, số lượng và lịch giao.
+              Dolphin Retail sẽ liên hệ qua Zalo hoặc điện thoại trong giờ làm việc
+              để xác nhận quy cách, số lượng và lịch giao.
             </p>
-            <button
-              type="button"
-              className="btn-secondary mt-5"
-              onClick={() => {
-                setSubmitted(null);
-                setForm(emptyForm);
-              }}
-            >
-              Gửi yêu cầu khác
-            </button>
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+              <Link href={`/orders/?code=${submitted.code}`} className="btn-primary">
+                Tra cứu mã RFQ
+              </Link>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {
+                  setSubmitted(null);
+                  setForm(emptyForm);
+                }}
+              >
+                Gửi yêu cầu khác
+              </button>
+            </div>
           </div>
         ) : (
-          <form onSubmit={onSubmit} className="surface mt-6 grid gap-4 p-5 md:p-6">
-            <Field
-              label="Họ tên người liên hệ"
-              error={errors.contactName}
-              value={form.contactName}
-              onChange={(value) => update("contactName", value)}
-            />
+          <form onSubmit={onSubmit} className="surface mt-6 grid gap-4 p-5 md:p-6" noValidate>
             <Field
               label="Tên công ty"
               error={errors.companyName}
               value={form.companyName}
               onChange={(value) => update("companyName", value)}
+            />
+            <Field
+              label="Mã số thuế"
+              optional
+              error={errors.taxCode}
+              value={form.taxCode}
+              onChange={(value) => update("taxCode", value)}
+            />
+            <Field
+              label="Họ tên người liên hệ"
+              error={errors.contactName}
+              value={form.contactName}
+              onChange={(value) => update("contactName", value)}
             />
             <div className="grid gap-4 md:grid-cols-2">
               <Field
@@ -176,6 +202,7 @@ export function RfqForm() {
               />
               <Field
                 label="Email"
+                optional
                 error={errors.email}
                 value={form.email}
                 onChange={(value) => update("email", value)}
@@ -198,17 +225,40 @@ export function RfqForm() {
               </select>
             </label>
             <Field
-              label="Tên sản phẩm hoặc link Amazon / Taobao"
+              label="Sản phẩm / SKU hoặc vật tư theo yêu cầu"
               error={errors.productRef}
               value={form.productRef}
               onChange={(value) => update("productRef", value)}
             />
             <Field
-              label="Số lượng dự kiến"
+              label="Số lượng / MOQ"
               error={errors.quantity}
               value={form.quantity}
               onChange={(value) => update("quantity", value)}
             />
+            <Field
+              label="Ngày cần hàng dự kiến"
+              type="date"
+              error={errors.targetDate}
+              value={form.targetDate}
+              onChange={(value) => update("targetDate", value)}
+            />
+            <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-navy">
+              <input
+                type="checkbox"
+                checked={form.needCoCq}
+                onChange={(event) => update("needCoCq", event.target.checked)}
+              />
+              Cần CO/CQ theo lô
+            </label>
+            <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-navy">
+              <input
+                type="checkbox"
+                checked={form.needVat}
+                onChange={(event) => update("needVat", event.target.checked)}
+              />
+              Cần xuất hóa đơn VAT
+            </label>
             <label className="block">
               <span className="mb-2 block text-sm font-medium text-navy">
                 Ghi chú giao hàng / đóng gói
@@ -217,11 +267,11 @@ export function RfqForm() {
                 className="field min-h-28"
                 value={form.notes}
                 onChange={(event) => update("notes", event.target.value)}
-                placeholder="Ví dụ: giao kho Bình Dương, cần CO/CQ, đóng pallet..."
+                placeholder="Ví dụ: giao kho Bình Dương, đóng pallet..."
               />
             </label>
-            <button type="submit" className="btn-primary">
-              Gửi yêu cầu báo giá
+            <button type="submit" className="btn-primary" disabled={submitting}>
+              {submitting ? "Đang gửi yêu cầu..." : "Gửi yêu cầu báo giá"}
             </button>
           </form>
         )}
@@ -233,12 +283,12 @@ export function RfqForm() {
             <BrandLockup href="" tone="dark" size="sm" />
           </div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
-            Quy trình 3 bước · Hotline {company.phone}
+            Tư vấn trực tiếp · Zalo {company.zalo}
           </p>
           <ol className="mt-4 space-y-4">
             {[
-              ["01", "Gửi nhu cầu", "Link Amazon/Taobao/1688 hoặc quy cách nhà máy."],
-              ["02", "Nhận báo giá", "Giá, MOQ, chứng từ và lịch giao dự kiến."],
+              ["01", "Gửi nhu cầu", "SKU, quy cách nhà máy, MOQ và ngày cần hàng."],
+              ["02", "Nhận báo giá", "Giá, chứng từ CO/CQ, VAT và lịch giao theo lô."],
               ["03", "Chốt đơn", "Dolphin điều phối nguồn hàng và giao tại Việt Nam."],
             ].map(([step, title, text]) => (
               <li key={step}>
@@ -250,13 +300,19 @@ export function RfqForm() {
               </li>
             ))}
           </ol>
+          <a
+            href={company.zaloUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-primary mt-6 w-full"
+          >
+            Chat Zalo {company.zalo}
+          </a>
         </div>
         <div className="surface p-5">
           <h2 className="text-lg font-semibold text-navy">Yêu cầu gần đây</h2>
           {history.length === 0 ? (
-            <p className="mt-3 text-sm text-muted">
-              Chưa có yêu cầu nào trên thiết bị này.
-            </p>
+            <p className="mt-3 text-sm text-muted">Chưa có yêu cầu nào trên thiết bị này.</p>
           ) : (
             <ul className="mt-4 space-y-3">
               {history.map((item) => (
@@ -273,29 +329,5 @@ export function RfqForm() {
         </div>
       </aside>
     </div>
-  );
-}
-
-function Field({
-  label,
-  value,
-  onChange,
-  error,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  error?: string;
-}) {
-  return (
-    <label className="block">
-      <span className="mb-2 block text-sm font-medium text-navy">{label}</span>
-      <input
-        className="field"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      {error ? <span className="mt-1 block text-xs text-terracotta">{error}</span> : null}
-    </label>
   );
 }

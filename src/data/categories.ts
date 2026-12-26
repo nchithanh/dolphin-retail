@@ -48,8 +48,8 @@ export const categories: Category[] = [
     priority: 4,
     audience: "B2C & B2B",
     description:
-      "Sản phẩm tiện ích từ nguồn Amazon, Taobao và đối tác nước ngoài, giao tại Việt Nam.",
-    positioning: "Hàng quốc tế chọn lọc, một đầu mối Dolphin tại Việt Nam.",
+      "Sản phẩm tuyển chọn từ Amazon, Mỹ, Nhật, Taobao — đặt hộ quốc tế, giao dự kiến 2–4 tuần.",
+    positioning: "Đặt hộ quốc tế, tách biệt với giỏ hàng giao nhanh nội địa.",
     image: "cat-global-products.webp",
     accent: "#7C3AED",
   },

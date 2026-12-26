@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
 import { categories } from "@/data/categories";
-import { getStorefrontProducts } from "@/lib/storefront";
+import { catalogService } from "@/services/catalog.service";
 import { ProductCard } from "@/components/product/product-card";
 import { Button } from "@/components/ui/button";
 import {
@@ -66,7 +66,7 @@ export function CatalogBrowser() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const products = getStorefrontProducts();
+  const products = catalogService.listProductsSync();
   const urlQuery = searchParams.get("q") || "";
   const urlCategory = parseCategory(searchParams.get("category"));
   const urlGroup = urlCategory === "all" ? parseGroup(searchParams.get("group")) : "";
@@ -181,6 +181,7 @@ export function CatalogBrowser() {
       ? categories.find((item) => item.slug === category)?.shortName
       : null,
     orderType === "buy_now" ? "Mua ngay" : null,
+    orderType === "global_order" ? "Đặt hộ quốc tế" : null,
     orderType === "rfq" ? "Yêu cầu báo giá" : null,
     priceRange !== "all"
       ? PRICE_RANGES.find((item) => item.id === priceRange)?.label
@@ -255,6 +256,12 @@ export function CatalogBrowser() {
             onClick={() => setOrderType("buy_now")}
           >
             Mua ngay
+          </FilterChip>
+          <FilterChip
+            active={orderType === "global_order"}
+            onClick={() => setOrderType("global_order")}
+          >
+            Đặt hộ quốc tế
           </FilterChip>
           <FilterChip active={orderType === "rfq"} onClick={() => setOrderType("rfq")}>
             Báo giá B2B
@@ -364,9 +371,29 @@ export function CatalogBrowser() {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="mt-10 text-center text-sm text-muted">
-          Chưa có sản phẩm khớp bộ lọc. Thử bỏ bớt điều kiện hoặc gửi yêu cầu báo giá.
-        </p>
+        <div className="mt-10 border border-line bg-white p-8 text-center">
+          <p className="text-sm text-muted">
+            Chưa có sản phẩm khớp bộ lọc. Đặt lại để xem toàn bộ catalog.
+          </p>
+          <button
+            type="button"
+            className="btn-primary mt-5"
+            onClick={() => {
+              catalogRef.current.query = "";
+              catalogRef.current.category = "all";
+              catalogRef.current.group = "";
+              setQuery("");
+              setCategory("all");
+              setGroup("");
+              setOrderType("all");
+              setPriceRange("all");
+              setSort("featured");
+              syncUrl("", "all", "");
+            }}
+          >
+            Xóa bộ lọc
+          </button>
+        </div>
       ) : null}
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>

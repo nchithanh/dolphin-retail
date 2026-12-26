@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { categories } from "@/data/categories";
-import { getStorefrontProducts } from "@/lib/storefront";
+import { catalogService } from "@/services/catalog.service";
 import { ProductRail } from "@/components/home/product-rail";
 import { EditorialImage } from "@/components/product/product-image";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -19,7 +19,7 @@ const TABS: Array<{ id: CategorySlug | "all"; label: string }> = [
 ];
 
 export function HomeMerchandising() {
-  const products = getStorefrontProducts();
+  const products = catalogService.listProductsSync();
   const [tab, setTab] = useState<CategorySlug | "all">("all");
 
   const featured = useMemo(() => {
@@ -27,13 +27,12 @@ export function HomeMerchandising() {
     return products.filter((product) => product.category === tab);
   }, [products, tab]);
 
-  const consumer = useMemo(
-    () =>
-      products.filter(
-        (product) =>
-          product.category === "pet-accessories" ||
-          product.category === "global-products",
-      ),
+  const domestic = useMemo(
+    () => products.filter((product) => product.orderType === "buy_now"),
+    [products],
+  );
+  const global = useMemo(
+    () => products.filter((product) => product.orderType === "global_order"),
     [products],
   );
   const b2b = useMemo(
@@ -47,6 +46,7 @@ export function HomeMerchandising() {
   );
 
   const pet = categories.find((item) => item.slug === "pet-accessories");
+  const globalCat = categories.find((item) => item.slug === "global-products");
   const industrial = categories.find((item) => item.slug === "industrial-supplies");
 
   return (
@@ -93,7 +93,7 @@ export function HomeMerchandising() {
       <section className="border-y border-line bg-white py-14">
         <div className="container-page grid grid-cols-1 gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
           <Link
-            href="/products/?group=consumer"
+            href="/products/?category=pet-accessories"
             className="relative min-h-[280px] min-w-0 w-full overflow-hidden bg-stone"
           >
             {pet ? (
@@ -104,20 +104,18 @@ export function HomeMerchandising() {
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent,rgba(24,16,41,0.82))]" />
                 <div className="absolute inset-x-0 bottom-0 p-5 text-white">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.14em]">
-                    Khu vực Tiêu dùng & Quốc tế
+                    Giao nhanh 1–3 ngày
                   </p>
-                  <h2 className="mt-2 text-2xl font-semibold">
-                    Thú cưng + Hàng quốc tế chọn lọc
-                  </h2>
+                  <h2 className="mt-2 text-2xl font-semibold">Hàng nội địa Dolphin</h2>
                 </div>
               </>
             ) : null}
           </Link>
           <div className="min-w-0">
-            <p className="eyebrow">Kệ tiêu dùng</p>
-            <h3 className="headline mt-2 text-2xl">Đồ dùng nhà ở và thú cưng</h3>
+            <p className="eyebrow">Luồng 1 · Mua ngay</p>
+            <h3 className="headline mt-2 text-2xl">Thú cưng và vật tư cửa hàng</h3>
             <div className="mt-6 min-w-0">
-              <ProductRail products={consumer} />
+              <ProductRail products={domestic} />
             </div>
           </div>
         </div>
@@ -126,9 +124,47 @@ export function HomeMerchandising() {
       <section className="container-page min-w-0 py-14">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
           <div className="min-w-0">
-            <p className="eyebrow">Khu vực Kinh doanh & Công nghiệp B2B</p>
+            <p className="eyebrow">Luồng 2 · Đặt hộ quốc tế</p>
+            <h3 className="headline mt-2 text-2xl">Catalog tuyển chọn, giao 2–4 tuần</h3>
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-muted">
+              Các SKU này không thêm vào giỏ nội địa. Bấm Đặt hộ quốc tế để ước tính
+              chi phí và chọn mức đặt cọc.
+            </p>
+            <div className="mt-6 min-w-0">
+              <ProductRail products={global} />
+            </div>
+            <Link href="/global-order/" className="btn-primary mt-6">
+              Dán link Amazon / quốc tế
+            </Link>
+          </div>
+          <Link
+            href="/global-order/"
+            className="relative min-h-[280px] min-w-0 w-full overflow-hidden bg-stone"
+          >
+            {globalCat ? (
+              <>
+                <div className="absolute inset-0">
+                  <EditorialImage fileName={globalCat.image} alt={globalCat.name} />
+                </div>
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent,rgba(24,16,41,0.82))]" />
+                <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em]">
+                    Tách khỏi giỏ nội địa
+                  </p>
+                  <h2 className="mt-2 text-2xl font-semibold">Đặt hộ Amazon & quốc tế</h2>
+                </div>
+              </>
+            ) : null}
+          </Link>
+        </div>
+      </section>
+
+      <section className="border-y border-line bg-white py-14">
+        <div className="container-page grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
+          <div className="min-w-0">
+            <p className="eyebrow">Luồng 3 · Báo giá B2B</p>
             <h3 className="headline mt-2 text-2xl">
-              Vật tư cửa hàng + Hạt nhựa / Vật tư nhà máy
+              Vật tư cửa hàng sỉ + Hạt nhựa / Vật tư nhà máy
             </h3>
             <p className="mt-3 max-w-2xl text-sm leading-7 text-muted">
               Giá sỉ minh bạch, xuất VAT và nhận tìm nguồn theo yêu cầu. Đơn báo

@@ -1,5 +1,15 @@
+import { USD_VND_REFERENCE_RATE } from "@/data/company";
+
 export function formatVnd(value: number): string {
-  return `${new Intl.NumberFormat("vi-VN").format(value)} ₫`;
+  return `${new Intl.NumberFormat("vi-VN").format(Math.round(value))} ₫`;
+}
+
+export function formatUsd(value: number): string {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 2,
+  }).format(value);
 }
 
 export function formatDateTime(iso: string): string {
@@ -20,28 +30,59 @@ export function formatDate(iso: string): string {
   }).format(new Date(iso));
 }
 
-export function generateOrderCode(): string {
+function stampCode(prefix: string): string {
   const stamp = Date.now().toString().slice(-8);
   const rand = Math.floor(Math.random() * 90 + 10);
-  return `DR-${stamp}${rand}`;
+  return `${prefix}-${stamp}${rand}`;
+}
+
+export function generateOrderCode(): string {
+  return stampCode("DR");
+}
+
+export function generateGlobalOrderCode(): string {
+  return stampCode("GLB");
 }
 
 export function generateRfqCode(): string {
-  const stamp = Date.now().toString().slice(-8);
-  const rand = Math.floor(Math.random() * 90 + 10);
-  return `RFQ-DR-${stamp}${rand}`;
+  return stampCode("RFQ");
 }
 
 export function isValidEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 }
 
+export function normalizeVnPhone(value: string): string {
+  const compact = value.replace(/[\s.\-()]/g, "");
+  if (compact.startsWith("+84")) return `0${compact.slice(3)}`;
+  if (compact.startsWith("84") && compact.length === 11) return `0${compact.slice(2)}`;
+  return compact;
+}
+
 export function isValidPhone(value: string): boolean {
-  const digits = value.replace(/\D/g, "");
-  return digits.length >= 9 && digits.length <= 12;
+  return /^0(3|5|7|8|9)\d{8}$/.test(normalizeVnPhone(value));
 }
 
 export function isValidTaxCode(value: string): boolean {
   const digits = value.replace(/\D/g, "");
   return digits.length === 10 || digits.length === 13;
+}
+
+export function isValidHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export function usdToVnd(usd: number): number {
+  return Math.round(usd * USD_VND_REFERENCE_RATE);
+}
+
+export function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
 }

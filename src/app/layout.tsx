@@ -17,7 +17,15 @@ export const metadata: Metadata = {
     template: "%s · DOLPHIN RETAIL",
   },
   description:
-    "DOLPHIN RETAIL · SHOP SMART. SOURCE BETTER. Cửa hàng bán lẻ trực tiếp và cung ứng B2B thuộc hệ sinh thái Dolphin.",
+    "DOLPHIN RETAIL · SHOP SMART. SOURCE BETTER. Mua hàng nội địa giao nhanh, đặt hộ quốc tế và báo giá B2B thuộc hệ sinh thái Dolphin.",
+  openGraph: {
+    title: "DOLPHIN RETAIL — SHOP SMART. SOURCE BETTER.",
+    description:
+      "Mua hàng nội địa giao 1–3 ngày, đặt hộ quốc tế 2–4 tuần và báo giá B2B một đầu mối.",
+    locale: "vi_VN",
+    type: "website",
+    siteName: "DOLPHIN RETAIL",
+  },
 };
 
 export default function RootLayout({

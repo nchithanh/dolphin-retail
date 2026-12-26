@@ -35,6 +35,8 @@ Site được cấu hình để deploy tại `/dolphin-retail`.
 
 ## Cấu trúc dữ liệu
 
-- `src/types/` và `src/data/products.ts` chứa SKU nội bộ, sẵn sàng thay bằng REST/GraphQL.
+- `src/types/` và `src/data/products.ts` chứa SKU nội bộ, sẵn sàng thay bằng REST/GraphQL hoặc đồng bộ Dolphin POS.
+- `src/services/` là lớp dịch vụ catalog và đơn hàng. UI gọi service, không đọc dữ liệu nội bộ.
 - `npm run export:storefront` tạo `src/data/storefront-products.ts` chỉ với trường công khai.
-- `toStorefrontProduct()` loại `cost_price`, `supplier_id` và `supply_model` trước khi dữ liệu vào bundle trình duyệt.
+- `toStorefrontProduct()` loại `supply_model`, `supplier_id`, `pos_store_id`, `cost_price` và `commission_rate` trước khi dữ liệu vào bundle trình duyệt.
+- Ba luồng tách biệt: giỏ nội địa (`buy_now`), đặt hộ quốc tế (`/global-order`), báo giá B2B (`/sourcing`).

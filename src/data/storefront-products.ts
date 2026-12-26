@@ -71,7 +71,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 169000,
     "compare_at_price": 199000,
-    "lead_time": "Giao 1–2 ngày tại TP.HCM & vùng lân cận",
+    "lead_time": "Giao nhanh 1–3 ngày",
     "return_policy": "Đổi trả trong 7 ngày nếu còn nguyên tem, chưa qua sử dụng ngoài trời."
   },
   {
@@ -134,7 +134,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 89000,
     "compare_at_price": 109000,
-    "lead_time": "Giao 1–2 ngày tại TP.HCM & vùng lân cận",
+    "lead_time": "Giao nhanh 1–3 ngày",
     "return_policy": "Đổi trả trong 7 ngày nếu sản phẩm lỗi từ nhà sản xuất."
   },
   {
@@ -197,7 +197,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 389000,
     "compare_at_price": 459000,
-    "lead_time": "Giao 1–3 ngày tại TP.HCM & vùng lân cận",
+    "lead_time": "Giao nhanh 1–3 ngày",
     "return_policy": "Đổi trả trong 7 ngày nếu còn nguyên hộp, chưa đổ cát sử dụng."
   },
   {
@@ -251,7 +251,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 119000,
     "compare_at_price": null,
-    "lead_time": "Giao 2–4 ngày toàn quốc",
+    "lead_time": "Giao nhanh 1–3 ngày",
     "return_policy": "Đổi trả trong 7 ngày nếu còn nguyên seal."
   },
   {
@@ -305,7 +305,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 429000,
     "compare_at_price": 479000,
-    "lead_time": "Giao 1–2 ngày tại TP.HCM & vùng lân cận",
+    "lead_time": "Giao nhanh 1–3 ngày",
     "return_policy": "Đổi thùng lỗi kỹ thuật trong 3 ngày kể từ khi nhận hàng."
   },
   {
@@ -359,7 +359,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 69000,
     "compare_at_price": null,
-    "lead_time": "Giao 1–2 ngày tại TP.HCM & vùng lân cận",
+    "lead_time": "Giao nhanh 1–3 ngày",
     "return_policy": "Đổi cuộn lỗi keo hoặc đứt tem trong 3 ngày."
   },
   {
@@ -413,7 +413,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 129000,
     "compare_at_price": 149000,
-    "lead_time": "Giao 1–2 ngày tại TP.HCM & vùng lân cận",
+    "lead_time": "Giao nhanh 1–3 ngày",
     "return_policy": "Đổi lốc lỗi keo hoặc móp lõi trong 3 ngày."
   },
   {
@@ -467,7 +467,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 175000,
     "compare_at_price": 199000,
-    "lead_time": "Giao 1–3 ngày tại TP.HCM & vùng lân cận",
+    "lead_time": "Giao nhanh 1–3 ngày",
     "return_policy": "Đổi combo lỗi miệng keo hoặc thủng túi trong 3 ngày."
   },
   {
@@ -757,7 +757,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     "unit": "máy",
     "moq": 1,
     "featured": true,
-    "orderType": "buy_now",
+    "orderType": "global_order",
     "tags": [
       "ô tô",
       "bàn làm việc",
@@ -765,8 +765,8 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 549000,
     "compare_at_price": 649000,
-    "lead_time": "Giao 3–6 ngày toàn quốc",
-    "return_policy": "Đổi mới trong 7 ngày nếu lỗi kỹ thuật; bảo hành 6 tháng."
+    "lead_time": "Đặt hộ quốc tế · Giao dự kiến 2–4 tuần",
+    "return_policy": "Dolphin kiểm tra hàng theo link/thông số trước khi mua, hỗ trợ khiếu nại theo chính sách hãng/sàn gốc. Không áp dụng đổi trả cảm tính như hàng nội địa."
   },
   {
     "id": "prd-glb-002",
@@ -811,7 +811,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     "unit": "bộ",
     "moq": 1,
     "featured": true,
-    "orderType": "buy_now",
+    "orderType": "global_order",
     "tags": [
       "đèn LED",
       "nhà bếp",
@@ -819,8 +819,8 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 329000,
     "compare_at_price": 389000,
-    "lead_time": "Giao 4–8 ngày toàn quốc",
-    "return_policy": "Đổi mới trong 7 ngày nếu lỗi cảm biến hoặc pin không sạc."
+    "lead_time": "Đặt hộ quốc tế · Giao dự kiến 2–4 tuần",
+    "return_policy": "Dolphin kiểm tra hàng theo link/thông số trước khi mua, hỗ trợ khiếu nại theo chính sách hãng/sàn gốc. Không áp dụng đổi trả cảm tính như hàng nội địa."
   },
   {
     "id": "prd-glb-003",
@@ -874,7 +874,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     "unit": "hộp",
     "moq": 1,
     "featured": false,
-    "orderType": "buy_now",
+    "orderType": "global_order",
     "tags": [
       "gọn nhà",
       "ổ cắm",
@@ -882,7 +882,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "selling_price": 379000,
     "compare_at_price": null,
-    "lead_time": "Giao 5–9 ngày toàn quốc",
-    "return_policy": "Đổi trả trong 7 ngày nếu còn nguyên hộp, không trầy xước."
+    "lead_time": "Đặt hộ quốc tế · Giao dự kiến 2–4 tuần",
+    "return_policy": "Dolphin kiểm tra hàng theo link/thông số trước khi mua, hỗ trợ khiếu nại theo chính sách hãng/sàn gốc. Không áp dụng đổi trả cảm tính như hàng nội địa."
   }
 ];
