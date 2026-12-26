@@ -8,6 +8,7 @@ import { useUi } from "@/context/ui-context";
 import {
   LEAD_TIME_BUCKET_LABEL,
   STOCK_STATUS_LABEL,
+  defaultVariantLabel,
   wholesalePrice,
 } from "@/lib/catalog-meta";
 import { formatVnd } from "@/lib/format";
@@ -92,7 +93,7 @@ export function ProductTable({ products }: { products: StorefrontProduct[] }) {
                       type="button"
                       className="font-semibold text-brand"
                       onClick={() => {
-                        const added = addItem(product.slug, 1);
+                        const added = addItem(product.slug, 1, defaultVariantLabel(product));
                         if (!added) {
                           toast.error("SKU này không thuộc giỏ nội địa.");
                           return;

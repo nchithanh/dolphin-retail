@@ -47,3 +47,29 @@ export function formatTierRange(minQty: number, maxQty: number | null, unit: str
   if (minQty === maxQty) return `${minQty} ${unit}`;
   return `${minQty}–${maxQty} ${unit}`;
 }
+
+export function unitPriceForQuantity(
+  product: StorefrontProduct,
+  quantity: number,
+): number | null {
+  if (product.selling_price === null) return null;
+  const qty = Math.max(1, quantity);
+  const tiers = product.price_tiers ?? [];
+  const match = tiers.find(
+    (tier) => qty >= tier.minQty && (tier.maxQty === null || qty <= tier.maxQty),
+  );
+  if (match) return match.unitPrice;
+  if (tiers.length > 0 && qty >= tiers[tiers.length - 1].minQty) {
+    return tiers[tiers.length - 1].unitPrice;
+  }
+  return product.selling_price;
+}
+
+export function defaultVariantLabel(product: StorefrontProduct): string | undefined {
+  if (product.variants.length === 0) return undefined;
+  const label = product.variants
+    .map((variant) => variant.options[0])
+    .filter(Boolean)
+    .join(" · ");
+  return label || undefined;
+}

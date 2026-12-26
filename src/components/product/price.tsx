@@ -4,9 +4,11 @@ import type { StorefrontProduct } from "@/types/commerce";
 export function Price({
   product,
   size = "md",
+  unitPrice,
 }: {
   product: StorefrontProduct;
   size?: "md" | "lg";
+  unitPrice?: number | null;
 }) {
   if (product.selling_price === null) {
     return (
@@ -25,7 +27,7 @@ export function Price({
       >
         {product.orderType === "global_order" ? "Giá tham khảo " : null}
         {product.orderType === "rfq" ? "Giá tham khảo " : null}
-        {formatVnd(product.selling_price)}
+        {formatVnd(unitPrice ?? product.selling_price)}
         <span className="ml-1 text-xs font-medium text-muted">/{product.unit}</span>
       </p>
       {product.compare_at_price ? (

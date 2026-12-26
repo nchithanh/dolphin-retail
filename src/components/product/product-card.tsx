@@ -10,6 +10,7 @@ import {
   LEAD_TIME_BUCKET_LABEL,
   STOCK_STATUS_LABEL,
   SUPPLY_CHANNEL_LABEL,
+  defaultVariantLabel,
   supplyChannelOf,
   wholesalePrice,
 } from "@/lib/catalog-meta";
@@ -28,7 +29,7 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
   const wholesale = wholesalePrice(product);
 
   function addToCart() {
-    const added = addItem(product.slug, 1);
+    const added = addItem(product.slug, 1, defaultVariantLabel(product));
     if (!added) {
       toast.error("Sản phẩm này không thuộc giỏ giao nhanh nội địa.");
       return;

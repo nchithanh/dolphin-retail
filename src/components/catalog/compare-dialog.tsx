@@ -3,7 +3,6 @@
 import { catalogService } from "@/services/catalog.service";
 import { useCompare } from "@/context/compare-context";
 import {
-  LEAD_TIME_BUCKET_LABEL,
   STOCK_STATUS_LABEL,
   SUPPLY_CHANNEL_LABEL,
   formatTierRange,
@@ -100,7 +99,7 @@ export function CompareDialog() {
                   <td>Thời gian giao</td>
                   {products.map((product) => (
                     <td key={product.slug}>
-                      {product.lead_time} ({LEAD_TIME_BUCKET_LABEL[product.lead_time_bucket]})
+                      {product.lead_time}
                     </td>
                   ))}
                 </tr>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { LayoutGrid, SlidersHorizontal, Table2 } from "lucide-react";
 import { categories } from "@/data/categories";
@@ -43,9 +43,19 @@ export function CatalogBrowser() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const products = catalogService.listProductsSync();
-  const query = searchParams.get("q") || "";
+  const urlQuery = searchParams.get("q") || "";
   const category = parseCategory(searchParams.get("category"));
   const view: ViewMode = searchParams.get("view") === "table" ? "table" : "grid";
+
+  const [query, setQuery] = useState(urlQuery);
+  const [syncedQuery, setSyncedQuery] = useState(urlQuery);
+  const [searchFocused, setSearchFocused] = useState(false);
+  if (urlQuery !== syncedQuery) {
+    setSyncedQuery(urlQuery);
+    if (!searchFocused) {
+      setQuery(urlQuery);
+    }
+  }
 
   const [channel, setChannel] = useState<SupplyChannel | "all">("all");
   const [priceRange, setPriceRange] = useState("all");
@@ -55,9 +65,18 @@ export function CatalogBrowser() {
   const [vatOnly, setVatOnly] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
 
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = () => {
+      if (media.matches) setSheetOpen(false);
+    };
+    media.addEventListener("change", closeOnDesktop);
+    return () => media.removeEventListener("change", closeOnDesktop);
+  }, []);
+
   function syncUrl(nextQuery: string, nextCategory: CategorySlug | "all", nextView: ViewMode) {
     const params = new URLSearchParams();
-    if (nextQuery.trim()) params.set("q", nextQuery.trim());
+    if (nextQuery) params.set("q", nextQuery);
     if (nextCategory !== "all") params.set("category", nextCategory);
     if (nextView === "table") params.set("view", "table");
     const qs = params.toString();
@@ -107,8 +126,15 @@ export function CatalogBrowser() {
         </span>
         <input
           value={query}
+          onFocus={() => {
+            setSearchFocused(true);
+          }}
+          onBlur={() => {
+            setSearchFocused(false);
+            syncUrl(query, category, view);
+          }}
           onChange={(event) => {
-            syncUrl(event.target.value, category, view);
+            setQuery(event.target.value);
           }}
           className="field"
           placeholder="DM-PET-001, giấy K80..."

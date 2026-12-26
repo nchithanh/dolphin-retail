@@ -9,11 +9,11 @@ import { useCart } from "@/context/cart-context";
 import { useCompare } from "@/context/compare-context";
 import { useUi } from "@/context/ui-context";
 import {
-  LEAD_TIME_BUCKET_LABEL,
   STOCK_STATUS_LABEL,
   SUPPLY_CHANNEL_LABEL,
   formatTierRange,
   supplyChannelOf,
+  unitPriceForQuantity,
 } from "@/lib/catalog-meta";
 import { formatVnd } from "@/lib/format";
 import { isGlobalOrder, isQuoteOnly } from "@/lib/storefront";
@@ -64,7 +64,7 @@ export function ProductDetail({
     ["Đơn vị tính", product.unit],
     ["MOQ", `${product.moq} ${product.unit}`],
     ["Tình trạng hàng", `${STOCK_STATUS_LABEL[product.stock_status]}${product.stock_qty !== null ? ` · ${product.stock_qty}` : ""}`],
-    ["Thời gian giao", `${product.lead_time} (${LEAD_TIME_BUCKET_LABEL[product.lead_time_bucket]})`],
+    ["Thời gian giao", product.lead_time],
     ["Hình thức cung ứng", SUPPLY_CHANNEL_LABEL[supplyChannelOf(product)]],
     ["Xuất xứ", product.origin],
     ["Bảo hành", product.warranty],
@@ -73,7 +73,11 @@ export function ProductDetail({
   ];
 
   return (
-    <div className="container-page min-w-0 py-4 pb-44 md:pb-10">
+    <div
+      className={`container-page min-w-0 py-4 md:pb-10 ${
+        compare.slugs.length > 0 ? "pb-64" : "pb-44"
+      }`}
+    >
       <p className="text-sm text-muted">
         <Link href="/products/">Catalog</Link>
         <span className="mx-2">/</span>
@@ -94,7 +98,7 @@ export function ProductDetail({
           <h1 className="headline mt-1 text-2xl">{product.name}</h1>
           <p className="mt-2 text-sm leading-6 text-muted">{product.summary}</p>
           <div className="mt-3">
-            <Price product={product} size="lg" />
+            <Price product={product} size="lg" unitPrice={unitPriceForQuantity(product, quantity)} />
           </div>
 
           <div className="mt-3 overflow-x-auto">
@@ -246,7 +250,7 @@ export function ProductDetail({
 
       <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-white p-2 md:hidden">
         <div className="mb-2">
-          <Price product={product} />
+          <Price product={product} unitPrice={unitPriceForQuantity(product, quantity)} />
         </div>
         {quoteOnly ? (
           <Link href={`/sourcing/?product=${product.slug}`} className="btn-primary w-full">

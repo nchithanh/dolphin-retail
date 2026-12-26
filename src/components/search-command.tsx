@@ -56,7 +56,7 @@ export function SearchCommand() {
             <Command.Input
               autoFocus
               placeholder="Tìm dây dắt, giấy in bill, hạt nhựa..."
-              className="h-14 w-full bg-transparent text-sm outline-none"
+              className="h-14 w-full bg-transparent text-base outline-none md:text-sm"
             />
             <kbd className="hidden rounded border border-line px-1.5 py-0.5 text-[10px] font-semibold text-muted sm:inline">
               ESC

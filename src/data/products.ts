@@ -677,7 +677,7 @@ export const products: InternalProduct[] = [
       { minQty: 50, maxQty: null, unitPrice: 519000 },
     ],
     lead_time: "Đặt hàng 5–9 ngày",
-    lead_time_bucket: "4-7",
+    lead_time_bucket: "7-15",
     return_policy: "Hàng công nghiệp giao theo hợp đồng; khiếu nại chất lượng trong 48 giờ sau nhận hàng.",
   }),
   defineProduct({
@@ -787,7 +787,7 @@ export const products: InternalProduct[] = [
       { minQty: 200, maxQty: null, unitPrice: 334000 },
     ],
     lead_time: "Đặt hàng 5–9 ngày",
-    lead_time_bucket: "4-7",
+    lead_time_bucket: "7-15",
     return_policy: "Hàng công nghiệp giao theo hợp đồng; khiếu nại chất lượng trong 48 giờ sau nhận hàng.",
   }),
   defineProduct({
@@ -825,7 +825,7 @@ export const products: InternalProduct[] = [
     ],
     origin: "Trung Quốc, nhập khẩu chính ngạch",
     lead_time: "Đặt hàng 5–9 ngày",
-    lead_time_bucket: "4-7",
+    lead_time_bucket: "7-15",
     return_policy: "Đổi cuộn lỗi mực hoặc đứt ribbon theo biên bản nhận hàng.",
   }),
   defineProduct({
@@ -861,7 +861,7 @@ export const products: InternalProduct[] = [
       { minQty: 50, maxQty: null, unitPrice: 309000 },
     ],
     lead_time: "Đặt hàng 5–9 ngày",
-    lead_time_bucket: "4-7",
+    lead_time_bucket: "7-15",
     return_policy: "Hàng công nghiệp giao theo hợp đồng; khiếu nại chất lượng trong 48 giờ sau nhận hàng.",
   }),
   defineProduct({

@@ -412,7 +412,11 @@ export function GlobalOrderForm() {
             <table className="data-table w-full table-fixed">
               <tbody>
                 <tr>
-                  <th className="w-[58%]">Giá gốc ước tính (USD → VND)</th>
+                  <th className="w-[58%]">
+                    {form.currency === "USD"
+                      ? "Giá gốc ước tính (USD → VND)"
+                      : "Giá gốc ước tính (VND)"}
+                  </th>
                   <td className="num tabular-nums">
                     {form.currency === "USD" ? (
                       <>

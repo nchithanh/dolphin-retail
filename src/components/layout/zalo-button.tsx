@@ -2,6 +2,7 @@
 
 import { MessageCircle, Phone } from "lucide-react";
 import { company } from "@/data/company";
+import { useCompare } from "@/context/compare-context";
 import { useUi } from "@/context/ui-context";
 import {
   Dialog,
@@ -13,13 +14,17 @@ import {
 
 export function ZaloButton() {
   const { zaloOpen, openZalo, setZaloOpen } = useUi();
+  const { slugs } = useCompare();
+  const compareOpen = slugs.length > 0;
 
   return (
     <>
       <button
         type="button"
         onClick={openZalo}
-        className="fixed right-4 bottom-8 z-40 hidden h-12 items-center justify-center gap-2 bg-brand px-4 text-sm font-semibold text-white md:inline-flex"
+        className={`fixed right-4 z-40 hidden h-12 items-center justify-center gap-2 bg-brand px-4 text-sm font-semibold text-white md:inline-flex ${
+          compareOpen ? "bottom-20" : "bottom-8"
+        }`}
         aria-label="Tư vấn Zalo"
       >
         <MessageCircle size={18} />

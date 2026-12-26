@@ -1347,7 +1347,7 @@ export const storefrontProducts: StorefrontProduct[] = [
       }
     ],
     "lead_time": "Đặt hàng 5–9 ngày",
-    "lead_time_bucket": "4-7",
+    "lead_time_bucket": "7-15",
     "return_policy": "Hàng công nghiệp giao theo hợp đồng; khiếu nại chất lượng trong 48 giờ sau nhận hàng.",
     "stock_status": "quote",
     "stock_qty": null,
@@ -1591,7 +1591,7 @@ export const storefrontProducts: StorefrontProduct[] = [
       }
     ],
     "lead_time": "Đặt hàng 5–9 ngày",
-    "lead_time_bucket": "4-7",
+    "lead_time_bucket": "7-15",
     "return_policy": "Hàng công nghiệp giao theo hợp đồng; khiếu nại chất lượng trong 48 giờ sau nhận hàng.",
     "stock_status": "quote",
     "stock_qty": null,
@@ -1670,7 +1670,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     ],
     "origin": "Trung Quốc, nhập khẩu chính ngạch",
     "lead_time": "Đặt hàng 5–9 ngày",
-    "lead_time_bucket": "4-7",
+    "lead_time_bucket": "7-15",
     "return_policy": "Đổi cuộn lỗi mực hoặc đứt ribbon theo biên bản nhận hàng.",
     "stock_status": "quote",
     "stock_qty": null,
@@ -1743,7 +1743,7 @@ export const storefrontProducts: StorefrontProduct[] = [
       }
     ],
     "lead_time": "Đặt hàng 5–9 ngày",
-    "lead_time_bucket": "4-7",
+    "lead_time_bucket": "7-15",
     "return_policy": "Hàng công nghiệp giao theo hợp đồng; khiếu nại chất lượng trong 48 giờ sau nhận hàng.",
     "stock_status": "quote",
     "stock_qty": null,

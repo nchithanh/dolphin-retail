@@ -12,6 +12,7 @@ import {
   isValidPhone,
   isValidTaxCode,
 } from "@/lib/format";
+import { unitPriceForQuantity } from "@/lib/catalog-meta";
 import { catalogService } from "@/services/catalog.service";
 import { orderService } from "@/services/order.service";
 import type { CustomerOrder, PaymentMethod } from "@/types/commerce";
@@ -49,7 +50,7 @@ export function CheckoutForm() {
             slug: product.slug,
             name: product.name,
             quantity: item.quantity,
-            unitPrice: product.selling_price,
+            unitPrice: unitPriceForQuantity(product, item.quantity) ?? product.selling_price,
             variantLabel: item.variantLabel,
           };
         })
