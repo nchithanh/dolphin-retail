@@ -64,7 +64,7 @@ export function normalizeVnPhone(value: string): string {
 export function isValidPhone(value: string): boolean {
   const phone = normalizeVnPhone(value);
   const isMobile = /^0(3|5|7|8|9)\d{8}$/.test(phone);
-  const isLandline = /^02\d{8,9}$/.test(phone);
+  const isLandline = /^02\d{9}$/.test(phone);
   return isMobile || isLandline;
 }
 
