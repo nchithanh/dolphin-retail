@@ -96,7 +96,9 @@ export function RfqForm() {
     if (form.taxCode.trim() && !isValidTaxCode(form.taxCode)) {
       next.taxCode = "Mã số thuế gồm 10 hoặc 13 số.";
     }
-    if (!isValidPhone(form.phone)) next.phone = "Số điện thoại / Zalo chưa hợp lệ.";
+    if (!isValidPhone(form.phone)) {
+      next.phone = "Số điện thoại / Zalo chưa hợp lệ. Ví dụ 0779937633 hoặc 02812345678.";
+    }
     if (form.email.trim() && !isValidEmail(form.email)) next.email = "Email chưa hợp lệ.";
     if (form.productRef.trim().length < 3) {
       next.productRef = "Nhập tên sản phẩm, SKU hoặc quy cách vật tư.";

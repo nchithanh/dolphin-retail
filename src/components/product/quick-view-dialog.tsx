@@ -55,6 +55,9 @@ function QuickViewBody({ product }: { product: StorefrontProduct }) {
   const variantsComplete = product.variants.every(
     (variant) => Boolean(selected[variant.id]),
   );
+  const globalHref = `/global-order/?sku=${product.slug}${
+    variantLabel ? `&variant=${encodeURIComponent(variantLabel)}` : ""
+  }`;
 
   function addToCart() {
     if (product.variants.length > 0 && !variantsComplete) return;
@@ -140,7 +143,7 @@ function QuickViewBody({ product }: { product: StorefrontProduct }) {
             </Link>
           ) : globalOrder ? (
             <Link
-              href={`/global-order/?sku=${product.slug}`}
+              href={globalHref}
               onClick={closeQuickView}
               className="btn-primary"
             >

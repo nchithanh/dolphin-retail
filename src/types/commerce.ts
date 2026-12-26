@@ -81,6 +81,7 @@ export type CartItem = {
 };
 
 export type PaymentMethod = "cod" | "bank_transfer";
+export type StoredPaymentMethod = PaymentMethod | "b2b_net";
 
 export type OrderStatus =
   | "confirmed"
@@ -122,7 +123,7 @@ export type CustomerOrder = {
   address: string;
   district: string;
   city: string;
-  paymentMethod: PaymentMethod;
+  paymentMethod: StoredPaymentMethod;
   vatInvoice?: VatInvoice;
   items: OrderLine[];
   subtotal: number;
