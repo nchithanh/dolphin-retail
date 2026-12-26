@@ -19,6 +19,10 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
   const { openCart, openQuickView } = useUi();
 
   function addToCart() {
+    if (product.variants.length > 0) {
+      openQuickView(product.slug);
+      return;
+    }
     addItem(product.slug, 1);
     toast.success("Đã thêm vào giỏ", {
       description: product.shortName,
@@ -48,7 +52,7 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
         <button
           type="button"
           onClick={() => openQuickView(product.slug)}
-          className="absolute inset-x-3 bottom-3 hidden min-h-10 bg-white/95 text-sm font-semibold text-foreground shadow-sm transition md:block md:translate-y-2 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100"
+          className="absolute inset-x-3 bottom-3 hidden min-h-10 bg-white/95 text-sm font-semibold text-foreground shadow-sm transition md:block md:pointer-events-none md:translate-y-2 md:opacity-0 md:group-hover:pointer-events-auto md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:pointer-events-auto md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 md:focus-visible:pointer-events-auto md:focus-visible:translate-y-0 md:focus-visible:opacity-100 [@media(hover:none)]:md:pointer-events-auto [@media(hover:none)]:md:translate-y-0 [@media(hover:none)]:md:opacity-100"
         >
           Xem nhanh
         </button>
