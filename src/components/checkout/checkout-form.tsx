@@ -65,7 +65,7 @@ export function CheckoutForm() {
     const next: Record<string, string> = {};
     if (form.customerName.trim().length < 2) next.customerName = "Vui lòng nhập họ tên.";
     if (!isValidPhone(form.phone)) {
-      next.phone = "Nhập số điện thoại Việt Nam hợp lệ, ví dụ 0779937633.";
+      next.phone = "Nhập số điện thoại Việt Nam hợp lệ, ví dụ 0779937633 hoặc 0281234567.";
     }
     if (form.email.trim() && !isValidEmail(form.email)) next.email = "Email chưa hợp lệ.";
     if (form.address.trim().length < 6) next.address = "Vui lòng nhập địa chỉ giao hàng.";

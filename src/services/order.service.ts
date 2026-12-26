@@ -323,7 +323,11 @@ export const orderService = {
 
   listDomesticOrders(): CustomerOrder[] {
     return mergeByCode(readSaved<CustomerOrder>(STORAGE_KEYS.orders), seedOrders).map(
-      (order) => ({ ...order, kind: "domestic" as const, district: order.district || "" }),
+      (order) => ({
+        ...order,
+        kind: "domestic" as const,
+        district: order.district?.trim() ? order.district : "",
+      }),
     );
   },
 
