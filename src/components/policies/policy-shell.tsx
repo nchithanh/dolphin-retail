@@ -17,7 +17,7 @@ export function PolicyShell({
   children: ReactNode;
 }) {
   return (
-    <div className="container-page py-10">
+    <div className="container-page min-w-0 py-10">
       <p className="eyebrow">Chính sách & pháp lý</p>
       <h1 className="headline mt-2 text-3xl md:text-4xl">{title}</h1>
       <div className="mt-6 flex flex-wrap gap-2">

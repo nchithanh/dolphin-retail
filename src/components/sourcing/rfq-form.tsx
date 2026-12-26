@@ -120,8 +120,8 @@ export function RfqForm() {
   }
 
   return (
-    <div className="container-page grid gap-8 py-8 lg:grid-cols-[1.1fr_0.9fr]">
-      <div>
+    <div className="container-page grid min-w-0 gap-8 py-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+      <div className="min-w-0">
         <p className="eyebrow">Đặt hàng / B2B</p>
         <h1 className="headline mt-2 text-3xl md:text-4xl">
           Gửi yêu cầu nguồn hàng
@@ -227,7 +227,7 @@ export function RfqForm() {
         )}
       </div>
 
-      <aside className="space-y-4">
+      <aside className="min-w-0 space-y-4">
         <div className="relative overflow-hidden border border-line bg-midnight p-5 text-white">
           <div className="mb-4">
             <BrandLockup href="" tone="dark" size="sm" />

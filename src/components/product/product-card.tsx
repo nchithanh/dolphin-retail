@@ -36,7 +36,7 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
 
   return (
     <article
-      className="group flex h-full flex-col"
+      className="group flex h-full min-w-0 flex-col"
       onPointerDown={(event) => {
         lastPointerType.current = event.pointerType;
       }}

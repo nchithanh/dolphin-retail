@@ -38,9 +38,9 @@ export default function HomePage() {
       <HeroCarousel />
 
       <section className="border-b border-line bg-white">
-        <div className="container-page py-10">
-          <div className="flex items-end justify-between gap-4">
-            <div>
+        <div className="container-page min-w-0 py-10">
+          <div className="flex min-w-0 items-end justify-between gap-4">
+            <div className="min-w-0">
               <p className="eyebrow">Danh mục</p>
               <h2 className="headline mt-2 text-2xl md:text-3xl">
                 Bốn nhóm hàng trên cùng một kệ Dolphin
@@ -50,12 +50,12 @@ export default function HomePage() {
               Tất cả sản phẩm
             </Link>
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+          <div className="mt-6 grid min-w-0 grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
             {categories.map((category) => (
               <Link
                 key={category.slug}
                 href={`/products/?category=${category.slug}`}
-                className="group border border-line bg-mist"
+                className="group min-w-0 border border-line bg-mist"
               >
                 <div className="aspect-square overflow-hidden bg-stone">
                   <EditorialImage
@@ -81,9 +81,9 @@ export default function HomePage() {
       <HomeMerchandising />
 
       <section className="border-y border-line bg-white">
-        <div className="container-page grid divide-y divide-line md:grid-cols-4 md:divide-x md:divide-y-0">
+        <div className="container-page grid min-w-0 divide-y divide-line md:grid-cols-4 md:divide-x md:divide-y-0">
           {STANDARDS.map((item) => (
-            <div key={item.title} className="px-0 py-6 md:px-5 md:py-8">
+            <div key={item.title} className="min-w-0 px-0 py-6 md:px-5 md:py-8">
               <p className="text-sm font-semibold text-foreground">{item.title}</p>
               <p className="mt-2 text-sm leading-6 text-muted">{item.text}</p>
             </div>
@@ -100,8 +100,8 @@ export default function HomePage() {
           unoptimized
           className="pointer-events-none absolute -right-6 top-1/2 h-52 w-52 -translate-y-1/2 opacity-15 md:h-64 md:w-64"
         />
-        <div className="container-page relative grid gap-8 py-14 md:grid-cols-[1.2fr_0.8fr] md:items-center">
-          <div>
+        <div className="container-page relative grid min-w-0 gap-8 py-14 md:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] md:items-center">
+          <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
               Tìm nguồn / B2B RFQ
             </p>
@@ -119,7 +119,7 @@ export default function HomePage() {
               Gửi yêu cầu tìm nguồn
             </Link>
           </div>
-          <div className="text-sm leading-7 text-white/70">
+          <div className="min-w-0 text-sm leading-7 text-white/70">
             <BrandLockup href="" tone="dark" />
             <p className="mt-4">
               {company.parentBrand} · {company.parentTagline}

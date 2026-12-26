@@ -23,7 +23,7 @@ export function ProductImage({
       height={900}
       unoptimized
       priority={priority}
-      className={cn("h-full w-full object-cover", className)}
+      className={cn("h-full w-full max-w-full object-cover", className)}
     />
   );
 }
@@ -53,7 +53,7 @@ export function EditorialImage({
       height={height}
       unoptimized
       priority={priority}
-      className={cn("h-full w-full object-cover", className)}
+      className={cn("h-full w-full max-w-full object-cover", className)}
     />
   );
 }

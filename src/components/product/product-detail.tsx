@@ -71,15 +71,15 @@ export function ProductDetail({
   }
 
   return (
-    <div className="container-page py-5 pb-48 md:py-12 md:pb-16">
+    <div className="container-page min-w-0 py-5 pb-48 md:py-12 md:pb-16">
       <p className="text-sm text-muted">
         <Link href="/products/">Sản phẩm</Link>
         <span className="mx-2">/</span>
         {category?.name}
       </p>
 
-      <div className="mt-4 grid gap-6 lg:mt-6 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10">
-        <div className="order-2 lg:order-1">
+      <div className="mt-4 grid min-w-0 gap-6 lg:mt-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-10">
+        <div className="order-2 min-w-0 lg:order-1">
           <div className="relative overflow-hidden bg-stone">
             <div ref={emblaRef} className="overflow-hidden">
               <div className="flex">
@@ -133,7 +133,7 @@ export function ProductDetail({
           </div>
         </div>
 
-        <div className="order-1 lg:order-2 lg:sticky lg:top-36 lg:self-start">
+        <div className="order-1 min-w-0 lg:order-2 lg:sticky lg:top-36 lg:self-start">
           <Badge variant="tint">{category?.name}</Badge>
           <p className="mt-3 text-xs font-medium uppercase tracking-[0.14em] text-muted">
             {product.sku}
@@ -221,9 +221,9 @@ export function ProductDetail({
               <AccordionContent>
                 <dl className="space-y-2">
                   {product.specs.map((spec) => (
-                    <div key={spec.label} className="grid grid-cols-[140px_1fr] gap-3">
-                      <dt>{spec.label}</dt>
-                      <dd className="font-medium text-foreground">{spec.value}</dd>
+                    <div key={spec.label} className="grid min-w-0 grid-cols-[minmax(0,140px)_minmax(0,1fr)] gap-3">
+                      <dt className="min-w-0">{spec.label}</dt>
+                      <dd className="min-w-0 font-medium text-foreground">{spec.value}</dd>
                     </div>
                   ))}
                 </dl>

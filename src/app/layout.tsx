@@ -27,7 +27,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="vi" className={`${beVietnam.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-background font-sans text-foreground">
+      <body className="flex min-h-full min-w-0 flex-col bg-background font-sans text-foreground">
         <Providers>
           <AppShell>{children}</AppShell>
         </Providers>

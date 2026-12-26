@@ -174,8 +174,8 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="container-page grid gap-6 py-8 lg:grid-cols-[1.15fr_0.85fr]">
-      <form onSubmit={onSubmit} className="space-y-4">
+    <div className="container-page grid min-w-0 gap-6 py-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+      <form onSubmit={onSubmit} className="min-w-0 space-y-4">
         <h1 className="headline text-3xl md:text-4xl">Thanh toán</h1>
         <section className="surface grid gap-4 p-5">
           <h2 className="font-semibold text-navy">Thông tin nhận hàng</h2>
@@ -230,16 +230,16 @@ export default function CheckoutPage() {
         </button>
       </form>
 
-      <aside className="surface h-fit p-5">
+      <aside className="surface h-fit min-w-0 p-5">
         <h2 className="font-semibold text-navy">Đơn hàng</h2>
         <ul className="mt-4 space-y-3">
           {lines.map((line) =>
             line ? (
-              <li key={`${line.slug}-${line.variantLabel || ""}`} className="flex justify-between gap-3 text-sm">
-                <span>
+              <li key={`${line.slug}-${line.variantLabel || ""}`} className="flex min-w-0 justify-between gap-3 text-sm">
+                <span className="min-w-0">
                   {line.name} × {line.quantity}
                 </span>
-                <span>{formatVnd(line.unitPrice * line.quantity)}</span>
+                <span className="shrink-0 tabular-price">{formatVnd(line.unitPrice * line.quantity)}</span>
               </li>
             ) : null,
           )}

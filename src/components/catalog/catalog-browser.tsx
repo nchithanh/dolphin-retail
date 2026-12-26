@@ -293,9 +293,9 @@ export function CatalogBrowser() {
   );
 
   return (
-    <div className="container-page py-10">
-      <div className="flex items-end justify-between gap-3">
-        <div>
+    <div className="container-page min-w-0 py-10">
+      <div className="flex min-w-0 items-end justify-between gap-3">
+        <div className="min-w-0">
           <p className="eyebrow">Catalog trực tiếp</p>
           <h1 className="headline mt-2 text-3xl md:text-4xl">Sản phẩm</h1>
           <p className="mt-2 text-sm text-muted">{filtered.length} sản phẩm phù hợp</p>
@@ -354,9 +354,9 @@ export function CatalogBrowser() {
         </div>
       ) : null}
 
-      <div className="mt-8 grid gap-8 md:grid-cols-[260px_1fr]">
-        <aside className="hidden h-fit border border-line bg-white p-5 md:block">{filters}</aside>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-3 lg:gap-x-6">
+      <div className="mt-8 grid min-w-0 gap-8 md:grid-cols-[260px_minmax(0,1fr)]">
+        <aside className="hidden h-fit min-w-0 border border-line bg-white p-5 md:block">{filters}</aside>
+        <div className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-3 lg:gap-x-6">
           {filtered.map((product) => (
             <ProductCard key={product.slug} product={product} />
           ))}
