@@ -6,7 +6,7 @@ import {
   generateRfqCode,
   sleep,
 } from "@/lib/format";
-import { unitPriceForQuantity } from "@/lib/catalog-meta";
+import { unitPriceForCartLine } from "@/lib/catalog-meta";
 import { estimateGlobalOrder, splitDeposit } from "@/lib/global-estimate";
 import { getStorageRaw, setStorageRaw } from "@/lib/local-store";
 import { STORAGE_KEYS } from "@/lib/storage";
@@ -218,7 +218,7 @@ export const orderService = {
           slug: product.slug,
           name: product.name,
           quantity: item.quantity,
-          unitPrice: unitPriceForQuantity(product, item.quantity) ?? product.selling_price,
+          unitPrice: unitPriceForCartLine(product, input.items, item.slug) ?? product.selling_price,
           variantLabel: item.variantLabel,
         };
       })

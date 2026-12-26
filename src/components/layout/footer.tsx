@@ -4,10 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { company } from "@/data/company";
 import { cn } from "@/lib/cn";
+import { useCompare } from "@/context/compare-context";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 
 export function Footer() {
   const pathname = usePathname();
+  const { slugs } = useCompare();
+  const compareOpen = slugs.length > 0;
   const onProductPage =
     pathname.startsWith("/products/") &&
     pathname !== "/products/" &&
@@ -16,10 +19,15 @@ export function Footer() {
   return (
     <footer
       className={cn(
-        "border-t border-line bg-midnight text-white md:pb-8",
+        "border-t border-line bg-midnight text-white",
+        compareOpen ? "md:pb-20" : "md:pb-8",
         onProductPage
-          ? "pb-[calc(168px+env(safe-area-inset-bottom))]"
-          : "pb-[calc(88px+env(safe-area-inset-bottom))]",
+          ? compareOpen
+            ? "pb-[calc(220px+env(safe-area-inset-bottom))]"
+            : "pb-[calc(168px+env(safe-area-inset-bottom))]"
+          : compareOpen
+            ? "pb-[calc(136px+env(safe-area-inset-bottom))]"
+            : "pb-[calc(88px+env(safe-area-inset-bottom))]",
       )}
     >
       <div className="container-page grid min-w-0 gap-8 py-8 md:grid-cols-4">

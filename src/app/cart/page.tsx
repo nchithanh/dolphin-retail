@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { useCart } from "@/context/cart-context";
 import { FREE_SHIPPING_THRESHOLD } from "@/data/company";
-import { unitPriceForQuantity } from "@/lib/catalog-meta";
+import { unitPriceForCartLine } from "@/lib/catalog-meta";
 import { formatVnd } from "@/lib/format";
 import { catalogService } from "@/services/catalog.service";
 import { ProductImage } from "@/components/product/product-image";
@@ -69,7 +69,7 @@ export default function CartPage() {
             {items.map((item) => {
               const product = catalogService.getProductBySlugSync(item.slug);
               if (!product || product.selling_price === null) return null;
-              const unitPrice = unitPriceForQuantity(product, item.quantity) ?? product.selling_price;
+              const unitPrice = unitPriceForCartLine(product, items, item.slug) ?? product.selling_price;
               return (
                 <div
                   key={`${item.slug}-${item.variantLabel || ""}`}

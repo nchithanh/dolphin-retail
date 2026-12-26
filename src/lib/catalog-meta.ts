@@ -65,6 +65,24 @@ export function unitPriceForQuantity(
   return product.selling_price;
 }
 
+export function skuQuantity(
+  items: { slug: string; quantity: number }[],
+  slug: string,
+): number {
+  return items.reduce(
+    (sum, item) => (item.slug === slug ? sum + item.quantity : sum),
+    0,
+  );
+}
+
+export function unitPriceForCartLine(
+  product: StorefrontProduct,
+  items: { slug: string; quantity: number }[],
+  slug: string,
+): number | null {
+  return unitPriceForQuantity(product, skuQuantity(items, slug));
+}
+
 export function defaultVariantLabel(product: StorefrontProduct): string | undefined {
   if (product.variants.length === 0) return undefined;
   const label = product.variants

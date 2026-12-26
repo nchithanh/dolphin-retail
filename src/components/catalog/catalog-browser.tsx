@@ -20,6 +20,7 @@ import {
   supplyChannelOf,
 } from "@/lib/catalog-meta";
 import { cn } from "@/lib/cn";
+import { withBasePath } from "@/lib/paths";
 import type { CategorySlug, LeadTimeBucket, SupplyChannel } from "@/types/commerce";
 
 type ViewMode = "grid" | "table";
@@ -74,13 +75,38 @@ export function CatalogBrowser() {
     return () => media.removeEventListener("change", closeOnDesktop);
   }, []);
 
-  function syncUrl(nextQuery: string, nextCategory: CategorySlug | "all", nextView: ViewMode) {
+  function catalogQueryString(
+    nextQuery: string,
+    nextCategory: CategorySlug | "all",
+    nextView: ViewMode,
+  ) {
     const params = new URLSearchParams();
-    if (nextQuery) params.set("q", nextQuery);
+    const trimmed = nextQuery.trim();
+    if (trimmed) params.set("q", trimmed);
     if (nextCategory !== "all") params.set("category", nextCategory);
     if (nextView === "table") params.set("view", "table");
-    const qs = params.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    return params.toString();
+  }
+
+  function catalogHref(
+    nextQuery: string,
+    nextCategory: CategorySlug | "all",
+    nextView: ViewMode,
+  ) {
+    const qs = catalogQueryString(nextQuery, nextCategory, nextView);
+    return qs ? `${pathname}?${qs}` : pathname;
+  }
+
+  function syncUrl(nextQuery: string, nextCategory: CategorySlug | "all", nextView: ViewMode) {
+    router.replace(catalogHref(nextQuery, nextCategory, nextView), { scroll: false });
+  }
+
+  function writeQueryUrl(nextQuery: string, nextCategory: CategorySlug | "all", nextView: ViewMode) {
+    window.history.replaceState(
+      window.history.state,
+      "",
+      withBasePath(catalogHref(nextQuery, nextCategory, nextView)),
+    );
   }
 
   const filtered = useMemo(() => {
@@ -131,7 +157,7 @@ export function CatalogBrowser() {
           }}
           onBlur={() => {
             setSearchFocused(false);
-            syncUrl(query, category, view);
+            writeQueryUrl(query, category, view);
           }}
           onChange={(event) => {
             setQuery(event.target.value);
