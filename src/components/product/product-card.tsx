@@ -1,6 +1,8 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { getCategory } from "@/data/categories";
@@ -17,6 +19,9 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
   const quoteOnly = isQuoteOnly(product);
   const { addItem } = useCart();
   const { openCart, openQuickView } = useUi();
+  const router = useRouter();
+  const overlayPointerType = useRef<string | null>(null);
+  const overlayArmed = useRef(false);
 
   function addToCart() {
     if (product.variants.length > 0) {
@@ -31,7 +36,15 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
   }
 
   return (
-    <article className="group flex h-full flex-col">
+    <article
+      className="group flex h-full flex-col"
+      onPointerEnter={(event) => {
+        overlayArmed.current = event.pointerType === "mouse";
+      }}
+      onPointerLeave={() => {
+        overlayArmed.current = false;
+      }}
+    >
       <div className="relative aspect-square overflow-hidden bg-stone">
         <Link href={`/products/${product.slug}/`} className="block h-full">
           <motion.div
@@ -51,8 +64,21 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
         </Badge>
         <button
           type="button"
-          onClick={() => openQuickView(product.slug)}
-          className="absolute inset-x-3 bottom-3 hidden min-h-10 bg-white/95 text-sm font-semibold text-foreground shadow-sm transition md:block md:pointer-events-none md:translate-y-2 md:opacity-0 md:group-hover:pointer-events-auto md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:pointer-events-auto md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 md:focus-visible:pointer-events-auto md:focus-visible:translate-y-0 md:focus-visible:opacity-100 [@media(hover:none)]:md:pointer-events-auto [@media(hover:none)]:md:translate-y-0 [@media(hover:none)]:md:opacity-100"
+          onPointerDown={(event) => {
+            overlayPointerType.current = event.pointerType;
+          }}
+          onClick={(event) => {
+            const touchLike =
+              overlayPointerType.current === "touch" ||
+              overlayPointerType.current === "pen" ||
+              !overlayArmed.current;
+            if (event.detail !== 0 && touchLike) {
+              router.push(`/products/${product.slug}/`);
+              return;
+            }
+            openQuickView(product.slug);
+          }}
+          className="absolute inset-x-3 bottom-3 hidden min-h-10 bg-white/95 text-sm font-semibold text-foreground shadow-sm transition md:block md:pointer-events-none md:translate-y-2 md:opacity-0 md:group-focus-within:pointer-events-auto md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 md:focus-visible:pointer-events-auto md:focus-visible:translate-y-0 md:focus-visible:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:md:group-hover:pointer-events-auto [@media(hover:hover)_and_(pointer:fine)]:md:group-hover:translate-y-0 [@media(hover:hover)_and_(pointer:fine)]:md:group-hover:opacity-100 [@media(pointer:coarse)]:hidden"
         >
           Xem nhanh
         </button>
@@ -60,7 +86,7 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
       <button
         type="button"
         onClick={() => openQuickView(product.slug)}
-        className="mt-2 self-start text-sm font-medium text-brand underline-offset-4 hover:underline md:hidden"
+        className="mt-2 self-start text-sm font-medium text-brand underline-offset-4 hover:underline md:hidden [@media(pointer:coarse)]:md:inline"
       >
         Xem nhanh
       </button>
