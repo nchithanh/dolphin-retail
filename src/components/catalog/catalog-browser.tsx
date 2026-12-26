@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
 import { categories } from "@/data/categories";
@@ -75,28 +75,44 @@ export function CatalogBrowser() {
   const [query, setQuery] = useState(urlQuery);
   const [category, setCategory] = useState<CategorySlug | "all">(urlCategory);
   const [group, setGroup] = useState<CatalogGroup>(urlGroup);
-  const [syncedUrl, setSyncedUrl] = useState(urlSerialized);
   const [orderType, setOrderType] = useState<OrderType | "all">("all");
   const [priceRange, setPriceRange] = useState("all");
   const [sort, setSort] = useState<SortKey>("featured");
   const [sheetOpen, setSheetOpen] = useState(false);
+  const catalogRef = useRef({
+    query: urlQuery,
+    category: urlCategory,
+    group: urlGroup,
+    inFlightWrites: [] as string[],
+  });
 
-  const [lastWrittenUrl, setLastWrittenUrl] = useState(urlSerialized);
-  const [inFlightWrites, setInFlightWrites] = useState<string[]>([]);
+  useEffect(() => {
+    const local = catalogRef.current;
+    const localSerialized = serializeCatalogParams(
+      local.query,
+      local.category,
+      local.group,
+    );
+    const landedIndex = local.inFlightWrites.indexOf(urlSerialized);
 
-  if (syncedUrl !== urlSerialized) {
-    setSyncedUrl(urlSerialized);
-    if (inFlightWrites.includes(urlSerialized) || urlSerialized === lastWrittenUrl) {
-      setInFlightWrites((current) => current.filter((item) => item !== urlSerialized));
-      setLastWrittenUrl(urlSerialized);
-    } else {
-      setInFlightWrites([]);
-      setLastWrittenUrl(urlSerialized);
-      setQuery(urlQuery);
-      setCategory(urlCategory);
-      setGroup(urlGroup);
+    if (landedIndex !== -1) {
+      local.inFlightWrites = local.inFlightWrites.slice(landedIndex + 1);
+      return;
     }
-  }
+
+    if (localSerialized === urlSerialized) {
+      local.inFlightWrites = [];
+      return;
+    }
+
+    local.inFlightWrites = [];
+    local.query = urlQuery;
+    local.category = urlCategory;
+    local.group = urlGroup;
+    setQuery(urlQuery);
+    setCategory(urlCategory);
+    setGroup(urlGroup);
+  }, [urlSerialized, urlQuery, urlCategory, urlGroup]);
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 768px)");
@@ -114,8 +130,8 @@ export function CatalogBrowser() {
     nextGroup: CatalogGroup,
   ) {
     const qs = serializeCatalogParams(nextQuery, nextCategory, nextGroup);
-    setLastWrittenUrl(qs);
-    setInFlightWrites((current) => [...current, qs]);
+    if (qs === urlSerialized) return;
+    catalogRef.current.inFlightWrites = [...catalogRef.current.inFlightWrites, qs];
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
 
@@ -173,6 +189,8 @@ export function CatalogBrowser() {
   ].filter(Boolean) as string[];
 
   function selectCategory(nextCategory: CategorySlug | "all") {
+    catalogRef.current.category = nextCategory;
+    catalogRef.current.group = "";
     setCategory(nextCategory);
     setGroup("");
     syncUrl(query, nextCategory, "");
@@ -186,6 +204,7 @@ export function CatalogBrowser() {
           value={query}
           onChange={(event) => {
             const next = event.target.value;
+            catalogRef.current.query = next;
             setQuery(next);
             syncUrl(next, category, group);
           }}
@@ -205,6 +224,8 @@ export function CatalogBrowser() {
           <FilterChip
             active={group === "consumer" && category === "all"}
             onClick={() => {
+              catalogRef.current.category = "all";
+              catalogRef.current.group = "consumer";
               setCategory("all");
               setGroup("consumer");
               syncUrl(query, "all", "consumer");
@@ -300,6 +321,8 @@ export function CatalogBrowser() {
         <FilterChip
           active={group === "consumer" && category === "all"}
           onClick={() => {
+            catalogRef.current.category = "all";
+            catalogRef.current.group = "consumer";
             setCategory("all");
             setGroup("consumer");
             syncUrl(query, "all", "consumer");

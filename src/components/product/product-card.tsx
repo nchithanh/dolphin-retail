@@ -20,8 +20,7 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
   const { addItem } = useCart();
   const { openCart, openQuickView } = useUi();
   const router = useRouter();
-  const overlayPointerType = useRef<string | null>(null);
-  const overlayArmed = useRef(false);
+  const lastPointerType = useRef<string | null>(null);
 
   function addToCart() {
     if (product.variants.length > 0) {
@@ -38,11 +37,8 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
   return (
     <article
       className="group flex h-full flex-col"
-      onPointerEnter={(event) => {
-        overlayArmed.current = event.pointerType === "mouse";
-      }}
-      onPointerLeave={() => {
-        overlayArmed.current = false;
+      onPointerDown={(event) => {
+        lastPointerType.current = event.pointerType;
       }}
     >
       <div className="relative aspect-square overflow-hidden bg-stone">
@@ -64,15 +60,13 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
         </Badge>
         <button
           type="button"
-          onPointerDown={(event) => {
-            overlayPointerType.current = event.pointerType;
-          }}
           onClick={(event) => {
-            const touchLike =
-              overlayPointerType.current === "touch" ||
-              overlayPointerType.current === "pen" ||
-              !overlayArmed.current;
-            if (event.detail !== 0 && touchLike) {
+            const clickPointerType =
+              "pointerType" in event.nativeEvent
+                ? String(event.nativeEvent.pointerType || "")
+                : "";
+            const pointerType = clickPointerType || lastPointerType.current;
+            if (event.detail !== 0 && pointerType && pointerType !== "mouse") {
               router.push(`/products/${product.slug}/`);
               return;
             }
