@@ -45,12 +45,16 @@ export function SheetContent({
   children,
   side = "right",
   showClose = true,
+  overlayClassName,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> &
-  VariantProps<typeof sheetVariants> & { showClose?: boolean }) {
+  VariantProps<typeof sheetVariants> & {
+    showClose?: boolean;
+    overlayClassName?: string;
+  }) {
   return (
     <SheetPortal>
-      <SheetOverlay />
+      <SheetOverlay className={overlayClassName} />
       <DialogPrimitive.Content
         className={cn(sheetVariants({ side }), className)}
         {...props}

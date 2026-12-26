@@ -27,15 +27,23 @@ export function HomeMerchandising() {
     return products.filter((product) => product.category === tab);
   }, [products, tab]);
 
-  const consumer = products.filter(
-    (product) =>
-      product.category === "pet-accessories" ||
-      product.category === "global-products",
+  const consumer = useMemo(
+    () =>
+      products.filter(
+        (product) =>
+          product.category === "pet-accessories" ||
+          product.category === "global-products",
+      ),
+    [products],
   );
-  const b2b = products.filter(
-    (product) =>
-      product.category === "business-supplies" ||
-      product.category === "industrial-supplies",
+  const b2b = useMemo(
+    () =>
+      products.filter(
+        (product) =>
+          product.category === "business-supplies" ||
+          product.category === "industrial-supplies",
+      ),
+    [products],
   );
 
   const pet = categories.find((item) => item.slug === "pet-accessories");
@@ -85,7 +93,7 @@ export function HomeMerchandising() {
       <section className="border-y border-line bg-white py-14">
         <div className="container-page grid gap-8 lg:grid-cols-[280px_1fr] lg:items-start">
           <Link
-            href="/products/?category=pet-accessories"
+            href="/products/?group=consumer"
             className="relative min-h-[280px] overflow-hidden bg-stone"
           >
             {pet ? (

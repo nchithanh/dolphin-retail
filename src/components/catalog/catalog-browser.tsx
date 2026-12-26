@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
 import { categories } from "@/data/categories";
@@ -24,6 +24,12 @@ import { cn } from "@/lib/cn";
 import type { CategorySlug, OrderType } from "@/types/commerce";
 
 type SortKey = "featured" | "price-asc" | "price-desc" | "name";
+type CatalogGroup = "" | "consumer";
+
+const CONSUMER_CATEGORIES: CategorySlug[] = [
+  "pet-accessories",
+  "global-products",
+];
 
 const PRICE_RANGES = [
   { id: "all", label: "Mọi mức giá", min: 0, max: Infinity },
@@ -33,35 +39,99 @@ const PRICE_RANGES = [
   { id: "quote", label: "Hàng báo giá", min: 0, max: Infinity },
 ];
 
+function parseCategory(value: string | null): CategorySlug | "all" {
+  if (value && categories.some((item) => item.slug === value)) {
+    return value as CategorySlug;
+  }
+  return "all";
+}
+
+function parseGroup(value: string | null): CatalogGroup {
+  return value === "consumer" ? "consumer" : "";
+}
+
+function serializeCatalogParams(
+  query: string,
+  category: CategorySlug | "all",
+  group: CatalogGroup,
+) {
+  const params = new URLSearchParams();
+  if (query.trim()) params.set("q", query);
+  if (category !== "all") params.set("category", category);
+  else if (group) params.set("group", group);
+  return params.toString();
+}
+
 export function CatalogBrowser() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const products = getStorefrontProducts();
   const urlQuery = searchParams.get("q") || "";
-  const urlCategory = (searchParams.get("category") as CategorySlug) || "all";
+  const urlCategory = parseCategory(searchParams.get("category"));
+  const urlGroup = urlCategory === "all" ? parseGroup(searchParams.get("group")) : "";
+  const urlSerialized = serializeCatalogParams(urlQuery, urlCategory, urlGroup);
+
   const [query, setQuery] = useState(urlQuery);
   const [category, setCategory] = useState<CategorySlug | "all">(urlCategory);
-  const [syncedParams, setSyncedParams] = useState({
-    q: urlQuery,
-    category: urlCategory,
-  });
+  const [group, setGroup] = useState<CatalogGroup>(urlGroup);
   const [orderType, setOrderType] = useState<OrderType | "all">("all");
   const [priceRange, setPriceRange] = useState("all");
   const [sort, setSort] = useState<SortKey>("featured");
   const [sheetOpen, setSheetOpen] = useState(false);
+  const catalogRef = useRef({
+    query: urlQuery,
+    category: urlCategory,
+    group: urlGroup,
+    inFlightWrites: [] as string[],
+  });
 
-  if (syncedParams.q !== urlQuery || syncedParams.category !== urlCategory) {
-    setSyncedParams({ q: urlQuery, category: urlCategory });
+  useEffect(() => {
+    const local = catalogRef.current;
+    const localSerialized = serializeCatalogParams(
+      local.query,
+      local.category,
+      local.group,
+    );
+    const landedIndex = local.inFlightWrites.indexOf(urlSerialized);
+
+    if (landedIndex !== -1) {
+      local.inFlightWrites = local.inFlightWrites.slice(landedIndex + 1);
+      return;
+    }
+
+    if (localSerialized === urlSerialized) {
+      local.inFlightWrites = [];
+      return;
+    }
+
+    local.inFlightWrites = [];
+    local.query = urlQuery;
+    local.category = urlCategory;
+    local.group = urlGroup;
     setQuery(urlQuery);
     setCategory(urlCategory);
-  }
+    setGroup(urlGroup);
+  }, [urlSerialized, urlQuery, urlCategory, urlGroup]);
 
-  function syncUrl(nextQuery: string, nextCategory: CategorySlug | "all") {
-    const params = new URLSearchParams();
-    if (nextQuery.trim()) params.set("q", nextQuery.trim());
-    if (nextCategory !== "all") params.set("category", nextCategory);
-    const qs = params.toString();
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 768px)");
+    const closeSheetOnDesktop = () => {
+      if (media.matches) setSheetOpen(false);
+    };
+    closeSheetOnDesktop();
+    media.addEventListener("change", closeSheetOnDesktop);
+    return () => media.removeEventListener("change", closeSheetOnDesktop);
+  }, []);
+
+  function syncUrl(
+    nextQuery: string,
+    nextCategory: CategorySlug | "all",
+    nextGroup: CatalogGroup,
+  ) {
+    const qs = serializeCatalogParams(nextQuery, nextCategory, nextGroup);
+    if (qs === urlSerialized) return;
+    catalogRef.current.inFlightWrites = [...catalogRef.current.inFlightWrites, qs];
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
 
@@ -75,7 +145,12 @@ export function CatalogBrowser() {
           .join(" ")
           .toLowerCase()
           .includes(q);
-      const matchesCategory = category === "all" || product.category === category;
+      const matchesCategory =
+        category !== "all"
+          ? product.category === category
+          : group === "consumer"
+            ? CONSUMER_CATEGORIES.includes(product.category)
+            : true;
       const matchesOrder = orderType === "all" || product.orderType === orderType;
       const matchesPrice =
         range.id === "all"
@@ -98,9 +173,10 @@ export function CatalogBrowser() {
       }
       return Number(b.featured) - Number(a.featured);
     });
-  }, [products, query, category, orderType, priceRange, sort]);
+  }, [products, query, category, group, orderType, priceRange, sort]);
 
   const pills = [
+    group === "consumer" && category === "all" ? "Tiêu dùng & Quốc tế" : null,
     category !== "all"
       ? categories.find((item) => item.slug === category)?.shortName
       : null,
@@ -109,8 +185,16 @@ export function CatalogBrowser() {
     priceRange !== "all"
       ? PRICE_RANGES.find((item) => item.id === priceRange)?.label
       : null,
-    query ? `“${query}”` : null,
+    query.trim() ? `“${query.trim()}”` : null,
   ].filter(Boolean) as string[];
+
+  function selectCategory(nextCategory: CategorySlug | "all") {
+    catalogRef.current.category = nextCategory;
+    catalogRef.current.group = "";
+    setCategory(nextCategory);
+    setGroup("");
+    syncUrl(query, nextCategory, "");
+  }
 
   const filters = (
     <div className="space-y-5">
@@ -120,8 +204,9 @@ export function CatalogBrowser() {
           value={query}
           onChange={(event) => {
             const next = event.target.value;
+            catalogRef.current.query = next;
             setQuery(next);
-            syncUrl(next, category);
+            syncUrl(next, category, group);
           }}
           className="field"
           placeholder="Tên hoặc SKU"
@@ -131,22 +216,28 @@ export function CatalogBrowser() {
         <p className="mb-2 text-sm font-medium text-foreground">Danh mục</p>
         <div className="flex flex-wrap gap-2">
           <FilterChip
-            active={category === "all"}
-            onClick={() => {
-              setCategory("all");
-              syncUrl(query, "all");
-            }}
+            active={category === "all" && group !== "consumer"}
+            onClick={() => selectCategory("all")}
           >
             Tất cả
+          </FilterChip>
+          <FilterChip
+            active={group === "consumer" && category === "all"}
+            onClick={() => {
+              catalogRef.current.category = "all";
+              catalogRef.current.group = "consumer";
+              setCategory("all");
+              setGroup("consumer");
+              syncUrl(query, "all", "consumer");
+            }}
+          >
+            Tiêu dùng
           </FilterChip>
           {categories.map((item) => (
             <FilterChip
               key={item.slug}
               active={category === item.slug}
-              onClick={() => {
-                setCategory(item.slug);
-                syncUrl(query, item.slug);
-              }}
+              onClick={() => selectCategory(item.slug)}
             >
               {item.shortName}
             </FilterChip>
@@ -222,22 +313,28 @@ export function CatalogBrowser() {
 
       <div className="mt-6 flex gap-2 overflow-x-auto pb-1">
         <FilterChip
-          active={category === "all"}
-          onClick={() => {
-            setCategory("all");
-            syncUrl(query, "all");
-          }}
+          active={category === "all" && group !== "consumer"}
+          onClick={() => selectCategory("all")}
         >
           Tất cả
+        </FilterChip>
+        <FilterChip
+          active={group === "consumer" && category === "all"}
+          onClick={() => {
+            catalogRef.current.category = "all";
+            catalogRef.current.group = "consumer";
+            setCategory("all");
+            setGroup("consumer");
+            syncUrl(query, "all", "consumer");
+          }}
+        >
+          Tiêu dùng
         </FilterChip>
         {categories.map((item) => (
           <FilterChip
             key={item.slug}
             active={category === item.slug}
-            onClick={() => {
-              setCategory(item.slug);
-              syncUrl(query, item.slug);
-            }}
+            onClick={() => selectCategory(item.slug)}
           >
             {item.tabLabel}
           </FilterChip>
@@ -273,7 +370,11 @@ export function CatalogBrowser() {
       ) : null}
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <SheetContent side="bottom" className="md:hidden">
+        <SheetContent
+          side="bottom"
+          overlayClassName="md:hidden"
+          className="md:hidden"
+        >
           <SheetHeader>
             <SheetTitle>Lọc & sắp xếp</SheetTitle>
           </SheetHeader>

@@ -31,9 +31,11 @@ export function ProductRail({ products }: { products: StorefrontProduct[] }) {
     };
   }, [emblaApi, onSelect]);
 
+  const productKey = products.map((product) => product.slug).join("|");
+
   useEffect(() => {
     emblaApi?.reInit();
-  }, [emblaApi, products]);
+  }, [emblaApi, productKey]);
 
   return (
     <div className="relative min-w-0 overflow-x-clip">
