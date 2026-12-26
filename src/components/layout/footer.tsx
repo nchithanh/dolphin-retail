@@ -32,8 +32,8 @@ export function Footer() {
         unoptimized
         className="pointer-events-none absolute -right-8 bottom-8 h-40 w-40 opacity-10"
       />
-      <div className="container-page relative grid gap-10 py-14 md:grid-cols-4">
-        <div className="md:col-span-2">
+      <div className="container-page relative grid min-w-0 gap-10 py-14 md:grid-cols-4">
+        <div className="min-w-0 md:col-span-2">
           <BrandLockup tone="dark" />
           <p className="mt-4 text-sm text-white/70">{company.retailLockup}</p>
           <p className="mt-3 max-w-md text-sm leading-7 text-white/75">
@@ -55,7 +55,7 @@ export function Footer() {
             </a>
           </p>
         </div>
-        <div>
+        <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">
             Mua sắm
           </p>
@@ -69,7 +69,7 @@ export function Footer() {
             </a>
           </div>
         </div>
-        <div>
+        <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">
             Thông tin
           </p>

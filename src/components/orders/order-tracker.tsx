@@ -64,7 +64,7 @@ export function OrderTracker() {
   }
 
   return (
-    <div className="container-page py-8">
+    <div className="container-page min-w-0 py-8">
       <p className="eyebrow">Hỗ trợ sau mua</p>
       <h1 className="headline mt-2 text-3xl md:text-4xl">Tra cứu đơn hàng</h1>
       <p className="mt-3 max-w-2xl text-sm leading-7 text-muted">
@@ -100,8 +100,8 @@ export function OrderTracker() {
       {error ? <p className="mt-4 text-sm text-terracotta">{error}</p> : null}
 
       {active ? (
-        <div className="mt-8 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
-          <div className="surface p-5">
+        <div className="mt-8 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+          <div className="surface min-w-0 p-5">
             <p className="text-sm text-muted">Mã đơn</p>
             <h2 className="mt-1 text-2xl font-semibold text-navy">{active.code}</h2>
             <p className="mt-3 text-sm text-muted">
@@ -133,7 +133,7 @@ export function OrderTracker() {
               ))}
             </ul>
           </div>
-          <ol className="surface space-y-4 p-5">
+          <ol className="surface min-w-0 space-y-4 p-5">
             {active.timeline.map((event) => (
               <li key={event.status} className="flex gap-3">
                 <span

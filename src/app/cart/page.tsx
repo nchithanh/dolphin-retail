@@ -22,7 +22,7 @@ export default function CartPage() {
   const progress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
 
   return (
-    <div className="container-page py-10">
+    <div className="container-page min-w-0 py-10">
       <p className="eyebrow">Giỏ hàng Dolphin</p>
       <h1 className="headline mt-2 text-3xl md:text-4xl">Đơn hàng của bạn</h1>
       <div className="mt-6 border border-line bg-white p-5">
@@ -44,8 +44,8 @@ export default function CartPage() {
           </Link>
         </div>
       ) : (
-        <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="space-y-3">
+        <div className="mt-6 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+          <div className="min-w-0 space-y-3">
             {items.map((item) => {
               const product = getStorefrontProductBySlug(item.slug);
               if (!product || product.selling_price === null) return null;
@@ -103,7 +103,7 @@ export default function CartPage() {
               );
             })}
           </div>
-          <aside className="h-fit border border-line bg-white p-5">
+          <aside className="h-fit min-w-0 border border-line bg-white p-5">
             <div className="flex justify-between text-sm">
               <span className="text-muted">Tạm tính</span>
               <span className="tabular-price">{formatVnd(subtotal)}</span>

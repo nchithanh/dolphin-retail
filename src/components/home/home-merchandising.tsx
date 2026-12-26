@@ -51,9 +51,9 @@ export function HomeMerchandising() {
 
   return (
     <>
-      <section className="container-page py-14">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
+      <section className="container-page min-w-0 py-14">
+        <div className="flex min-w-0 flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div className="min-w-0">
             <p className="eyebrow">Sản phẩm nổi bật toàn cửa hàng</p>
             <h2 className="headline mt-2 text-3xl">Chọn theo nhóm hàng</h2>
           </div>
@@ -65,7 +65,7 @@ export function HomeMerchandising() {
         <Tabs
           value={tab}
           onValueChange={(value) => setTab(value as CategorySlug | "all")}
-          className="mt-6 md:pr-28"
+          className="mt-6 min-w-0 md:pr-28"
         >
           <TabsList>
             {TABS.map((item) => (
@@ -85,16 +85,16 @@ export function HomeMerchandising() {
           </TabsList>
         </Tabs>
 
-        <div className="mt-8">
+        <div className="mt-8 min-w-0">
           <ProductRail products={featured} />
         </div>
       </section>
 
       <section className="border-y border-line bg-white py-14">
-        <div className="container-page grid gap-8 lg:grid-cols-[280px_1fr] lg:items-start">
+        <div className="container-page grid grid-cols-1 gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
           <Link
             href="/products/?group=consumer"
-            className="relative min-h-[280px] overflow-hidden bg-stone"
+            className="relative min-h-[280px] min-w-0 w-full overflow-hidden bg-stone"
           >
             {pet ? (
               <>
@@ -113,19 +113,19 @@ export function HomeMerchandising() {
               </>
             ) : null}
           </Link>
-          <div>
+          <div className="min-w-0">
             <p className="eyebrow">Kệ tiêu dùng</p>
             <h3 className="headline mt-2 text-2xl">Đồ dùng nhà ở và thú cưng</h3>
-            <div className="mt-6">
+            <div className="mt-6 min-w-0">
               <ProductRail products={consumer} />
             </div>
           </div>
         </div>
       </section>
 
-      <section className="container-page py-14">
-        <div className="grid gap-8 lg:grid-cols-[1fr_280px] lg:items-start">
-          <div>
+      <section className="container-page min-w-0 py-14">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
+          <div className="min-w-0">
             <p className="eyebrow">Khu vực Kinh doanh & Công nghiệp B2B</p>
             <h3 className="headline mt-2 text-2xl">
               Vật tư cửa hàng + Hạt nhựa / Vật tư nhà máy
@@ -134,7 +134,7 @@ export function HomeMerchandising() {
               Giá sỉ minh bạch, xuất VAT và nhận tìm nguồn theo yêu cầu. Đơn báo
               giá được Dolphin xử lý một đầu mối.
             </p>
-            <div className="mt-6">
+            <div className="mt-6 min-w-0">
               <ProductRail products={b2b} />
             </div>
             <Link href="/sourcing/" className="btn-primary mt-6">
@@ -143,7 +143,7 @@ export function HomeMerchandising() {
           </div>
           <Link
             href="/products/?category=industrial-supplies"
-            className="relative min-h-[280px] overflow-hidden bg-stone"
+            className="relative min-h-[280px] min-w-0 w-full overflow-hidden bg-stone"
           >
             {industrial ? (
               <>

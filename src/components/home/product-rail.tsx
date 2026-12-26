@@ -38,7 +38,7 @@ export function ProductRail({ products }: { products: StorefrontProduct[] }) {
   }, [emblaApi, productKey]);
 
   return (
-    <div className="relative min-w-0 overflow-x-clip">
+    <div className="relative w-full min-w-0 overflow-x-clip">
       <div className="mb-4 flex justify-end gap-2">
         <button
           type="button"
