@@ -14,9 +14,17 @@ export type GlobalEstimate = {
 };
 
 export function estimateGlobalOrder(input: GlobalEstimateInput): GlobalEstimate {
-  const quantity = Math.max(1, input.quantity || 1);
-  const unitVnd =
-    input.currency === "USD" ? usdToVnd(Math.max(0, input.unitPrice)) : Math.max(0, input.unitPrice);
+  const quantity = Number.isFinite(input.quantity) ? Math.max(0, input.quantity) : 0;
+  const unitPrice = Number.isFinite(input.unitPrice) ? Math.max(0, input.unitPrice) : 0;
+  if (quantity < 1 || unitPrice <= 0) {
+    return {
+      productPriceVnd: 0,
+      serviceFee: 0,
+      customsFee: 0,
+      estimatedTotal: 0,
+    };
+  }
+  const unitVnd = input.currency === "USD" ? usdToVnd(unitPrice) : unitPrice;
   const productPriceVnd = Math.round(unitVnd * quantity);
   const serviceFee = Math.max(180000, Math.round(productPriceVnd * 0.18));
   const customsFee = Math.round(productPriceVnd * 0.12);

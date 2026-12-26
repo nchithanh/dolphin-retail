@@ -12,6 +12,8 @@ import {
   isValidEmail,
   isValidHttpUrl,
   isValidPhone,
+  parsePositiveInteger,
+  usdToVnd,
 } from "@/lib/format";
 import { estimateGlobalOrder, splitDeposit } from "@/lib/global-estimate";
 import { catalogService } from "@/services/catalog.service";
@@ -75,16 +77,18 @@ export function GlobalOrderForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<GlobalOrderRequest | null>(null);
 
-  const quantity = Math.max(1, Number(form.quantity) || 1);
+  const parsedQuantity = parsePositiveInteger(form.quantity);
+  const quantity = parsedQuantity ?? 0;
   const unitPrice = Number(form.unitPrice) || 0;
+  const estimateCurrency = form.sourceType === "catalog" ? "VND" : form.currency;
   const estimate = useMemo(
     () =>
       estimateGlobalOrder({
-        currency: form.currency,
+        currency: estimateCurrency,
         unitPrice,
         quantity,
       }),
-    [form.currency, unitPrice, quantity],
+    [estimateCurrency, unitPrice, quantity],
   );
   const deposit = splitDeposit(estimate.estimatedTotal, form.depositRate);
   const selectedCatalog = catalog.find((item) => item.slug === form.sku);
@@ -106,6 +110,42 @@ export function GlobalOrderForm() {
     }));
   }
 
+  function switchSource(sourceType: "catalog" | "link") {
+    setForm((current) => {
+      if (current.sourceType === sourceType) return current;
+      if (sourceType === "catalog") {
+        const price = Number(current.unitPrice) || 0;
+        return {
+          ...current,
+          sourceType,
+          currency: "VND",
+          unitPrice:
+            current.currency === "USD" && price > 0
+              ? String(usdToVnd(price))
+              : current.unitPrice,
+        };
+      }
+      return { ...current, sourceType };
+    });
+  }
+
+  function changeCurrency(next: "USD" | "VND") {
+    setForm((current) => {
+      if (current.sourceType === "catalog" || current.currency === next) {
+        return { ...current, currency: current.sourceType === "catalog" ? "VND" : current.currency };
+      }
+      const price = Number(current.unitPrice);
+      let unitPrice = current.unitPrice;
+      if (Number.isFinite(price) && price > 0) {
+        unitPrice =
+          next === "VND"
+            ? String(usdToVnd(price))
+            : String(Math.round((price / USD_VND_REFERENCE_RATE) * 100) / 100);
+      }
+      return { ...current, currency: next, unitPrice };
+    });
+  }
+
   function validate() {
     const next: Record<string, string> = {};
     if (form.sourceType === "link") {
@@ -116,12 +156,14 @@ export function GlobalOrderForm() {
       next.sku = "Chọn một sản phẩm trong catalog quốc tế.";
     }
     if (form.productName.trim().length < 3) next.productName = "Nhập tên sản phẩm.";
-    if (!Number.isFinite(quantity) || quantity < 1) next.quantity = "Số lượng tối thiểu là 1.";
+    if (parsedQuantity === null) next.quantity = "Nhập số lượng nguyên từ 1 trở lên.";
     if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
       next.unitPrice = "Nhập giá dự kiến lớn hơn 0.";
     }
     if (form.customerName.trim().length < 2) next.customerName = "Vui lòng nhập họ tên.";
-    if (!isValidPhone(form.phone)) next.phone = "Nhập số điện thoại Việt Nam hợp lệ.";
+    if (!isValidPhone(form.phone)) {
+      next.phone = "Nhập số điện thoại Việt Nam hợp lệ, ví dụ 0779937633 hoặc 0281234567.";
+    }
     if (form.email.trim() && !isValidEmail(form.email)) next.email = "Email chưa hợp lệ.";
     if (form.address.trim().length < 6) next.address = "Vui lòng nhập địa chỉ nhận hàng.";
     if (form.district.trim().length < 2) next.district = "Vui lòng nhập quận / huyện.";
@@ -132,7 +174,7 @@ export function GlobalOrderForm() {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!validate() || submitting) return;
+    if (!validate() || submitting || parsedQuantity === null) return;
     setSubmitting(true);
     try {
       const created = await orderService.submitGlobalOrder({
@@ -146,9 +188,9 @@ export function GlobalOrderForm() {
         productName: form.productName.trim(),
         productUrl: form.productUrl.trim(),
         sku: form.sku,
-        quantity,
+        quantity: parsedQuantity,
         notes: form.notes.trim(),
-        currency: form.currency,
+        currency: estimateCurrency,
         productPriceInput: unitPrice,
         depositRate: form.depositRate,
       });
@@ -212,7 +254,7 @@ export function GlobalOrderForm() {
               className={`min-h-11 border px-4 py-3 text-left text-sm ${
                 form.sourceType === "link" ? "border-brand bg-tint" : "border-line bg-white"
               }`}
-              onClick={() => update("sourceType", "link")}
+              onClick={() => switchSource("link")}
             >
               Dán link quốc tế
             </button>
@@ -221,7 +263,7 @@ export function GlobalOrderForm() {
               className={`min-h-11 border px-4 py-3 text-left text-sm ${
                 form.sourceType === "catalog" ? "border-brand bg-tint" : "border-line bg-white"
               }`}
-              onClick={() => update("sourceType", "catalog")}
+              onClick={() => switchSource("catalog")}
             >
               Chọn từ catalog Dolphin
             </button>
@@ -279,12 +321,18 @@ export function GlobalOrderForm() {
               <span className="mb-2 block text-sm font-medium text-navy">Tiền tệ giá gốc</span>
               <select
                 className="field"
-                value={form.currency}
-                onChange={(event) => update("currency", event.target.value as "USD" | "VND")}
+                value={estimateCurrency}
+                disabled={form.sourceType === "catalog"}
+                onChange={(event) => changeCurrency(event.target.value as "USD" | "VND")}
               >
                 <option value="USD">USD</option>
                 <option value="VND">VND</option>
               </select>
+              {form.sourceType === "catalog" ? (
+                <span className="mt-1 block text-xs text-muted">
+                  Giá catalog Dolphin luôn tính bằng VND.
+                </span>
+              ) : null}
             </label>
             <Field
               label="Giá dự kiến / đơn vị"

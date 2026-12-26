@@ -3,7 +3,12 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { SAMPLE_TRACKING_CODES } from "@/data/seed-orders";
-import { formatDateTime, formatVnd } from "@/lib/format";
+import {
+  formatDateTime,
+  formatOrderAddress,
+  formatPaymentMethod,
+  formatVnd,
+} from "@/lib/format";
 import { orderService } from "@/services/order.service";
 import type { TrackableRecord } from "@/types/commerce";
 
@@ -108,10 +113,6 @@ export function OrderTracker() {
 
 function TrackableDetail({ record }: { record: TrackableRecord }) {
   if (record.kind === "domestic") {
-    const paymentLabel = {
-      cod: "Thanh toán khi nhận hàng",
-      bank_transfer: "Chuyển khoản ngân hàng",
-    } as const;
     return (
       <div className="mt-8 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <div className="surface min-w-0 p-5">
@@ -125,11 +126,11 @@ function TrackableDetail({ record }: { record: TrackableRecord }) {
             </p>
             <p>
               <span className="text-muted">Địa chỉ: </span>
-              {record.address}, {record.district}, {record.city}
+              {formatOrderAddress(record)}
             </p>
             <p>
               <span className="text-muted">Thanh toán: </span>
-              {paymentLabel[record.paymentMethod]}
+              {formatPaymentMethod(record.paymentMethod)}
             </p>
             <p>
               <span className="text-muted">Tổng tiền: </span>
