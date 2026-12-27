@@ -41,7 +41,7 @@ export function HomeHero() {
 
   return (
     <section className="border-b border-line bg-white">
-      <div className="container-page py-3 md:py-4">
+      <div className="container-page py-2.5 md:py-3">
         <p className="eyebrow">DOLPHIN MART · vận hành bởi Dolphin Software</p>
         <h1 className="headline mt-1 max-w-4xl text-2xl md:text-[26px] md:leading-8">
           Catalog SKU tiện ích cho cửa hàng, nhà máy và đặt hộ Amazon
@@ -50,10 +50,10 @@ export function HomeHero() {
           Tra cứu mã SKU, quy cách, bậc giá MOQ, tồn kho, thời gian giao và VAT.
           Ba luồng tách biệt: nội địa 1–3 ngày, Amazon 2–4 tuần, báo giá B2B.
         </p>
-        <div className="mt-3 max-w-3xl">
+        <div className="mt-2.5 max-w-3xl">
           <SkuSearch variant="hero" inputId="home-sku-search" />
         </div>
-        <div className="mt-3 grid gap-3 md:grid-cols-3">
+        <div className="mt-2.5 grid gap-2.5 md:grid-cols-3">
           {TRACKS.map((track) => {
             const Icon = SUPPLY_TRACK_ICONS[track.channel];
             return (
@@ -79,7 +79,7 @@ export function HomeHero() {
                 </div>
                 <h2 className="mt-2 text-sm font-semibold leading-snug">{track.title}</h2>
                 <p className="mt-1 text-[13px] text-muted">{track.detail}</p>
-                <p className="tabular-nums mt-2 text-[12px] text-brand">
+                <p className="tabular-nums mt-1.5 text-[12px] text-brand">
                   {counts[track.channel]} SKU · {track.meta}
                 </p>
               </Link>

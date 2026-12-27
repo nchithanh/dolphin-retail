@@ -8,6 +8,7 @@ import { useUi } from "@/context/ui-context";
 import {
   LEAD_TIME_BUCKET_LABEL,
   STOCK_STATUS_LABEL,
+  bestWholesaleTier,
   defaultVariantLabel,
   isB2bSku,
   moqWholesalePrice,
@@ -34,7 +35,7 @@ export function ProductTable({ products }: { products: StorefrontProduct[] }) {
             <th>Tên & quy cách</th>
             <th>ĐVT</th>
             <th className="num">Giá lẻ</th>
-            <th className="num">Giá sỉ/MOQ</th>
+            <th className="num">Giá MOQ / sỉ</th>
             <th>Giao hàng</th>
             <th>VAT</th>
             <th>Kho</th>
@@ -46,6 +47,7 @@ export function ProductTable({ products }: { products: StorefrontProduct[] }) {
             const quoteOnly = isQuoteOnly(product);
             const globalOrder = isGlobalOrder(product);
             const wholesale = moqWholesalePrice(product);
+            const bestTier = bestWholesaleTier(product);
             const savings = wholesaleSavingsPercent(product);
             return (
               <tr key={product.slug}>
@@ -77,6 +79,14 @@ export function ProductTable({ products }: { products: StorefrontProduct[] }) {
                     {wholesale === null ? "—" : formatVnd(wholesale)}
                   </span>
                   <span className="block text-muted">MOQ {product.moq}</span>
+                  {bestTier &&
+                  product.selling_price !== null &&
+                  bestTier.unitPrice < product.selling_price &&
+                  bestTier.unitPrice !== wholesale ? (
+                    <span className="mt-0.5 block text-muted">
+                      Sỉ từ {bestTier.minQty} {product.unit}: {formatVnd(bestTier.unitPrice)}
+                    </span>
+                  ) : null}
                   {savings ? (
                     <span className="mt-1 flex justify-end">
                       <SavingsBadge percent={savings} />

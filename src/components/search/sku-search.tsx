@@ -18,10 +18,12 @@ export function SkuSearch({
   variant = "header",
   initialQuery = "",
   inputId,
+  onNavigate,
 }: {
   variant?: "header" | "hero" | "menu";
   initialQuery?: string;
   inputId?: string;
+  onNavigate?: () => void;
 }) {
   const router = useRouter();
   const generatedId = useId();
@@ -49,6 +51,7 @@ export function SkuSearch({
   function goToResults() {
     const q = query.trim();
     setOpen(false);
+    onNavigate?.();
     router.push(q ? `/products/?q=${encodeURIComponent(q)}` : "/products/");
   }
 
@@ -125,6 +128,7 @@ export function SkuSearch({
                       className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left hover:bg-tint"
                       onClick={() => {
                         setOpen(false);
+                        onNavigate?.();
                         router.push(`/products/${product.slug}/`);
                       }}
                     >

@@ -52,7 +52,12 @@ function QuickRfqForm({
 
     setSubmitting(true);
     try {
-      const wantsVat = /vat/i.test(notes) || product.vat_invoice;
+      const noteText = notes.trim();
+      const declinesVat =
+        /không\s*(cần\s*)?(xuất\s*)?(hóa đơn\s*)?vat|khong\s*(can\s*)?(xuat\s*)?(hoa don\s*)?vat|no\s*vat/i.test(
+          noteText,
+        );
+      const wantsVat = /vat/i.test(noteText) && !declinesVat;
       const request = await orderService.submitRfq({
         contactName: name.trim(),
         companyName: name.trim(),

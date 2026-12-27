@@ -47,7 +47,7 @@ export function ProductCard({
     <article className="group flex h-full min-w-0 flex-col border border-line bg-white transition hover:border-brand/50 hover:shadow-sm">
       <Link
         href={`/products/${product.slug}/`}
-        className={`relative block overflow-hidden bg-stone ${compact ? "aspect-[2/1]" : "aspect-[16/10]"}`}
+        className={`relative block overflow-hidden bg-stone ${compact ? "aspect-[2.35/1]" : "aspect-[16/10]"}`}
       >
         <ProductImage
           fileName={product.images[0]}
@@ -67,13 +67,15 @@ export function ProductCard({
           <p className="mt-1 line-clamp-2 text-[12px] text-muted">{product.summary}</p>
         )}
         <div className="mt-2">
-          <PriceHierarchy product={product} size="sm" />
+          <PriceHierarchy product={product} size={compact ? "sm" : "md"} />
         </div>
         <ProductBadges product={product} compact />
-        <p className="mt-2 flex items-center gap-1 text-[11px] text-muted">
-          {CategoryIcon ? <CategoryIcon size={12} /> : null}
-          {category?.shortName} · {product.origin}
-        </p>
+        {compact ? null : (
+          <p className="mt-2 flex items-center gap-1 text-[11px] text-muted">
+            {CategoryIcon ? <CategoryIcon size={12} /> : null}
+            {category?.shortName} · {product.origin}
+          </p>
+        )}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <label className="inline-flex min-h-10 items-center gap-1 text-[12px]">
             <input

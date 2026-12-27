@@ -80,7 +80,13 @@ export function ProductDetail({
   return (
     <div
       className={`container-page min-w-0 py-4 md:pb-10 ${
-        compare.slugs.length > 0 ? "pb-64" : "pb-44"
+        quoteOnly
+          ? compare.slugs.length > 0
+            ? "pb-80"
+            : "pb-64"
+          : compare.slugs.length > 0
+            ? "pb-64"
+            : "pb-44"
       }`}
     >
       <p className="text-sm text-muted">

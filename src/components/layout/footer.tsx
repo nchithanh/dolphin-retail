@@ -23,8 +23,8 @@ export function Footer() {
         compareOpen ? "md:pb-20" : "md:pb-8",
         onProductPage
           ? compareOpen
-            ? "pb-[calc(220px+env(safe-area-inset-bottom))]"
-            : "pb-[calc(168px+env(safe-area-inset-bottom))]"
+            ? "pb-[calc(280px+env(safe-area-inset-bottom))]"
+            : "pb-[calc(228px+env(safe-area-inset-bottom))]"
           : compareOpen
             ? "pb-[calc(136px+env(safe-area-inset-bottom))]"
             : "pb-[calc(88px+env(safe-area-inset-bottom))]",

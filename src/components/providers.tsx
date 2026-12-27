@@ -27,8 +27,8 @@ function StorefrontToaster() {
 
   const compactBottom = productDetail
     ? compareOpen
-      ? "calc(220px + env(safe-area-inset-bottom, 0px))"
-      : "calc(188px + env(safe-area-inset-bottom, 0px))"
+      ? "calc(280px + env(safe-area-inset-bottom, 0px))"
+      : "calc(248px + env(safe-area-inset-bottom, 0px))"
     : compareOpen
       ? "calc(136px + env(safe-area-inset-bottom, 0px))"
       : "calc(88px + env(safe-area-inset-bottom, 0px))";

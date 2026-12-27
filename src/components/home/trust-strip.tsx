@@ -24,7 +24,7 @@ const ITEMS = [
 export function TrustStrip() {
   return (
     <section className="border-b border-line bg-white">
-      <div className="container-page grid gap-2 py-2.5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="container-page grid gap-2 py-2 sm:grid-cols-2 lg:grid-cols-4">
         {ITEMS.map((item) => {
           const Icon = item.icon;
           const content = (

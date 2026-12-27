@@ -40,16 +40,19 @@ export function wholesalePrice(product: StorefrontProduct): number | null {
 
 export function moqWholesalePrice(product: StorefrontProduct): number | null {
   if (product.selling_price === null) return null;
-  const atMoq = unitPriceForQuantity(product, Math.max(1, product.moq));
-  const bestTier = wholesalePrice(product);
-  if (atMoq !== null && atMoq < product.selling_price) return atMoq;
-  if (bestTier !== null && bestTier < product.selling_price) return bestTier;
-  return atMoq ?? bestTier ?? product.selling_price;
+  return unitPriceForQuantity(product, Math.max(1, product.moq)) ?? product.selling_price;
+}
+
+export function bestWholesaleTier(product: StorefrontProduct) {
+  const tiers = product.price_tiers ?? [];
+  if (tiers.length === 0) return null;
+  return tiers.reduce((best, tier) => (tier.unitPrice < best.unitPrice ? tier : best));
 }
 
 export function wholesaleSavingsPercent(product: StorefrontProduct): number | null {
   const retail = product.selling_price;
-  const wholesale = moqWholesalePrice(product);
+  const best = bestWholesaleTier(product);
+  const wholesale = best?.unitPrice ?? moqWholesalePrice(product);
   if (retail === null || wholesale === null || retail <= 0 || wholesale >= retail) {
     return null;
   }
