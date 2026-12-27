@@ -1,5 +1,9 @@
 import { formatVnd } from "@/lib/format";
-import { moqWholesalePrice, wholesaleSavingsPercent } from "@/lib/catalog-meta";
+import {
+  bestWholesaleTier,
+  moqWholesalePrice,
+  wholesaleSavingsPercent,
+} from "@/lib/catalog-meta";
 import type { StorefrontProduct } from "@/types/commerce";
 import { SavingsBadge } from "./savings-badge";
 
@@ -11,10 +15,16 @@ export function PriceHierarchy({
   size?: "sm" | "md" | "lg";
 }) {
   const retail = product.selling_price;
-  const wholesale = moqWholesalePrice(product);
+  const moqPrice = moqWholesalePrice(product);
+  const bestTier = bestWholesaleTier(product);
   const savings = wholesaleSavingsPercent(product);
   const retailClass =
     size === "lg" ? "text-2xl" : size === "sm" ? "text-[15px]" : "text-lg";
+  const showBestTier =
+    bestTier !== null &&
+    retail !== null &&
+    bestTier.unitPrice < retail &&
+    bestTier.unitPrice !== moqPrice;
 
   if (retail === null) {
     return (
@@ -31,7 +41,9 @@ export function PriceHierarchy({
 
   return (
     <div className="min-w-0">
-      <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Giá lẻ</p>
+      {size === "sm" ? null : (
+        <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">Giá lẻ</p>
+      )}
       <p className={`tabular-price font-semibold text-foreground ${retailClass}`}>
         {product.orderType === "global_order" || product.orderType === "rfq"
           ? "Tham khảo "
@@ -41,14 +53,25 @@ export function PriceHierarchy({
       </p>
       <div className="mt-1 flex flex-wrap items-center gap-1.5">
         <p className="tabular-nums text-[12px] text-muted">
-          Giá sỉ/MOQ{" "}
+          Giá MOQ{" "}
           <span className="font-semibold text-brand-deep">
-            {wholesale === null ? "—" : formatVnd(wholesale)}
+            {moqPrice === null ? "—" : formatVnd(moqPrice)}
           </span>
           <span className="tabular-nums"> · MOQ {product.moq}</span>
         </p>
-        {savings ? <SavingsBadge percent={savings} /> : null}
+        {moqPrice !== null && moqPrice < retail && savings && !showBestTier ? (
+          <SavingsBadge percent={savings} />
+        ) : null}
       </div>
+      {showBestTier && bestTier ? (
+        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+          <p className="tabular-nums text-[12px] text-muted">
+            Giá sỉ từ {bestTier.minQty} {product.unit}{" "}
+            <span className="font-semibold text-brand-deep">{formatVnd(bestTier.unitPrice)}</span>
+          </p>
+          {savings ? <SavingsBadge percent={savings} /> : null}
+        </div>
+      ) : null}
     </div>
   );
 }

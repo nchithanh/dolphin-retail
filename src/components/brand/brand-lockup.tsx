@@ -9,6 +9,7 @@ type BrandLockupProps = {
   size?: "sm" | "md" | "lg";
   showRetail?: boolean;
   className?: string;
+  onClick?: () => void;
 };
 
 const SIZE = {
@@ -23,6 +24,7 @@ export function BrandLockup({
   size = "md",
   showRetail = true,
   className,
+  onClick,
 }: BrandLockupProps) {
   const scale = SIZE[size];
   const content = (
@@ -64,7 +66,7 @@ export function BrandLockup({
 
   if (!href) return content;
   return (
-    <Link href={href} className="min-w-0" aria-label="DOLPHIN MART">
+    <Link href={href} className="min-w-0" aria-label="DOLPHIN MART" onClick={onClick}>
       {content}
     </Link>
   );

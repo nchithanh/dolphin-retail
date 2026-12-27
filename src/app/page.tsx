@@ -9,6 +9,7 @@ import {
   LEAD_TIME_BUCKET_LABEL,
   STOCK_STATUS_LABEL,
   SUPPLY_CHANNEL_LABEL,
+  bestWholesaleTier,
   moqWholesalePrice,
   supplyChannelOf,
   wholesaleSavingsPercent,
@@ -33,12 +34,12 @@ export default function HomePage() {
       <HomeHero />
       <TrustStrip />
 
-      <section className="container-page py-3">
+      <section className="container-page py-2.5">
         <div className="mb-2 flex items-end justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold">SKU nổi bật</h2>
             <p className="mt-0.5 hidden text-sm text-muted sm:block">
-              Ảnh studio, giá lẻ, giá sỉ/MOQ và mức tiết kiệm tính từ bậc giá thật.
+              Ảnh studio, giá lẻ, giá MOQ và mức tiết kiệm tính từ bậc giá thật.
             </p>
           </div>
           <Link href="/products/" className="text-sm font-semibold text-brand">
@@ -155,7 +156,7 @@ export default function HomePage() {
                 <th>Tên & quy cách</th>
                 <th>ĐVT</th>
                 <th className="num">Giá lẻ</th>
-                <th className="num">Giá sỉ/MOQ</th>
+                <th className="num">Giá MOQ / sỉ</th>
                 <th>Giao hàng</th>
                 <th>VAT</th>
                 <th>Kho</th>
@@ -165,6 +166,7 @@ export default function HomePage() {
             <tbody>
               {featured.map((product) => {
                 const wholesale = moqWholesalePrice(product);
+                const bestTier = bestWholesaleTier(product);
                 const savings = wholesaleSavingsPercent(product);
                 return (
                   <tr key={product.slug}>
@@ -187,6 +189,14 @@ export default function HomePage() {
                       {wholesale === null
                         ? `MOQ ${product.moq}`
                         : `${formatVnd(wholesale)} · MOQ ${product.moq}`}
+                      {bestTier &&
+                      product.selling_price !== null &&
+                      bestTier.unitPrice < product.selling_price &&
+                      bestTier.unitPrice !== wholesale ? (
+                        <span className="mt-0.5 block text-muted">
+                          Sỉ từ {bestTier.minQty} {product.unit}: {formatVnd(bestTier.unitPrice)}
+                        </span>
+                      ) : null}
                       {savings ? (
                         <span className="mt-1 flex justify-end">
                           <SavingsBadge percent={savings} />

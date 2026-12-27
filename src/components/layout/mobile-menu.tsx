@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { MessageCircle, Phone } from "lucide-react";
 import { categories } from "@/data/categories";
 import { company } from "@/data/company";
@@ -28,6 +30,21 @@ const ROUTES = [
 
 export function MobileMenu() {
   const { menuOpen, setMenuOpen, closeMenu } = useUi();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname, setMenuOpen]);
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 768px)");
+    const closeOnDesktop = () => {
+      if (media.matches) setMenuOpen(false);
+    };
+    closeOnDesktop();
+    media.addEventListener("change", closeOnDesktop);
+    return () => media.removeEventListener("change", closeOnDesktop);
+  }, [setMenuOpen]);
 
   return (
     <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -37,10 +54,10 @@ export function MobileMenu() {
           <SheetDescription className="sr-only">
             Điều hướng catalog, ngành hàng và liên hệ Zalo.
           </SheetDescription>
-          <BrandLockup size="md" />
+          <BrandLockup size="md" onClick={closeMenu} />
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
-          <SkuSearch variant="menu" inputId="mobile-menu-search" />
+          <SkuSearch variant="menu" inputId="mobile-menu-search" onNavigate={closeMenu} />
           <nav className="grid gap-1">
             {ROUTES.map((item) => (
               <Link
@@ -80,11 +97,16 @@ export function MobileMenu() {
               target="_blank"
               rel="noreferrer"
               className="btn-primary w-full"
+              onClick={closeMenu}
             >
               <MessageCircle size={16} />
               Zalo {company.zalo}
             </a>
-            <a href={`tel:${company.phone.replace(/\s/g, "")}`} className="btn-secondary w-full">
+            <a
+              href={`tel:${company.phone.replace(/\s/g, "")}`}
+              className="btn-secondary w-full"
+              onClick={closeMenu}
+            >
               <Phone size={16} />
               Hotline {company.phone}
             </a>

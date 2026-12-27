@@ -37,6 +37,7 @@ function QuickRfqForm({
   const [phone, setPhone] = useState("");
   const [quantity, setQuantity] = useState(String(product.moq));
   const [notes, setNotes] = useState("");
+  const [needVat, setNeedVat] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<RfqRequest | null>(null);
@@ -52,7 +53,6 @@ function QuickRfqForm({
 
     setSubmitting(true);
     try {
-      const wantsVat = /vat/i.test(notes) || product.vat_invoice;
       const request = await orderService.submitRfq({
         contactName: name.trim(),
         companyName: name.trim(),
@@ -63,7 +63,7 @@ function QuickRfqForm({
         productRef: `${product.sku} · ${product.name}`,
         quantity: quantity.trim(),
         needCoCq: product.category === "industrial-supplies",
-        needVat: wantsVat,
+        needVat,
         specRequirements: notes.trim() || `Báo giá nhanh ${product.sku}`,
         targetDate: "",
         deliveryLocation: "Chưa cung cấp",
@@ -131,6 +131,14 @@ function QuickRfqForm({
         onChange={setQuantity}
         error={errors.quantity}
       />
+      <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-navy">
+        <input
+          type="checkbox"
+          checked={needVat}
+          onChange={(event) => setNeedVat(event.target.checked)}
+        />
+        Cần xuất hóa đơn VAT
+      </label>
       <label className="block">
         <span className="mb-2 block text-sm font-medium text-navy">
           Ghi chú quy cách / VAT
@@ -140,7 +148,7 @@ function QuickRfqForm({
           className="field min-h-24"
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
-          placeholder="Quy cách, chứng từ, xuất VAT..."
+          placeholder="Quy cách, chứng từ, yêu cầu VAT..."
         />
       </label>
       <button type="submit" className="btn-primary w-full" disabled={submitting}>
