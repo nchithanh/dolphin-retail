@@ -4,6 +4,7 @@ import Link from "next/link";
 import { catalogService } from "@/services/catalog.service";
 import { formatVnd } from "@/lib/format";
 import { formatTierRange } from "@/lib/catalog-meta";
+import { QuickRfqButton } from "@/components/sourcing/quick-rfq-button";
 
 export function SourcingCatalog() {
   const products = catalogService
@@ -61,12 +62,15 @@ export function SourcingCatalog() {
                 <td>{product.lead_time}</td>
                 <td>{product.vat_invoice ? "Có" : "Không"}</td>
                 <td>
-                  <Link
-                    href={`/sourcing/?product=${product.slug}`}
-                    className="font-semibold text-brand"
-                  >
-                    Thêm RFQ
-                  </Link>
+                  <div className="flex flex-col items-start gap-1">
+                    <QuickRfqButton slug={product.slug} compact />
+                    <Link
+                      href={`/sourcing/?product=${product.slug}`}
+                      className="font-semibold text-brand"
+                    >
+                      RFQ đầy đủ
+                    </Link>
+                  </div>
                 </td>
               </tr>
             ))}

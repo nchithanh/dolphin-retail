@@ -12,7 +12,7 @@ export const SUPPLY_CHANNEL_LABEL: Record<SupplyChannel, string> = {
 };
 
 export const STOCK_STATUS_LABEL: Record<StockStatus, string> = {
-  in_stock: "Sẵn hàng",
+  in_stock: "Sẵn kho",
   low_stock: "Sắp hết",
   preorder: "Đặt trước",
   quote: "Theo báo giá",
@@ -36,6 +36,57 @@ export function wholesalePrice(product: StorefrontProduct): number | null {
   const tiers = product.price_tiers ?? [];
   if (tiers.length === 0) return product.selling_price;
   return tiers[tiers.length - 1]?.unitPrice ?? product.selling_price;
+}
+
+export function moqWholesalePrice(product: StorefrontProduct): number | null {
+  if (product.selling_price === null) return null;
+  const atMoq = unitPriceForQuantity(product, Math.max(1, product.moq));
+  const bestTier = wholesalePrice(product);
+  if (atMoq !== null && atMoq < product.selling_price) return atMoq;
+  if (bestTier !== null && bestTier < product.selling_price) return bestTier;
+  return atMoq ?? bestTier ?? product.selling_price;
+}
+
+export function wholesaleSavingsPercent(product: StorefrontProduct): number | null {
+  const retail = product.selling_price;
+  const wholesale = moqWholesalePrice(product);
+  if (retail === null || wholesale === null || retail <= 0 || wholesale >= retail) {
+    return null;
+  }
+  const percent = Math.round(((retail - wholesale) / retail) * 100);
+  return percent > 0 ? percent : 1;
+}
+
+export function isB2bSku(product: StorefrontProduct): boolean {
+  return (
+    product.category === "industrial-supplies" ||
+    product.orderType === "rfq" ||
+    supplyChannelOf(product) === "b2b"
+  );
+}
+
+export function catalogOrigins(products: StorefrontProduct[]): string[] {
+  return [...new Set(products.map((product) => product.origin).filter(Boolean))].sort(
+    (a, b) => a.localeCompare(b, "vi"),
+  );
+}
+
+export function productMatchesQuery(product: StorefrontProduct, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const haystack = [
+    product.sku,
+    product.name,
+    product.shortName,
+    product.summary,
+    product.origin,
+    product.unit,
+    ...product.tags,
+    ...product.specs.flatMap((spec) => [spec.label, spec.value]),
+  ]
+    .join(" ")
+    .toLowerCase();
+  return haystack.includes(q);
 }
 
 export function hasMoqTiers(product: StorefrontProduct): boolean {

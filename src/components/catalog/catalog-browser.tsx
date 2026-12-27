@@ -16,7 +16,9 @@ import {
 } from "@/components/ui/sheet";
 import {
   LEAD_TIME_BUCKET_LABEL,
+  catalogOrigins,
   hasMoqTiers,
+  productMatchesQuery,
   supplyChannelOf,
 } from "@/lib/catalog-meta";
 import { cn } from "@/lib/cn";
@@ -64,7 +66,9 @@ export function CatalogBrowser() {
   const [moqOnly, setMoqOnly] = useState(false);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [vatOnly, setVatOnly] = useState(false);
+  const [origins, setOrigins] = useState<string[]>([]);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const originOptions = useMemo(() => catalogOrigins(products), [products]);
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 768px)");
@@ -113,12 +117,7 @@ export function CatalogBrowser() {
     const range = PRICE_RANGES.find((item) => item.id === priceRange) || PRICE_RANGES[0];
     const q = query.trim().toLowerCase();
     return products.filter((product) => {
-      const matchesQuery =
-        !q ||
-        [product.name, product.summary, product.sku, product.origin, ...product.tags]
-          .join(" ")
-          .toLowerCase()
-          .includes(q);
+      const matchesQuery = !q || productMatchesQuery(product, query);
       const matchesCategory = category === "all" || product.category === category;
       const matchesChannel = channel === "all" || supplyChannelOf(product) === channel;
       const matchesPrice =
@@ -131,6 +130,7 @@ export function CatalogBrowser() {
       const matchesMoq = !moqOnly || hasMoqTiers(product);
       const matchesStock = !inStockOnly || product.stock_status === "in_stock" || product.stock_status === "low_stock";
       const matchesVat = !vatOnly || product.vat_invoice;
+      const matchesOrigin = origins.length === 0 || origins.includes(product.origin);
       return (
         matchesQuery &&
         matchesCategory &&
@@ -139,10 +139,11 @@ export function CatalogBrowser() {
         matchesLead &&
         matchesMoq &&
         matchesStock &&
-        matchesVat
+        matchesVat &&
+        matchesOrigin
       );
     });
-  }, [products, query, category, channel, priceRange, leadTime, moqOnly, inStockOnly, vatOnly]);
+  }, [products, query, category, channel, priceRange, leadTime, moqOnly, inStockOnly, vatOnly, origins]);
 
   const filters = (
     <div className="space-y-4 text-sm">
@@ -196,6 +197,26 @@ export function CatalogBrowser() {
           </Chip>
         ))}
       </FilterGroup>
+      <FilterGroup title="Xuất xứ">
+        <Chip active={origins.length === 0} onClick={() => setOrigins([])}>
+          Tất cả
+        </Chip>
+        {originOptions.map((origin) => (
+          <Chip
+            key={origin}
+            active={origins.includes(origin)}
+            onClick={() =>
+              setOrigins((current) =>
+                current.includes(origin)
+                  ? current.filter((item) => item !== origin)
+                  : [...current, origin],
+              )
+            }
+          >
+            {origin}
+          </Chip>
+        ))}
+      </FilterGroup>
       <FilterGroup title="Khoảng giá">
         {PRICE_RANGES.map((item) => (
           <Chip key={item.id} active={priceRange === item.id} onClick={() => setPriceRange(item.id)}>
@@ -220,7 +241,7 @@ export function CatalogBrowser() {
         </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={inStockOnly} onChange={(event) => setInStockOnly(event.target.checked)} />
-          Sẵn hàng
+          Sẵn kho
         </label>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={vatOnly} onChange={(event) => setVatOnly(event.target.checked)} />
@@ -354,7 +375,7 @@ function Chip({
       type="button"
       onClick={onClick}
       className={cn(
-        "shrink-0 whitespace-nowrap border px-2 py-1 text-[12px]",
+        "inline-flex min-h-10 shrink-0 items-center whitespace-nowrap border px-2 py-1 text-[12px]",
         active ? "border-brand bg-brand text-white" : "border-line bg-white text-foreground",
       )}
     >

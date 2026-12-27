@@ -12,8 +12,8 @@ type BrandLockupProps = {
 };
 
 const SIZE = {
-  sm: { logo: 32, word: "text-[12px]", sub: "text-[10px]" },
-  md: { logo: 38, word: "text-[13px]", sub: "text-[10px]" },
+  sm: { logo: 42, word: "text-[12px]", sub: "text-[10px]" },
+  md: { logo: 42, word: "text-[13px]", sub: "text-[10px]" },
   lg: { logo: 48, word: "text-base", sub: "text-[11px]" },
 };
 
@@ -33,6 +33,7 @@ export function BrandLockup({
         width={scale.logo}
         height={scale.logo}
         unoptimized
+        priority
         className="h-auto w-auto object-contain"
         style={{ width: scale.logo, height: scale.logo }}
       />

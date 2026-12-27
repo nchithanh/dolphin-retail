@@ -7,6 +7,7 @@ import { Search } from "lucide-react";
 import { categories } from "@/data/categories";
 import { useUi } from "@/context/ui-context";
 import { formatVnd } from "@/lib/format";
+import { SUPPLY_CHANNEL_LABEL, supplyChannelOf } from "@/lib/catalog-meta";
 import { catalogService } from "@/services/catalog.service";
 import {
   Dialog,
@@ -56,7 +57,7 @@ export function SearchCommand() {
             <Command.Input
               autoFocus
               placeholder="Tìm dây dắt, giấy in bill, hạt nhựa..."
-              className="h-14 w-full bg-transparent text-base outline-none md:text-sm"
+              className="h-14 w-full bg-transparent text-base outline-none"
             />
             <kbd className="hidden rounded border border-line px-1.5 py-0.5 text-[10px] font-semibold text-muted sm:inline">
               ESC
@@ -105,7 +106,9 @@ export function SearchCommand() {
                         {product.name}
                       </p>
                       <p className="text-xs text-muted">
-                        {category?.shortName} · {product.sku}
+                        <span className="tabular-nums">{product.sku}</span>
+                        {" · "}
+                        {category?.shortName} · {SUPPLY_CHANNEL_LABEL[supplyChannelOf(product)]}
                       </p>
                     </div>
                     <p className="tabular-price text-sm font-medium text-foreground">
