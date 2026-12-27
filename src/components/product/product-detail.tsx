@@ -12,6 +12,7 @@ import {
   STOCK_STATUS_LABEL,
   SUPPLY_CHANNEL_LABEL,
   formatTierRange,
+  isB2bSku,
   supplyChannelOf,
   unitPriceForQuantity,
 } from "@/lib/catalog-meta";
@@ -19,8 +20,11 @@ import { formatVnd } from "@/lib/format";
 import { isGlobalOrder, isQuoteOnly } from "@/lib/storefront";
 import type { StorefrontProduct } from "@/types/commerce";
 import { Price } from "./price";
+import { PriceHierarchy } from "./price-hierarchy";
+import { ProductBadges } from "./product-badges";
 import { ProductCard } from "./product-card";
 import { ProductImage } from "./product-image";
+import { QuickRfqButton } from "@/components/sourcing/quick-rfq-button";
 
 export function ProductDetail({
   product,
@@ -41,6 +45,7 @@ export function ProductDetail({
   const category = getCategory(product.category);
   const quoteOnly = isQuoteOnly(product);
   const globalOrder = isGlobalOrder(product);
+  const b2b = isB2bSku(product);
   const variantLabel = useMemo(
     () => product.variants.map((variant) => selected[variant.id]).join(" · "),
     [product.variants, selected],
@@ -87,9 +92,14 @@ export function ProductDetail({
       </p>
 
       <div className="mt-3 grid min-w-0 gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <div className="min-w-0 border border-line bg-white">
-          <div className="aspect-square bg-stone">
-            <ProductImage fileName={product.images[0]} alt={product.name} priority />
+        <div className="group min-w-0 border border-line bg-white">
+          <div className="aspect-square overflow-hidden bg-stone">
+            <ProductImage
+              fileName={product.images[0]}
+              alt={product.name}
+              priority
+              className="transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+            />
           </div>
         </div>
 
@@ -97,8 +107,17 @@ export function ProductDetail({
           <p className="tabular-nums text-xs font-semibold text-brand">{product.sku}</p>
           <h1 className="headline mt-1 text-2xl">{product.name}</h1>
           <p className="mt-2 text-sm leading-6 text-muted">{product.summary}</p>
+          <ProductBadges product={product} />
           <div className="mt-3">
-            <Price product={product} size="lg" unitPrice={unitPriceForQuantity(product, quantity)} />
+            <PriceHierarchy product={product} size="lg" />
+            {!quoteOnly && !globalOrder ? (
+              <div className="mt-2">
+                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
+                  Đơn giá theo số lượng đã chọn
+                </p>
+                <Price product={product} unitPrice={unitPriceForQuantity(product, quantity)} />
+              </div>
+            ) : null}
           </div>
 
           <div className="mt-3 overflow-x-auto">
@@ -143,7 +162,7 @@ export function ProductDetail({
                 <button
                   type="button"
                   aria-label="Giảm số lượng"
-                  className="inline-flex h-10 w-10 items-center justify-center"
+                  className="inline-flex h-11 w-11 items-center justify-center"
                   onClick={() => setQuantity((value) => Math.max(1, value - 1))}
                 >
                   <Minus size={16} />
@@ -152,7 +171,7 @@ export function ProductDetail({
                 <button
                   type="button"
                   aria-label="Tăng số lượng"
-                  className="inline-flex h-10 w-10 items-center justify-center"
+                  className="inline-flex h-11 w-11 items-center justify-center"
                   onClick={() => setQuantity((value) => value + 1)}
                 >
                   <Plus size={16} />
@@ -162,9 +181,10 @@ export function ProductDetail({
           ) : null}
 
           <div className="mt-4 hidden flex-wrap gap-2 md:flex">
+            {b2b ? <QuickRfqButton slug={product.slug} /> : null}
             {quoteOnly ? (
-              <Link href={`/sourcing/?product=${product.slug}`} className="btn-primary">
-                Thêm vào RFQ
+              <Link href={`/sourcing/?product=${product.slug}`} className="btn-secondary">
+                Form RFQ đầy đủ
               </Link>
             ) : globalOrder ? (
               <Link href={globalHref} className="btn-primary">
@@ -253,9 +273,12 @@ export function ProductDetail({
           <Price product={product} unitPrice={unitPriceForQuantity(product, quantity)} />
         </div>
         {quoteOnly ? (
-          <Link href={`/sourcing/?product=${product.slug}`} className="btn-primary w-full">
-            Yêu cầu báo giá
-          </Link>
+          <div className="grid gap-2">
+            {b2b ? <QuickRfqButton slug={product.slug} className="w-full" /> : null}
+            <Link href={`/sourcing/?product=${product.slug}`} className="btn-secondary w-full">
+              Form RFQ đầy đủ
+            </Link>
+          </div>
         ) : globalOrder ? (
           <Link href={globalHref} className="btn-primary w-full">
             Ước tính & đặt cọc

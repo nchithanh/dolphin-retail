@@ -124,7 +124,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 14px;
     border: 0;
     background: var(--brand);
@@ -152,7 +152,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 14px;
     border: 1px solid var(--line);
     background: white;
@@ -169,7 +169,7 @@
 
   .field {
     width: 100%;
-    min-height: 40px;
+    min-height: 44px;
     padding: 8px 10px;
     border: 1px solid var(--line);
     background: white;

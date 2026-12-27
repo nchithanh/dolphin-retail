@@ -6,27 +6,30 @@ import { getCategory } from "@/data/categories";
 import { useCart } from "@/context/cart-context";
 import { useCompare } from "@/context/compare-context";
 import { useUi } from "@/context/ui-context";
-import {
-  LEAD_TIME_BUCKET_LABEL,
-  STOCK_STATUS_LABEL,
-  SUPPLY_CHANNEL_LABEL,
-  defaultVariantLabel,
-  supplyChannelOf,
-  wholesalePrice,
-} from "@/lib/catalog-meta";
-import { formatVnd } from "@/lib/format";
+import { CATEGORY_ICONS } from "@/lib/catalog-icons";
+import { defaultVariantLabel, isB2bSku } from "@/lib/catalog-meta";
 import { isGlobalOrder, isQuoteOnly } from "@/lib/storefront";
 import type { StorefrontProduct } from "@/types/commerce";
+import { PriceHierarchy } from "./price-hierarchy";
+import { ProductBadges } from "./product-badges";
 import { ProductImage } from "./product-image";
+import { QuickRfqButton } from "@/components/sourcing/quick-rfq-button";
 
-export function ProductCard({ product }: { product: StorefrontProduct }) {
+export function ProductCard({
+  product,
+  compact = false,
+}: {
+  product: StorefrontProduct;
+  compact?: boolean;
+}) {
   const category = getCategory(product.category);
   const quoteOnly = isQuoteOnly(product);
   const globalOrder = isGlobalOrder(product);
+  const b2b = isB2bSku(product);
   const { addItem } = useCart();
   const { openCart } = useUi();
   const compare = useCompare();
-  const wholesale = wholesalePrice(product);
+  const CategoryIcon = category ? CATEGORY_ICONS[category.slug] : null;
 
   function addToCart() {
     const added = addItem(product.slug, 1, defaultVariantLabel(product));
@@ -41,57 +44,38 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
   }
 
   return (
-    <article className="flex h-full min-w-0 flex-col border border-line bg-white">
-      <Link href={`/products/${product.slug}/`} className="relative block aspect-[4/3] overflow-hidden bg-stone">
-        <ProductImage fileName={product.images[0]} alt={product.name} />
+    <article className="group flex h-full min-w-0 flex-col border border-line bg-white transition hover:border-brand/50 hover:shadow-sm">
+      <Link
+        href={`/products/${product.slug}/`}
+        className={`relative block overflow-hidden bg-stone ${compact ? "aspect-[2/1]" : "aspect-[16/10]"}`}
+      >
+        <ProductImage
+          fileName={product.images[0]}
+          alt={product.name}
+          className="transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+        />
       </Link>
-      <div className="flex flex-1 flex-col p-2.5">
+      <div className={`flex flex-1 flex-col ${compact ? "p-2.5" : "p-3"}`}>
         <p className="tabular-nums text-[11px] font-semibold text-brand">{product.sku}</p>
-        <Link href={`/products/${product.slug}/`} className="mt-0.5 line-clamp-2 text-[13px] font-semibold leading-snug">
+        <Link
+          href={`/products/${product.slug}/`}
+          className="mt-0.5 line-clamp-2 text-[13px] font-semibold leading-snug"
+        >
           {product.name}
         </Link>
-        <p className="mt-1 line-clamp-2 text-[12px] text-muted">{product.summary}</p>
-        <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-[11px]">
-          <div>
-            <dt className="text-muted">ĐVT</dt>
-            <dd className="font-medium">{product.unit}</dd>
-          </div>
-          <div>
-            <dt className="text-muted">MOQ</dt>
-            <dd className="tabular-nums font-medium">{product.moq}</dd>
-          </div>
-          <div>
-            <dt className="text-muted">Giá lẻ</dt>
-            <dd className="tabular-nums font-semibold">
-              {product.selling_price === null ? "Báo giá" : formatVnd(product.selling_price)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted">Giá sỉ</dt>
-            <dd className="tabular-nums font-medium">
-              {wholesale === null ? "—" : formatVnd(wholesale)}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted">Kho</dt>
-            <dd>
-              {STOCK_STATUS_LABEL[product.stock_status]}
-              {product.stock_qty !== null ? (
-                <span className="tabular-nums"> · {product.stock_qty}</span>
-              ) : null}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-muted">Giao</dt>
-            <dd className="tabular-nums">{LEAD_TIME_BUCKET_LABEL[product.lead_time_bucket]}</dd>
-          </div>
-        </dl>
-        <p className="mt-2 text-[11px] text-muted">
-          {category?.shortName} · {SUPPLY_CHANNEL_LABEL[supplyChannelOf(product)]} · VAT{" "}
-          {product.vat_invoice ? "có" : "không"} · {product.origin}
+        {compact ? null : (
+          <p className="mt-1 line-clamp-2 text-[12px] text-muted">{product.summary}</p>
+        )}
+        <div className="mt-2">
+          <PriceHierarchy product={product} size="sm" />
+        </div>
+        <ProductBadges product={product} compact />
+        <p className="mt-2 flex items-center gap-1 text-[11px] text-muted">
+          {CategoryIcon ? <CategoryIcon size={12} /> : null}
+          {category?.shortName} · {product.origin}
         </p>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <label className="inline-flex items-center gap-1 text-[12px]">
+          <label className="inline-flex min-h-10 items-center gap-1 text-[12px]">
             <input
               type="checkbox"
               checked={compare.has(product.slug)}
@@ -99,16 +83,27 @@ export function ProductCard({ product }: { product: StorefrontProduct }) {
             />
             So sánh
           </label>
+          {b2b ? <QuickRfqButton slug={product.slug} compact /> : null}
           {quoteOnly ? (
-            <Link href={`/sourcing/?product=${product.slug}`} className="text-[12px] font-semibold text-brand">
-              RFQ
+            <Link
+              href={`/sourcing/?product=${product.slug}`}
+              className="inline-flex min-h-10 items-center text-[12px] font-semibold text-brand"
+            >
+              RFQ đầy đủ
             </Link>
           ) : globalOrder ? (
-            <Link href={`/global-order/?sku=${product.slug}`} className="text-[12px] font-semibold text-brand">
+            <Link
+              href={`/global-order/?sku=${product.slug}`}
+              className="inline-flex min-h-10 items-center text-[12px] font-semibold text-brand"
+            >
               Đặt hộ
             </Link>
           ) : (
-            <button type="button" onClick={addToCart} className="text-[12px] font-semibold text-brand">
+            <button
+              type="button"
+              onClick={addToCart}
+              className="inline-flex min-h-10 items-center text-[12px] font-semibold text-brand"
+            >
               Thêm giỏ
             </button>
           )}
