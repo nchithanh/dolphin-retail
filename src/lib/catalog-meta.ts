@@ -44,7 +44,10 @@ export function moqWholesalePrice(product: StorefrontProduct): number | null {
 }
 
 export function bestWholesaleTier(product: StorefrontProduct) {
-  const tiers = product.price_tiers ?? [];
+  const moq = Math.max(1, product.moq);
+  const tiers = (product.price_tiers ?? []).filter(
+    (tier) => tier.maxQty === null || tier.maxQty >= moq,
+  );
   if (tiers.length === 0) return null;
   return tiers.reduce((best, tier) => (tier.unitPrice < best.unitPrice ? tier : best));
 }
