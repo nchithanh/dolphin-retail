@@ -2,29 +2,26 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Minus, Plus } from "lucide-react";
+import { Check, GitCompare, ShoppingBag } from "lucide-react";
+import { toast } from "sonner";
 import { getCategory } from "@/data/categories";
+import { company } from "@/data/company";
 import { useCart } from "@/context/cart-context";
 import { useCompare } from "@/context/compare-context";
 import { useUi } from "@/context/ui-context";
-import {
-  STOCK_STATUS_LABEL,
-  SUPPLY_CHANNEL_LABEL,
-  formatTierRange,
-  isB2bSku,
-  supplyChannelOf,
-  unitPriceForQuantity,
-} from "@/lib/catalog-meta";
+import { formatTierRange, unitPriceForQuantity } from "@/lib/catalog-meta";
 import { formatVnd } from "@/lib/format";
+import { estimateGlobalOrder } from "@/lib/global-estimate";
+import {
+  A4_BOX_OPTION,
+  isA4Product,
+  isContactPriceVariant,
+  parsePositiveInt,
+} from "@/lib/stock";
 import { isGlobalOrder, isQuoteOnly } from "@/lib/storefront";
 import type { StorefrontProduct } from "@/types/commerce";
-import { Price } from "./price";
-import { PriceHierarchy } from "./price-hierarchy";
-import { ProductBadges } from "./product-badges";
-import { ProductCard } from "./product-card";
 import { ProductImage } from "./product-image";
-import { QuickRfqButton } from "@/components/sourcing/quick-rfq-button";
+import { ProductCard } from "./product-card";
 
 export function ProductDetail({
   product,
@@ -33,11 +30,10 @@ export function ProductDetail({
   product: StorefrontProduct;
   related: StorefrontProduct[];
 }) {
-  const router = useRouter();
-  const { addItem } = useCart();
+  const { addItem, items } = useCart();
   const { openCart } = useUi();
   const compare = useCompare();
-  const [quantity, setQuantity] = useState(Math.max(1, product.moq > 1 && product.orderType === "buy_now" ? 1 : 1));
+  const [quantityInput, setQuantityInput] = useState("1");
   const [selected, setSelected] = useState<Record<string, string>>(() =>
     Object.fromEntries(product.variants.map((variant) => [variant.id, variant.options[0]])),
   );
@@ -45,222 +41,299 @@ export function ProductDetail({
   const category = getCategory(product.category);
   const quoteOnly = isQuoteOnly(product);
   const globalOrder = isGlobalOrder(product);
-  const b2b = isB2bSku(product);
   const variantLabel = useMemo(
     () => product.variants.map((variant) => selected[variant.id]).join(" · "),
     [product.variants, selected],
   );
-  const globalHref = `/global-order/?sku=${product.slug}${
-    variantLabel ? `&variant=${encodeURIComponent(variantLabel)}` : ""
-  }`;
+  const contactPrice = isContactPriceVariant(product, variantLabel);
+  const quantity = parsePositiveInt(quantityInput);
+  const inCart = items.filter((item) => item.slug === product.slug).reduce((sum, item) => sum + item.quantity, 0);
+  const stock = product.stock_qty;
+  const remaining = stock !== null ? Math.max(0, stock - inCart) : null;
+  const overStock = Boolean(quantity && remaining !== null && quantity > remaining);
+  const unitPrice = quantity ? unitPriceForQuantity(product, inCart + quantity) : product.selling_price;
+  const lineTotal = unitPrice && quantity ? unitPrice * quantity : null;
+  const globalEstimate =
+    globalOrder && product.selling_price
+      ? estimateGlobalOrder({ currency: "VND", unitPrice: product.selling_price, quantity: 1 })
+      : null;
 
   function addToCart() {
-    const added = addItem(product.slug, quantity, variantLabel || undefined);
-    if (added) openCart();
-  }
-
-  function buyNow() {
-    const added = addItem(product.slug, quantity, variantLabel || undefined);
-    if (added) router.push("/checkout/");
+    if (contactPrice) return;
+    if (!quantity) {
+      toast.error("Nhập số lượng là số nguyên từ 1 trở lên.");
+      return;
+    }
+    const result = addItem(product.slug, quantity, variantLabel || undefined);
+    if (!result.ok) {
+      toast.error(result.message || "Không thêm được vào giỏ.");
+      return;
+    }
+    toast.success("Đã thêm vào giỏ", {
+      description: `${product.shortName}${variantLabel ? ` · ${variantLabel}` : ""}`,
+      action: { label: "Xem giỏ", onClick: openCart },
+    });
   }
 
   const facts = [
     ["Mã SKU", product.sku],
-    ["Đơn vị tính", product.unit],
-    ["MOQ", `${product.moq} ${product.unit}`],
-    ["Tình trạng hàng", `${STOCK_STATUS_LABEL[product.stock_status]}${product.stock_qty !== null ? ` · ${product.stock_qty}` : ""}`],
-    ["Thời gian giao", product.lead_time],
-    ["Hình thức cung ứng", SUPPLY_CHANNEL_LABEL[supplyChannelOf(product)]],
-    ["Xuất xứ", product.origin],
-    ["Bảo hành", product.warranty],
+    ["Đơn vị tính / MOQ", `${product.unit} · MOQ ${product.moq} ${product.unit}`],
+    ...product.specs.map((spec) => [spec.label, spec.value] as [string, string]),
+    ["Xuất xứ / Bảo hành", `${product.origin} · ${product.warranty}`],
     ["Đổi trả", product.return_policy],
     ["Hóa đơn VAT", product.vat_invoice ? "Có hỗ trợ xuất hóa đơn VAT" : "Không xuất VAT trên luồng này"],
   ];
 
   return (
-    <div
-      className={`container-page min-w-0 py-4 md:pb-10 ${
-        compare.slugs.length > 0 ? "pb-64" : "pb-44"
-      }`}
-    >
-      <p className="text-sm text-muted">
-        <Link href="/products/">Catalog</Link>
+    <div className={`container-page min-w-0 py-4 ${compare.slugs.length > 0 ? "pb-40" : "pb-28"} md:pb-10`}>
+      <p className="text-xs text-muted">
+        <Link href="/">Trang chủ</Link>
         <span className="mx-2">/</span>
-        {category?.name}
+        <Link href={`/products/?category=${product.category}`}>{category?.name}</Link>
         <span className="mx-2">/</span>
-        <span className="tabular-nums">{product.sku}</span>
+        <span className="tabular-nums font-semibold text-foreground">{product.sku}</span>
       </p>
 
-      <div className="mt-3 grid min-w-0 gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <div className="group min-w-0 border border-line bg-white">
-          <div className="aspect-square overflow-hidden bg-stone">
-            <ProductImage
-              fileName={product.images[0]}
-              alt={product.name}
-              priority
-              className="transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-            />
+      <div className="mt-3 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)]">
+        <div className="surface overflow-hidden">
+          <div className="aspect-square bg-[#F5F2EC]">
+            <ProductImage fileName={product.images[0]} alt={product.name} priority />
           </div>
+          {product.highlights.length > 0 ? (
+            <p className="border-t border-line px-4 py-3 text-[13px] text-muted">
+              <strong className="text-foreground">Điểm nổi bật: </strong>
+              {product.highlights.join(" · ")}
+            </p>
+          ) : null}
         </div>
 
         <div className="min-w-0">
-          <p className="tabular-nums text-xs font-semibold text-brand">{product.sku}</p>
-          <h1 className="headline mt-1 text-2xl">{product.name}</h1>
-          <p className="mt-2 text-sm leading-6 text-muted">{product.summary}</p>
-          <ProductBadges product={product} />
-          <div className="mt-3">
-            <PriceHierarchy product={product} size="lg" />
-            {!quoteOnly && !globalOrder ? (
-              <div className="mt-2">
-                <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
-                  Đơn giá theo số lượng đã chọn
-                </p>
-                <Price product={product} unitPrice={unitPriceForQuantity(product, quantity)} />
+          <div className="surface flex flex-col gap-4 p-4 md:p-5">
+            <div>
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <span className="tabular-nums text-xs font-bold text-brand-deep">SKU: {product.sku}</span>
+                {stock !== null ? (
+                  <span className="badge badge-success">Sẵn kho · Còn {stock} {product.unit}</span>
+                ) : null}
+                <span className="badge badge-neutral">{product.lead_time}</span>
+                {product.vat_invoice ? <span className="badge badge-neutral">Xuất VAT</span> : null}
               </div>
+              <h1 className="headline text-[22px] md:text-[28px]">{product.name}</h1>
+              <p className="mt-2 text-[13px] text-muted">{product.summary}</p>
+            </div>
+
+            {product.selling_price !== null ? (
+              <div className="rounded-[4px] border border-line bg-[var(--color-bg)] p-3">
+                <div className="mb-2 flex flex-wrap items-baseline gap-2">
+                  <span className="tabular-nums text-[26px] font-extrabold">
+                    {contactPrice ? "Liên hệ giá" : formatVnd(unitPrice ?? product.selling_price)}
+                  </span>
+                  {!contactPrice ? (
+                    <span className="text-xs text-muted">/ {product.unit}</span>
+                  ) : (
+                    <span className="text-xs text-muted">Quy cách thùng 5 ream chưa có giá niêm yết</span>
+                  )}
+                  {product.compare_at_price && !contactPrice ? (
+                    <span className="ml-auto text-xs text-muted line-through">
+                      {formatVnd(product.compare_at_price)}
+                    </span>
+                  ) : null}
+                </div>
+                {globalOrder ? (
+                  <p className="text-xs text-muted">
+                    Giá hàng tham khảo, chưa gồm phí đặt hộ, vận chuyển QT & hải quan.
+                    {globalEstimate ? ` Tổng tạm tính cho 1 sản phẩm: ${formatVnd(globalEstimate.estimatedTotal)}.` : ""}
+                  </p>
+                ) : product.orderType === "buy_now" && product.price_tiers.length > 0 && !contactPrice ? (
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    {product.price_tiers.map((tier) => {
+                      const active =
+                        quantity !== null &&
+                        inCart + quantity >= tier.minQty &&
+                        (tier.maxQty === null || inCart + quantity <= tier.maxQty);
+                      return (
+                        <div
+                          key={`${tier.minQty}-${tier.maxQty}`}
+                          className={`rounded-[4px] border bg-white p-2 ${active ? "border-2 border-brand" : "border-[var(--color-border-strong)]"}`}
+                        >
+                          <p className={`text-xs ${active ? "font-bold text-brand-deep" : "text-muted"}`}>
+                            {formatTierRange(tier.minQty, tier.maxQty, product.unit)}
+                            {active ? " (Đang chọn)" : ""}
+                          </p>
+                          <p className="tabular-nums text-sm font-extrabold">
+                            {formatVnd(tier.unitPrice)}/{product.unit}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : null}
+                {isA4Product(product) && !contactPrice ? (
+                  <p className="mt-2 text-xs text-muted">Giá 69.000 ₫ chỉ áp dụng cho 1 ream.</p>
+                ) : null}
+              </div>
+            ) : (
+              <p className="text-lg font-bold">Liên hệ báo giá</p>
+            )}
+
+            {product.variants.map((variant) => (
+              <div key={variant.id}>
+                <p className="mb-2 text-[13px] font-semibold">
+                  {variant.name}: <strong className="text-brand-deep">{selected[variant.id]}</strong>
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {variant.options.map((option) => {
+                    const pressed = selected[variant.id] === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        className="variant-chip"
+                        aria-pressed={pressed}
+                        onClick={() => setSelected((current) => ({ ...current, [variant.id]: option }))}
+                      >
+                        {pressed ? <Check size={14} /> : null}
+                        {option}
+                        {isA4Product(product) && option === A4_BOX_OPTION ? " · Liên hệ giá" : ""}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+
+            {!quoteOnly && !globalOrder && !contactPrice ? (
+              <div>
+                <label className="mb-1.5 block text-[13px] font-semibold" htmlFor="pdp-qty">
+                  Số lượng {stock !== null ? <span className="font-normal text-muted">(tối đa {stock} {product.unit})</span> : null}
+                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className={`qty-stepper ${overStock || quantity === null ? "is-error" : ""}`}>
+                    <button
+                      type="button"
+                      className="qty-btn"
+                      aria-label="Giảm số lượng"
+                      onClick={() => setQuantityInput(String(Math.max(1, (quantity ?? 1) - 1)))}
+                    >
+                      −
+                    </button>
+                    <input
+                      id="pdp-qty"
+                      className="qty-input"
+                      inputMode="numeric"
+                      value={quantityInput}
+                      onChange={(event) => setQuantityInput(event.target.value)}
+                      aria-invalid={overStock || quantity === null}
+                    />
+                    <button
+                      type="button"
+                      className="qty-btn"
+                      aria-label="Tăng số lượng"
+                      onClick={() => setQuantityInput(String((quantity ?? 0) + 1))}
+                    >
+                      +
+                    </button>
+                  </div>
+                  {remaining !== null && remaining > 0 && overStock ? (
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={() => setQuantityInput(String(remaining))}
+                    >
+                      Đặt tối đa {remaining} {product.unit}
+                    </button>
+                  ) : null}
+                </div>
+                {quantity === null ? (
+                  <p className="mt-2 text-xs font-semibold text-terracotta">Nhập số lượng là số nguyên từ 1 trở lên.</p>
+                ) : null}
+                {overStock && stock !== null ? (
+                  <p className="mt-2 text-xs font-semibold text-terracotta">
+                    {remaining === 0
+                      ? `Giỏ đã có đủ ${stock} ${product.unit} còn trong kho. Không thể thêm nữa. Vui lòng giảm số lượng trong giỏ hoặc gửi yêu cầu báo giá sỉ.`
+                      : `Kho chỉ còn ${stock} ${product.unit}. Không thể thêm ${quantity} ${product.unit} vào giỏ hàng. Vui lòng giảm số lượng hoặc gửi yêu cầu báo giá sỉ.`}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
+            {contactPrice ? (
+              <div className="callout callout-warning">
+                Quy cách thùng 5 ream chưa có giá niêm yết. Không thể thêm vào giỏ theo giá 1 ream.
+                Liên hệ hotline / Zalo {company.phone} để được báo giá.
+              </div>
+            ) : null}
+
+            <div className="hidden flex-wrap gap-2 md:flex">
+              {quoteOnly ? (
+                <Link href={`/sourcing/?product=${product.slug}`} className="btn-primary">
+                  Gửi yêu cầu RFQ
+                </Link>
+              ) : globalOrder ? (
+                <Link
+                  href={`/global-order/?sku=${product.slug}${variantLabel ? `&variant=${encodeURIComponent(variantLabel)}` : ""}`}
+                  className="btn-primary"
+                >
+                  Tính phí đặt hộ
+                </Link>
+              ) : contactPrice ? (
+                <a href={company.zaloUrl} target="_blank" rel="noreferrer" className="btn-primary">
+                  Liên hệ giá thùng 5 ream
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={addToCart}
+                  className="btn-primary"
+                  disabled={overStock || quantity === null}
+                >
+                  <ShoppingBag size={18} />
+                  {overStock ? "Thêm vào giỏ hàng (Đã khóa)" : `Thêm vào giỏ${lineTotal ? ` · ${formatVnd(lineTotal)}` : ""}`}
+                </button>
+              )}
+              {overStock ? (
+                <Link href={`/sourcing/?product=${product.slug}`} className="btn-secondary">
+                  Liên hệ đặt sỉ
+                </Link>
+              ) : null}
+              <button type="button" className="btn-secondary" onClick={() => compare.toggle(product.slug)}>
+                <GitCompare size={16} />
+                {compare.has(product.slug) ? "Bỏ so sánh" : "So sánh"}
+              </button>
+            </div>
+            {variantLabel ? (
+              <p className="text-xs text-muted">
+                Đã chọn: {variantLabel}
+                {stock !== null ? ` · Số lượng tối đa: ${stock} ${product.unit}.` : ""}
+              </p>
             ) : null}
           </div>
 
-          <div className="mt-3 overflow-x-auto">
+          <section className="surface mt-5 overflow-hidden">
+            <div className="border-b border-line px-4 py-3 font-bold">Thông số kỹ thuật & Chính sách</div>
             <table className="data-table">
               <tbody>
                 {facts.map(([label, value]) => (
                   <tr key={label}>
-                    <th className="w-[160px]">{label}</th>
-                    <td className={label === "Mã SKU" || label === "MOQ" ? "tabular-nums" : ""}>{value}</td>
+                    <th className="w-[38%]">{label}</th>
+                    <td className={label === "Mã SKU" ? "tabular-nums" : ""}>{value}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
-
-          {product.variants.map((variant) => (
-            <div key={variant.id} className="mt-3">
-              <p className="mb-1 text-sm font-medium">{variant.name}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {variant.options.map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    onClick={() => setSelected((current) => ({ ...current, [variant.id]: option }))}
-                    className={`border px-2 py-1 text-sm ${
-                      selected[variant.id] === option
-                        ? "border-brand bg-brand text-white"
-                        : "border-line bg-white"
-                    }`}
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
-
-          {!quoteOnly && !globalOrder ? (
-            <div className="mt-3 flex items-center gap-2">
-              <p className="text-sm font-medium">Số lượng</p>
-              <div className="inline-flex items-center border border-line bg-white">
-                <button
-                  type="button"
-                  aria-label="Giảm số lượng"
-                  className="inline-flex h-11 w-11 items-center justify-center"
-                  onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-                >
-                  <Minus size={16} />
-                </button>
-                <span className="tabular-price w-8 text-center">{quantity}</span>
-                <button
-                  type="button"
-                  aria-label="Tăng số lượng"
-                  className="inline-flex h-11 w-11 items-center justify-center"
-                  onClick={() => setQuantity((value) => value + 1)}
-                >
-                  <Plus size={16} />
-                </button>
-              </div>
-            </div>
-          ) : null}
-
-          <div className="mt-4 hidden flex-wrap gap-2 md:flex">
-            {b2b ? <QuickRfqButton slug={product.slug} /> : null}
-            {quoteOnly ? (
-              <Link href={`/sourcing/?product=${product.slug}`} className="btn-secondary">
-                Form RFQ đầy đủ
-              </Link>
-            ) : globalOrder ? (
-              <Link href={globalHref} className="btn-primary">
-                Ước tính & đặt cọc
-              </Link>
-            ) : (
-              <>
-                <button type="button" onClick={addToCart} className="btn-secondary">
-                  Thêm vào giỏ
-                </button>
-                <button type="button" onClick={buyNow} className="btn-primary">
-                  Mua ngay
-                </button>
-              </>
-            )}
-            <button type="button" className="btn-secondary" onClick={() => compare.toggle(product.slug)}>
-              {compare.has(product.slug) ? "Bỏ so sánh" : "Thêm so sánh"}
-            </button>
-          </div>
+          </section>
         </div>
       </div>
 
-      <section className="mt-5 grid gap-4 lg:grid-cols-2">
-        <div>
-          <h2 className="mb-2 text-sm font-semibold">Quy cách & thông số kỹ thuật</h2>
-          <div className="overflow-x-auto">
-          <table className="data-table">
-            <tbody>
-              {product.specs.map((spec) => (
-                <tr key={spec.label}>
-                  <th className="w-[180px]">{spec.label}</th>
-                  <td>{spec.value}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          </div>
-        </div>
-        <div>
-          <h2 className="mb-2 text-sm font-semibold">Bảng bậc giá theo số lượng</h2>
-          <div className="overflow-x-auto">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>Số lượng</th>
-                <th className="num">Đơn giá</th>
-              </tr>
-            </thead>
-            <tbody>
-              {product.price_tiers.length === 0 ? (
-                <tr>
-                  <td colSpan={2}>Giá chốt theo báo giá B2B.</td>
-                </tr>
-              ) : (
-                product.price_tiers.map((tier) => (
-                  <tr key={`${tier.minQty}-${tier.maxQty}`}>
-                    <td className="tabular-nums">{formatTierRange(tier.minQty, tier.maxQty, product.unit)}</td>
-                    <td className="num tabular-nums">{formatVnd(tier.unitPrice)}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-          </div>
-        </div>
-      </section>
-
       <section className="mt-5">
-        <h2 className="text-sm font-semibold">Mô tả</h2>
+        <h2 className="text-base font-semibold">Mô tả</h2>
         <p className="mt-2 max-w-4xl text-sm leading-6 text-muted">{product.description}</p>
       </section>
 
       {related.length > 0 ? (
         <section className="mt-6">
-          <h2 className="text-sm font-semibold">SKU cùng ngành hàng</h2>
-          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <h2 className="text-base font-semibold">Sản phẩm cùng ngành hàng</h2>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {related.map((item) => (
               <ProductCard key={item.slug} product={item} />
             ))}
@@ -268,28 +341,26 @@ export function ProductDetail({
         </section>
       ) : null}
 
-      <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-white p-2 md:hidden">
-        <div className="mb-2">
-          <Price product={product} unitPrice={unitPriceForQuantity(product, quantity)} />
-        </div>
+      <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-white p-2 md:hidden">
         {quoteOnly ? (
-          <div className="grid gap-2">
-            {b2b ? <QuickRfqButton slug={product.slug} className="w-full" /> : null}
-            <Link href={`/sourcing/?product=${product.slug}`} className="btn-secondary w-full">
-              Form RFQ đầy đủ
-            </Link>
-          </div>
-        ) : globalOrder ? (
-          <Link href={globalHref} className="btn-primary w-full">
-            Ước tính & đặt cọc
+          <Link href={`/sourcing/?product=${product.slug}`} className="btn-primary w-full">
+            Gửi yêu cầu RFQ
           </Link>
+        ) : globalOrder ? (
+          <Link href={`/global-order/?sku=${product.slug}`} className="btn-primary w-full">
+            Tính phí đặt hộ
+          </Link>
+        ) : contactPrice ? (
+          <a href={company.zaloUrl} className="btn-primary w-full">
+            Liên hệ giá
+          </a>
         ) : (
-          <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={addToCart} className="btn-secondary">
-              Thêm vào giỏ
+          <div className="grid gap-2">
+            <button type="button" onClick={addToCart} className="btn-primary w-full" disabled={overStock || quantity === null}>
+              {overStock ? "Thêm vào giỏ hàng (Đã khóa)" : "Thêm vào giỏ"}
             </button>
-            <button type="button" onClick={buyNow} className="btn-primary">
-              Mua ngay
+            <button type="button" className="btn-secondary w-full" onClick={() => compare.toggle(product.slug)}>
+              So sánh
             </button>
           </div>
         )}

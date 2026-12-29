@@ -1,96 +1,116 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { company } from "@/data/company";
-import { cn } from "@/lib/cn";
 import { useCompare } from "@/context/compare-context";
-import { BrandLockup } from "@/components/brand/brand-lockup";
+import { cn } from "@/lib/cn";
 
 export function Footer() {
-  const pathname = usePathname();
   const { slugs } = useCompare();
   const compareOpen = slugs.length > 0;
-  const onProductPage =
-    pathname.startsWith("/products/") &&
-    pathname !== "/products/" &&
-    pathname !== "/products";
 
   return (
     <footer
       className={cn(
-        "border-t border-line bg-midnight text-white",
-        compareOpen ? "md:pb-20" : "md:pb-8",
-        onProductPage
-          ? compareOpen
-            ? "pb-[calc(220px+env(safe-area-inset-bottom))]"
-            : "pb-[calc(168px+env(safe-area-inset-bottom))]"
-          : compareOpen
-            ? "pb-[calc(136px+env(safe-area-inset-bottom))]"
-            : "pb-[calc(88px+env(safe-area-inset-bottom))]",
+        "mt-10 bg-midnight text-white",
+        compareOpen ? "pb-[calc(136px+env(safe-area-inset-bottom))] md:pb-20" : "pb-[calc(88px+env(safe-area-inset-bottom))] md:pb-8",
       )}
     >
       <div className="container-page grid min-w-0 gap-8 py-8 md:grid-cols-4">
-        <div className="min-w-0 md:col-span-2">
-          <BrandLockup tone="dark" />
-          <p className="mt-3 text-sm text-white/75">{company.retailLockup}</p>
-          <p className="mt-2 max-w-md text-sm leading-6 text-white/70">
-            Catalog tiện ích B2B/B2C: hàng nội địa giao nhanh, đặt hộ Amazon 2–4 tuần
-            và báo giá vật tư nhà máy. MST {company.taxCode}.
+        <div className="min-w-0">
+          <p className="text-base font-extrabold tracking-[0.02em]">DOLPHIN MART</p>
+          <p className="mt-2 text-[13px] text-[var(--color-footer-muted)]">
+            Vận hành bởi Dolphin Software · Cùng bạn băng qua mọi đại dương.
           </p>
-          <p className="mt-3 text-sm text-white/70">
-            Người đại diện: {company.representative}
+          <p className="mt-3 text-xs leading-6 text-[var(--color-footer-muted)]">
+            Đại diện: {company.representative}
             <br />
-            Hotline / Zalo {company.phone}
+            MST: {company.taxCode} · ĐKKD: {company.businessLicense}
             <br />
-            {company.email}
-            <br />
-            <a
-              href={company.parentWebsite}
-              target="_blank"
-              rel="noreferrer"
-              className="text-white/80 underline-offset-4 hover:underline"
-            >
-              {company.parentHost}
-            </a>
+            Địa chỉ & kho: {company.address}
           </p>
         </div>
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">
-            Mua sắm
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--color-footer-muted)]">
+            4 mảng hoạt động
           </p>
-          <div className="mt-3 flex flex-col gap-1.5 text-sm text-white/80">
-            <Link href="/products/">Catalog SKU</Link>
-            <Link href="/global-order/">Đặt hộ Amazon</Link>
-            <Link href="/sourcing/">Báo giá B2B</Link>
-            <Link href="/orders/">Tra cứu đơn hàng</Link>
-            <Link href="/cart/">Giỏ hàng nội địa</Link>
-            <a href={company.zaloUrl} target="_blank" rel="noreferrer">
-              Zalo {company.zalo}
-            </a>
-          </div>
+          <ul className="flex flex-col text-sm text-[#E5E3EB]">
+            <li>
+              <Link href="/products/?channel=domestic" className="inline-flex min-h-11 items-center">
+                Hàng có sẵn nội địa (1–3 ngày)
+              </Link>
+            </li>
+            <li>
+              <Link href="/global-order/" className="inline-flex min-h-11 items-center">
+                Đặt hộ Amazon & Quốc tế (2–4 tuần)
+              </Link>
+            </li>
+            <li>
+              <Link href="/sourcing/" className="inline-flex min-h-11 items-center">
+                Báo giá B2B & Nhà máy (VAT)
+              </Link>
+            </li>
+            <li>
+              <Link href="/services/" className="inline-flex min-h-11 items-center">
+                Dịch vụ đối tác — Spa & Giáo dục (Nội dung mẫu)
+              </Link>
+            </li>
+          </ul>
         </div>
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">
-            Thông tin
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--color-footer-muted)]">
+            Chính sách & Hỗ trợ
           </p>
-          <div className="mt-3 flex flex-col gap-1.5 text-sm text-white/80">
-            <Link href="/policies/">Chính sách & pháp lý</Link>
-            <Link href="/policies/shipping/">Giao hàng</Link>
-            <Link href="/policies/returns/">Đổi trả</Link>
-            <Link href="/policies/privacy/">Bảo mật</Link>
-            <Link href="/policies/company/">Thông tin doanh nghiệp</Link>
-          </div>
+          <ul className="flex flex-col text-sm text-[#E5E3EB]">
+            <li>
+              <Link href="/policies/shipping/" className="inline-flex min-h-11 items-center">
+                Chính sách vận chuyển (miễn phí từ 499.000 ₫)
+              </Link>
+            </li>
+            <li>
+              <Link href="/policies/returns/" className="inline-flex min-h-11 items-center">
+                Chính sách đổi trả
+              </Link>
+            </li>
+            <li>
+              <Link href="/policies/#dat-ho-quoc-te" className="inline-flex min-h-11 items-center">
+                Điều khoản đặt hộ quốc tế
+              </Link>
+            </li>
+            <li>
+              <Link href="/orders/" className="inline-flex min-h-11 items-center">
+                Tra cứu đơn hàng & bảo mật
+              </Link>
+            </li>
+          </ul>
+        </div>
+        <div className="min-w-0">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--color-footer-muted)]">
+            Liên hệ trực tiếp
+          </p>
+          <ul className="flex flex-col text-sm text-[#E5E3EB]">
+            <li className="inline-flex min-h-11 items-center">
+              Hotline / Zalo: <strong className="ml-1">{company.phone}</strong>
+            </li>
+            <li className="inline-flex min-h-11 items-center">Email: {company.email}</li>
+            <li className="inline-flex min-h-11 items-center">Giờ làm việc: 8:00–21:00 (Thứ 2 – Chủ nhật)</li>
+          </ul>
+          <a
+            href={company.zaloUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-primary mt-3"
+          >
+            Nhắn Zalo hỗ trợ ({company.zalo})
+          </a>
         </div>
       </div>
-      <div className="border-t border-white/10">
-        <div className="container-page flex flex-col gap-1 py-3 text-xs text-white/60 md:flex-row md:justify-between">
-          <p>
-            {company.legalName} · MST {company.taxCode} · {company.representative}
-          </p>
-          <p>
-            {company.phone} · {company.email}
-          </p>
+      <div className="border-t border-white/15">
+        <div className="container-page flex flex-col gap-2 py-4 text-xs text-[var(--color-footer-muted)] md:flex-row md:justify-between">
+          <p>© 2026 Dolphin Mart – vận hành bởi Dolphin Software</p>
+          <a href={company.parentWebsite} target="_blank" rel="noreferrer">
+            Website Dolphin Software: {company.parentHost}
+          </a>
         </div>
       </div>
     </footer>

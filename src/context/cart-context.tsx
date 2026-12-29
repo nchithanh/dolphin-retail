@@ -18,6 +18,12 @@ import {
 } from "@/lib/local-store";
 import { STORAGE_KEYS } from "@/lib/storage";
 import { FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE } from "@/data/company";
+import {
+  cartStockIssues,
+  isContactPriceVariant,
+  remainingStock,
+  skuCartQuantity,
+} from "@/lib/stock";
 import type { CartItem } from "@/types/commerce";
 
 type CartContextValue = {
@@ -28,8 +34,17 @@ type CartContextValue = {
   total: number;
   freeShippingRemaining: number;
   hydrated: boolean;
-  addItem: (slug: string, quantity?: number, variantLabel?: string) => boolean;
-  updateQuantity: (slug: string, quantity: number, variantLabel?: string) => void;
+  stockIssues: ReturnType<typeof cartStockIssues>;
+  addItem: (
+    slug: string,
+    quantity?: number,
+    variantLabel?: string,
+  ) => { ok: boolean; message?: string };
+  updateQuantity: (
+    slug: string,
+    quantity: number,
+    variantLabel?: string,
+  ) => { ok: boolean; message?: string };
   removeItem: (slug: string, variantLabel?: string) => void;
   clearCart: () => void;
 };
@@ -42,7 +57,7 @@ function sameLine(item: CartItem, slug: string, variantLabel?: string) {
 
 function isDomesticCartItem(item: CartItem) {
   const product = catalogService.getProductBySlugSync(item.slug);
-  return Boolean(product && isDomesticBuyNow(product));
+  return Boolean(product && isDomesticBuyNow(product) && !isContactPriceVariant(product, item.variantLabel));
 }
 
 function parseCart(raw: string): CartItem[] {
@@ -74,8 +89,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const addItem = useCallback(
     (slug: string, quantity = 1, variantLabel?: string) => {
       const product = catalogService.getProductBySlugSync(slug);
-      if (!product || !isDomesticBuyNow(product)) return false;
+      if (!product || !isDomesticBuyNow(product)) {
+        return { ok: false, message: "Sản phẩm này không thuộc giỏ giao nhanh nội địa." };
+      }
+      if (isContactPriceVariant(product, variantLabel)) {
+        return {
+          ok: false,
+          message: "Thùng 5 ream chưa có giá niêm yết. Vui lòng liên hệ để được báo giá.",
+        };
+      }
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        return { ok: false, message: "Số lượng phải là số nguyên từ 1 trở lên." };
+      }
       const current = parseCart(getStorageRaw(STORAGE_KEYS.cart, "[]"));
+      const remaining = remainingStock(product, current);
+      if (remaining !== null && quantity > remaining) {
+        return {
+          ok: false,
+          message: `Kho chỉ còn ${product.stock_qty} ${product.unit}. Không thể thêm ${quantity} ${product.unit} vào giỏ hàng.`,
+        };
+      }
       const existing = current.find((item) => sameLine(item, slug, variantLabel));
       const next = existing
         ? current.map((item) =>
@@ -85,21 +118,36 @@ export function CartProvider({ children }: { children: ReactNode }) {
           )
         : [...current, { slug, quantity, variantLabel }];
       persist(next);
-      return true;
+      return { ok: true };
     },
     [persist],
   );
 
   const updateQuantity = useCallback(
     (slug: string, quantity: number, variantLabel?: string) => {
+      const product = catalogService.getProductBySlugSync(slug);
       const current = parseCart(getStorageRaw(STORAGE_KEYS.cart, "[]"));
+      if (!product) return { ok: false, message: "Không tìm thấy sản phẩm." };
+      if (quantity <= 0) {
+        persist(current.filter((item) => !sameLine(item, slug, variantLabel)));
+        return { ok: true };
+      }
+      if (!Number.isInteger(quantity)) {
+        return { ok: false, message: "Số lượng phải là số nguyên." };
+      }
+      const remaining = remainingStock(product, current, { slug, variantLabel });
+      if (remaining !== null && quantity > remaining) {
+        return {
+          ok: false,
+          message: `Kho chỉ còn ${product.stock_qty} ${product.unit}. Không thể đặt ${skuCartQuantity(current, slug) - (current.find((item) => sameLine(item, slug, variantLabel))?.quantity ?? 0) + quantity} ${product.unit}.`,
+        };
+      }
       persist(
-        current
-          .map((item) =>
-            sameLine(item, slug, variantLabel) ? { ...item, quantity } : item,
-          )
-          .filter((item) => item.quantity > 0),
+        current.map((item) =>
+          sameLine(item, slug, variantLabel) ? { ...item, quantity } : item,
+        ),
       );
+      return { ok: true };
     },
     [persist],
   );
@@ -115,6 +163,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const clearCart = useCallback(() => persist([]), [persist]);
 
   const value = useMemo<CartContextValue>(() => {
+    const products = catalogService.listProductsSync();
     const subtotal = items.reduce((sum, item) => {
       const product = catalogService.getProductBySlugSync(item.slug);
       const unitPrice = product ? unitPriceForCartLine(product, items, item.slug) : null;
@@ -132,6 +181,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       total: subtotal + shippingFee,
       freeShippingRemaining: Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal),
       hydrated,
+      stockIssues: cartStockIssues(items, products),
       addItem,
       updateQuantity,
       removeItem,

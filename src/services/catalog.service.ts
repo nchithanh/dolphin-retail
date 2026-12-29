@@ -5,18 +5,12 @@ import {
   getStorefrontProducts,
   getStorefrontRelatedProducts,
 } from "@/lib/storefront";
+import { productMatchesQuery } from "@/lib/catalog-meta";
 import type {
   CatalogQuery,
   Category,
   StorefrontProduct,
 } from "@/types/commerce";
-
-function matchesQuery(product: StorefrontProduct, q: string) {
-  const haystack = [product.name, product.summary, product.sku, ...product.tags]
-    .join(" ")
-    .toLowerCase();
-  return haystack.includes(q);
-}
 
 export const catalogService = {
   async listProducts(query: CatalogQuery = {}): Promise<StorefrontProduct[]> {
@@ -30,7 +24,7 @@ export const catalogService = {
         !query.orderType || query.orderType === "all"
           ? true
           : product.orderType === query.orderType;
-      const matchesSearch = !q || matchesQuery(product, q);
+      const matchesSearch = !q || productMatchesQuery(product, query.q ?? "");
       return matchesCategory && matchesOrder && matchesSearch;
     });
   },

@@ -8,8 +8,10 @@ import { company } from "@/data/company";
 import { useUi } from "@/context/ui-context";
 import { catalogService } from "@/services/catalog.service";
 import { orderService } from "@/services/order.service";
+import { DEMO_SAVED_DETAIL, DEMO_TOAST } from "@/lib/demo";
 import { isValidPhone } from "@/lib/format";
-import { Field } from "@/components/forms/field";
+import { Field, TextAreaField } from "@/components/forms/field";
+import { ErrorSummary } from "@/components/forms/error-summary";
 import {
   Dialog,
   DialogContent,
@@ -37,22 +39,29 @@ function QuickRfqForm({
   const [phone, setPhone] = useState("");
   const [quantity, setQuantity] = useState(String(product.moq));
   const [notes, setNotes] = useState("");
+  const [needVat, setNeedVat] = useState(false);
+  const [needCoCq, setNeedCoCq] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errorFocusKey, setErrorFocusKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<RfqRequest | null>(null);
+  const dirty = Boolean(name || phone || notes || needVat || needCoCq);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
     const next: Record<string, string> = {};
-    if (name.trim().length < 2) next.name = "Vui lòng nhập tên hoặc doanh nghiệp.";
-    if (!isValidPhone(phone)) next.phone = "Số điện thoại / Zalo chưa hợp lệ.";
-    if (!quantity.trim()) next.quantity = "Vui lòng nhập số lượng dự kiến.";
+    if (name.trim().length < 2) next.name = "Tên / doanh nghiệp: vui lòng nhập tên.";
+    if (!isValidPhone(phone)) next.phone = "Số điện thoại / Zalo: nhập số di động gồm 10 chữ số.";
+    if (!quantity.trim() || Number(quantity) <= 0) next.quantity = "Số lượng: nhập số lớn hơn 0.";
     setErrors(next);
-    if (Object.keys(next).length > 0 || submitting) return;
+    if (submitting) return;
+    if (Object.keys(next).length > 0) {
+      setErrorFocusKey((current) => current + 1);
+      return;
+    }
 
     setSubmitting(true);
     try {
-      const wantsVat = /vat/i.test(notes) || product.vat_invoice;
       const request = await orderService.submitRfq({
         contactName: name.trim(),
         companyName: name.trim(),
@@ -62,18 +71,18 @@ function QuickRfqForm({
         category: product.category,
         productRef: `${product.sku} · ${product.name}`,
         quantity: quantity.trim(),
-        needCoCq: product.category === "industrial-supplies",
-        needVat: wantsVat,
+        needCoCq,
+        needVat,
         specRequirements: notes.trim() || `Báo giá nhanh ${product.sku}`,
         targetDate: "",
         deliveryLocation: "Chưa cung cấp",
         notes: notes.trim(),
         productSlug: product.slug,
       });
-      toast.success("Đã gửi báo giá nhanh", { description: request.code });
+      toast.success(DEMO_TOAST, { description: `Mã lưu trên thiết bị ${request.code}` });
       setSubmitted(request);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Không gửi được yêu cầu.");
+      toast.error(error instanceof Error ? error.message : "Không lưu được yêu cầu trên thiết bị này.");
     } finally {
       setSubmitting(false);
     }
@@ -82,22 +91,15 @@ function QuickRfqForm({
   if (submitted) {
     return (
       <div className="space-y-4">
-        <p className="text-sm text-muted">
-          Đã lưu yêu cầu trên thiết bị này. Tra cứu tại trang đơn hàng bằng mã bên dưới.
-        </p>
+        <p className="text-sm">{DEMO_SAVED_DETAIL}</p>
         <p className="tabular-nums text-lg font-semibold">{submitted.code}</p>
         <div className="flex flex-col gap-2">
           <Link href={`/orders/?code=${submitted.code}`} className="btn-primary" onClick={onClose}>
-            Tra cứu mã RFQ
+            Tra cứu trên thiết bị này
           </Link>
-          <a
-            href={company.zaloUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="btn-secondary"
-          >
+          <a href={company.zaloUrl} target="_blank" rel="noreferrer" className="btn-secondary">
             <MessageCircle size={16} />
-            Nhắn nhanh qua Zalo {company.zalo}
+            Nhắn Zalo {company.zalo}
           </a>
         </div>
       </div>
@@ -105,55 +107,54 @@ function QuickRfqForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3" noValidate>
-      <div className="border border-line bg-mist p-3 text-sm">
+    <form
+      onSubmit={onSubmit}
+      className="space-y-3"
+      noValidate
+      onChange={() => undefined}
+      data-dirty={dirty ? "true" : "false"}
+    >
+      <ErrorSummary errors={errors} focusKey={errorFocusKey} />
+      <div className="border border-line bg-[var(--color-bg)] p-3 text-sm">
         <p className="tabular-nums font-semibold text-brand">{product.sku}</p>
         <p className="mt-0.5 font-medium">{product.name}</p>
         <p className="tabular-nums mt-1 text-muted">
           ĐVT {product.unit} · MOQ {product.moq} {product.unit}
         </p>
       </div>
+      <Field id="name" label="Tên / Doanh nghiệp" value={name} onChange={setName} error={errors.name} autoComplete="name" />
       <Field
-        label="Tên / Doanh nghiệp"
-        value={name}
-        onChange={setName}
-        error={errors.name}
-      />
-      <Field
-        label="SĐT / Zalo"
+        id="phone"
+        label="Số điện thoại / Zalo"
         value={phone}
         onChange={setPhone}
         error={errors.phone}
+        type="tel"
+        autoComplete="tel"
       />
-      <Field
-        label="Số lượng dự kiến"
-        value={quantity}
-        onChange={setQuantity}
-        error={errors.quantity}
-      />
-      <label className="block">
-        <span className="mb-2 block text-sm font-medium text-navy">
-          Ghi chú quy cách / VAT
-          <span className="font-normal text-muted"> (không bắt buộc)</span>
-        </span>
-        <textarea
-          className="field min-h-24"
-          value={notes}
-          onChange={(event) => setNotes(event.target.value)}
-          placeholder="Quy cách, chứng từ, xuất VAT..."
-        />
+      <Field id="quantity" label="Số lượng dự kiến" value={quantity} onChange={setQuantity} error={errors.quantity} />
+      <label className="flex min-h-11 items-center gap-2 text-sm">
+        <input type="checkbox" checked={needCoCq} onChange={(event) => setNeedCoCq(event.target.checked)} />
+        Cần CO/CQ theo lô
       </label>
+      <label className="flex min-h-11 items-center gap-2 text-sm">
+        <input type="checkbox" checked={needVat} onChange={(event) => setNeedVat(event.target.checked)} />
+        Cần xuất hóa đơn VAT
+      </label>
+      <TextAreaField
+        id="notes"
+        label="Ghi chú quy cách"
+        optional
+        value={notes}
+        onChange={setNotes}
+        placeholder="Quy cách, chứng từ..."
+      />
       <button type="submit" className="btn-primary w-full" disabled={submitting}>
-        {submitting ? "Đang gửi..." : "Gửi báo giá nhanh"}
+        {submitting ? "Đang lưu..." : "Lưu báo giá nhanh trên thiết bị"}
       </button>
-      <a
-        href={company.zaloUrl}
-        target="_blank"
-        rel="noreferrer"
-        className="btn-secondary w-full"
-      >
+      <a href={company.zaloUrl} target="_blank" rel="noreferrer" className="btn-secondary w-full">
         <MessageCircle size={16} />
-        Nhắn nhanh qua Zalo {company.zalo}
+        Nhắn Zalo {company.zalo}
       </a>
     </form>
   );
@@ -184,7 +185,7 @@ export function QuickRfqDialog() {
           <DialogHeader>
             <DialogTitle>Báo giá nhanh</DialogTitle>
             <DialogDescription>
-              Gửi nhu cầu B2B tối giản. Dolphin Mart phản hồi qua Zalo hoặc điện thoại.
+              Bản demo chỉ lưu nhu cầu B2B trên thiết bị này. Cửa hàng chưa nhận yêu cầu.
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4">
@@ -203,7 +204,7 @@ export function QuickRfqDialog() {
         <SheetHeader>
           <SheetTitle>Báo giá nhanh</SheetTitle>
           <SheetDescription>
-            Gửi nhu cầu B2B tối giản. Dolphin Mart phản hồi qua Zalo hoặc điện thoại.
+            Bản demo chỉ lưu nhu cầu B2B trên thiết bị này. Cửa hàng chưa nhận yêu cầu.
           </SheetDescription>
         </SheetHeader>
         <div className="overflow-y-auto px-4 py-3">

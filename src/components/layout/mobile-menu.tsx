@@ -2,10 +2,8 @@
 
 import Link from "next/link";
 import { MessageCircle, Phone } from "lucide-react";
-import { categories } from "@/data/categories";
 import { company } from "@/data/company";
 import { useUi } from "@/context/ui-context";
-import { CATEGORY_ICONS } from "@/lib/catalog-icons";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { SkuSearch } from "@/components/search/sku-search";
 import {
@@ -18,9 +16,10 @@ import {
 
 const ROUTES = [
   { href: "/", label: "Trang chủ" },
-  { href: "/products/", label: "Catalog SKU" },
+  { href: "/products/?channel=domestic", label: "Hàng có sẵn nội địa" },
   { href: "/global-order/", label: "Đặt hộ Amazon" },
   { href: "/sourcing/", label: "Báo giá B2B" },
+  { href: "/services/", label: "Dịch vụ Spa & Giáo dục" },
   { href: "/orders/", label: "Tra cứu đơn" },
   { href: "/cart/", label: "Giỏ hàng nội địa" },
   { href: "/policies/", label: "Chính sách" },
@@ -31,17 +30,17 @@ export function MobileMenu() {
 
   return (
     <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-      <SheetContent side="left" className="md:hidden" overlayClassName="md:hidden">
+      <SheetContent side="left" className="lg:hidden" overlayClassName="lg:hidden">
         <SheetHeader>
           <SheetTitle className="sr-only">Menu Dolphin Mart</SheetTitle>
           <SheetDescription className="sr-only">
-            Điều hướng catalog, ngành hàng và liên hệ Zalo.
+            Điều hướng bốn mảng hoạt động và liên hệ hỗ trợ.
           </SheetDescription>
           <BrandLockup size="md" />
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
           <SkuSearch variant="menu" inputId="mobile-menu-search" />
-          <nav className="grid gap-1">
+          <nav className="grid gap-1" aria-label="Menu điện thoại">
             {ROUTES.map((item) => (
               <Link
                 key={item.href}
@@ -53,34 +52,8 @@ export function MobileMenu() {
               </Link>
             ))}
           </nav>
-          <div>
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
-              Ngành hàng
-            </p>
-            <div className="grid gap-1">
-              {categories.map((category) => {
-                const Icon = CATEGORY_ICONS[category.slug];
-                return (
-                  <Link
-                    key={category.slug}
-                    href={`/products/?category=${category.slug}`}
-                    onClick={closeMenu}
-                    className="flex min-h-11 items-center gap-2 border border-line bg-mist px-3 text-sm font-medium"
-                  >
-                    <Icon size={16} className="text-brand" />
-                    {category.name}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
           <div className="mt-auto grid gap-2 border-t border-line pt-4">
-            <a
-              href={company.zaloUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-primary w-full"
-            >
+            <a href={company.zaloUrl} target="_blank" rel="noreferrer" className="btn-primary w-full">
               <MessageCircle size={16} />
               Zalo {company.zalo}
             </a>

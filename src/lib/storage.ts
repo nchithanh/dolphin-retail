@@ -19,4 +19,5 @@ export const STORAGE_KEYS = {
   orders: "dolphin-retail.orders",
   globalOrders: "dolphin-retail.global-orders",
   rfqs: "dolphin-retail.rfqs",
+  services: "dolphin-retail.services",
 } as const;

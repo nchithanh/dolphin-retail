@@ -12,9 +12,9 @@ type BrandLockupProps = {
 };
 
 const SIZE = {
-  sm: { logo: 42, word: "text-[12px]", sub: "text-[10px]" },
-  md: { logo: 42, word: "text-[13px]", sub: "text-[10px]" },
-  lg: { logo: 48, word: "text-base", sub: "text-[11px]" },
+  sm: { logo: 30, word: "text-sm", sub: "text-xs" },
+  md: { logo: 36, word: "text-base", sub: "text-xs" },
+  lg: { logo: 42, word: "text-base", sub: "text-xs" },
 };
 
 export function BrandLockup({
@@ -26,10 +26,10 @@ export function BrandLockup({
 }: BrandLockupProps) {
   const scale = SIZE[size];
   const content = (
-    <span className={cn("flex min-w-0 items-center gap-2", className)}>
+    <span className={cn("flex min-w-0 items-center gap-2.5", className)}>
       <Image
         src={brandLogoSrc()}
-        alt="Dolphin Mart"
+        alt=""
         width={scale.logo}
         height={scale.logo}
         unoptimized
@@ -37,10 +37,10 @@ export function BrandLockup({
         className="h-auto w-auto object-contain"
         style={{ width: scale.logo, height: scale.logo }}
       />
-      <span className="min-w-0 leading-none">
+      <span className="min-w-0 leading-tight">
         <span
           className={cn(
-            "block truncate font-bold tracking-[0.14em]",
+            "block font-extrabold tracking-[0.02em]",
             scale.word,
             tone === "dark" ? "text-white" : "text-foreground",
           )}
@@ -50,9 +50,9 @@ export function BrandLockup({
         {showRetail ? (
           <span
             className={cn(
-              "mt-1 block truncate font-medium tracking-[0.04em]",
+              "mt-0.5 block font-medium",
               scale.sub,
-              tone === "dark" ? "text-white/70" : "text-brand",
+              tone === "dark" ? "text-white/80" : "text-brand-deep",
             )}
           >
             vận hành bởi Dolphin Software
@@ -64,7 +64,7 @@ export function BrandLockup({
 
   if (!href) return content;
   return (
-    <Link href={href} className="min-w-0" aria-label="DOLPHIN MART">
+    <Link href={href} className="min-w-0" aria-label="DOLPHIN MART, về trang chủ">
       {content}
     </Link>
   );

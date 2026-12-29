@@ -11,13 +11,21 @@ export const metadata = pageMetadata(
 export default function SourcingPage() {
   return (
     <div className="container-page min-w-0 py-4">
-      <p className="eyebrow">B2B / Industrial sourcing</p>
-      <h1 className="headline mt-1 text-2xl">Vật tư nhà máy & yêu cầu báo giá</h1>
-      <div className="mt-4">
-        <SourcingCatalog />
+      <p className="text-xs text-muted">Trang chủ / Báo giá B2B & Nhà máy</p>
+      <div className="mt-2 mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="headline text-[22px] md:text-[28px]">Cung ứng vật tư B2B & Nhà máy</h1>
+          <p className="mt-1 text-sm text-muted">
+            Gửi yêu cầu báo giá cho vật tư công nghiệp theo số lượng tối thiểu của từng sản phẩm.
+          </p>
+        </div>
+        <a href="#rfq-form" className="btn-primary">
+          Đi tới form yêu cầu báo giá
+        </a>
       </div>
+      <SourcingCatalog />
       <div className="mt-6">
-        <Suspense fallback={<div className="h-72 animate-pulse bg-white" />}>
+        <Suspense fallback={<div className="h-72 animate-pulse bg-white" role="status" aria-label="Đang tải biểu mẫu báo giá" />}>
           <RfqForm />
         </Suspense>
       </div>

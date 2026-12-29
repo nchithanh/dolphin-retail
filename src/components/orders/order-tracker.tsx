@@ -1,11 +1,48 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { SAMPLE_TRACKING_CODES } from "@/data/seed-orders";
+import { company } from "@/data/company";
 import { formatDateTime, formatVnd } from "@/lib/format";
+import { subscribeStorageKey } from "@/lib/local-store";
+import { STORAGE_KEYS } from "@/lib/storage";
 import { orderService } from "@/services/order.service";
 import type { TrackableRecord } from "@/types/commerce";
+
+const LOCAL_RECORD_KEYS = [
+  STORAGE_KEYS.orders,
+  STORAGE_KEYS.globalOrders,
+  STORAGE_KEYS.rfqs,
+  STORAGE_KEYS.services,
+] as const;
+
+function subscribeLocalRecords(listener: () => void) {
+  const unsubscribers = LOCAL_RECORD_KEYS.map((key) => subscribeStorageKey(key, listener));
+  return () => {
+    unsubscribers.forEach((unsubscribe) => unsubscribe());
+  };
+}
+
+function getLocalRecordsSnapshot() {
+  return JSON.stringify(orderService.listLocalRecords());
+}
+
+function parseLocalRecords(raw: string): TrackableRecord[] {
+  try {
+    const parsed = JSON.parse(raw) as TrackableRecord[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function kindLabel(record: TrackableRecord) {
+  if (record.kind === "domestic") return "Nội địa";
+  if (record.kind === "global") return "Đặt hộ";
+  if (record.kind === "rfq") return "Báo giá B2B";
+  return "Tư vấn dịch vụ";
+}
 
 export function OrderTracker() {
   const searchParams = useSearchParams();
@@ -14,6 +51,12 @@ export function OrderTracker() {
   const [active, setActive] = useState<TrackableRecord | null>(null);
   const [loading, setLoading] = useState(Boolean(initialCode));
   const [error, setError] = useState("");
+  const localRecordsRaw = useSyncExternalStore(
+    subscribeLocalRecords,
+    getLocalRecordsSnapshot,
+    () => "[]",
+  );
+  const localRecords = parseLocalRecords(localRecordsRaw);
 
   useEffect(() => {
     if (!initialCode) return;
@@ -21,7 +64,7 @@ export function OrderTracker() {
     orderService.lookupByCode(initialCode).then((record) => {
       if (cancelled) return;
       setActive(record);
-      setError(record ? "" : "Không tìm thấy đơn hàng hoặc yêu cầu với mã này.");
+      setError(record ? "" : "Không tìm thấy đơn hàng hoặc yêu cầu với mã này trên thiết bị này.");
       setLoading(false);
     });
     return () => {
@@ -32,8 +75,9 @@ export function OrderTracker() {
   async function lookup(nextCode: string) {
     const trimmed = nextCode.trim();
     setCode(nextCode);
+    setError("");
+    setActive(null);
     if (!trimmed) {
-      setActive(null);
       setError("Vui lòng nhập mã đơn hoặc mã yêu cầu.");
       setLoading(false);
       return;
@@ -41,7 +85,7 @@ export function OrderTracker() {
     setLoading(true);
     const record = await orderService.lookupByCode(trimmed);
     setActive(record);
-    setError(record ? "" : "Không tìm thấy đơn hàng hoặc yêu cầu với mã này.");
+    setError(record ? "" : "Không tìm thấy đơn hàng hoặc yêu cầu với mã này trên thiết bị này.");
     setLoading(false);
   }
 
@@ -53,19 +97,22 @@ export function OrderTracker() {
   return (
     <div className="container-page min-w-0 py-8">
       <p className="eyebrow">Hỗ trợ sau mua</p>
-      <h1 className="headline mt-2 text-3xl md:text-4xl">Tra cứu đơn hàng</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-7 text-muted">
-        Nhập mã DR- cho đơn nội địa, GLB- cho đặt hộ quốc tế, hoặc RFQ- cho báo giá
-        B2B. Bạn có thể thử nhanh với các mã mẫu bên dưới.
+      <h1 className="headline mt-2 text-[22px] md:text-[28px]">Tra cứu trên thiết bị này</h1>
+      <p className="mt-3 max-w-2xl text-sm text-muted">
+        Bản demo chỉ lưu yêu cầu trên trình duyệt này. Đổi máy, trình duyệt hoặc xóa dữ liệu sẽ không tra cứu được.
+        Mã mẫu chỉ để minh họa, không phải đơn cửa hàng đã nhận.
       </p>
 
       <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <label className="sr-only" htmlFor="order-code">
+          Mã đơn hàng hoặc yêu cầu
+        </label>
         <input
+          id="order-code"
           className="field"
           value={code}
           onChange={(event) => setCode(event.target.value)}
           placeholder="Ví dụ: DR-202601, GLB-202602, RFQ-202603"
-          aria-label="Mã đơn hàng hoặc yêu cầu"
         />
         <button type="submit" className="btn-primary sm:w-40">
           Tra cứu
@@ -77,27 +124,51 @@ export function OrderTracker() {
           <button
             key={item}
             type="button"
-            className="min-h-11 border border-line px-3 py-2 text-sm font-medium text-navy hover:border-navy"
+            className="btn-secondary"
             onClick={() => void lookup(item)}
           >
-            {item}
+            Mã mẫu {item}
           </button>
         ))}
       </div>
 
+      {localRecords.length > 0 ? (
+        <section className="surface mt-6 p-4">
+          <h2 className="text-base font-semibold">Yêu cầu đã lưu trên thiết bị này</h2>
+          <ul className="mt-3 space-y-2">
+            {localRecords.map((record) => (
+              <li key={record.code}>
+                <button
+                  type="button"
+                  className="btn-ghost w-full justify-start"
+                  onClick={() => void lookup(record.code)}
+                >
+                  <span className="tabular-nums font-semibold">{record.code}</span>
+                  <span className="text-muted">· {kindLabel(record)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <p className="mt-6 text-sm text-muted">Chưa có yêu cầu nào được lưu trên thiết bị này.</p>
+      )}
+
       {loading ? (
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          <div className="h-48 animate-pulse bg-white" />
-          <div className="h-48 animate-pulse bg-white" />
-        </div>
+        <p className="mt-8 text-sm text-muted" role="status">
+          Đang tìm mã trên thiết bị này…
+        </p>
       ) : null}
 
       {error ? (
-        <div className="mt-6 border border-line bg-white p-5">
-          <p className="text-sm text-terracotta">{error}</p>
-          <p className="mt-2 text-sm text-muted">
-            Thử lại với mã mẫu: {SAMPLE_TRACKING_CODES.join(", ")}.
-          </p>
+        <div className="callout callout-warning mt-6" role="alert">
+          <div>
+            <p className="font-semibold">{error}</p>
+            <p className="mt-2">
+              Nếu bạn vừa lưu yêu cầu trên máy khác, hãy mở lại đúng trình duyệt đó. Cần hỗ trợ thật, gọi hoặc nhắn Zalo{" "}
+              {company.phone}.
+            </p>
+          </div>
         </div>
       ) : null}
 
@@ -107,17 +178,15 @@ export function OrderTracker() {
 }
 
 function TrackableDetail({ record }: { record: TrackableRecord }) {
-  if (record.kind === "domestic") {
-    const paymentLabel = {
-      cod: "Thanh toán khi nhận hàng",
-      bank_transfer: "Chuyển khoản ngân hàng",
-    } as const;
-    return (
-      <div className="mt-8 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <div className="surface min-w-0 p-5">
-          <p className="text-sm text-muted">Đơn nội địa · Giao nhanh 1–3 ngày</p>
-          <h2 className="mt-1 text-2xl font-semibold text-navy">{record.code}</h2>
-          <p className="mt-3 text-sm text-muted">Đặt lúc {formatDateTime(record.createdAt)}</p>
+  const sample = record.source === "seed";
+  return (
+    <div className="mt-8 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <div className="surface min-w-0 p-5">
+        {sample ? <span className="badge badge-warning">Đơn mẫu</span> : <span className="badge badge-brand">Lưu trên thiết bị</span>}
+        <p className="mt-2 text-sm text-muted">{kindLabel(record)}</p>
+        <h2 className="mt-1 text-2xl font-semibold">{record.code}</h2>
+        <p className="mt-3 text-sm text-muted">Lưu lúc {formatDateTime(record.createdAt)}</p>
+        {record.kind === "domestic" ? (
           <div className="mt-5 space-y-2 text-sm">
             <p>
               <span className="text-muted">Người nhận: </span>
@@ -128,113 +197,114 @@ function TrackableDetail({ record }: { record: TrackableRecord }) {
               {record.address}, {record.district}, {record.city}
             </p>
             <p>
-              <span className="text-muted">Thanh toán: </span>
-              {paymentLabel[record.paymentMethod]}
-            </p>
-            <p>
               <span className="text-muted">Tổng tiền: </span>
               {formatVnd(record.total)}
             </p>
+            <ul className="mt-3 space-y-2">
+              {record.items.map((item) => (
+                <li key={`${item.slug}-${item.variantLabel || ""}`}>
+                  {item.name}
+                  {item.variantLabel ? ` · ${item.variantLabel}` : ""} × {item.quantity}
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="mt-5 space-y-2 text-sm">
-            {record.items.map((item) => (
-              <li key={`${item.slug}-${item.variantLabel || ""}`}>
-                {item.name} × {item.quantity}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <Timeline events={record.timeline} />
-      </div>
-    );
-  }
-
-  if (record.kind === "global") {
-    return (
-      <div className="mt-8 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-        <div className="surface min-w-0 p-5">
-          <p className="text-sm text-muted">Đặt hộ quốc tế · Giao dự kiến 2–4 tuần</p>
-          <h2 className="mt-1 text-2xl font-semibold text-navy">{record.code}</h2>
-          <p className="mt-3 text-sm text-muted">Tạo lúc {formatDateTime(record.createdAt)}</p>
+        ) : null}
+        {record.kind === "global" ? (
           <div className="mt-5 space-y-2 text-sm">
             <p>
               <span className="text-muted">Sản phẩm: </span>
               {record.productName} × {record.quantity}
             </p>
+            {record.notes ? (
+              <p>
+                <span className="text-muted">Ghi chú: </span>
+                {record.notes}
+              </p>
+            ) : null}
             <p>
               <span className="text-muted">Người nhận: </span>
               {record.customerName} · {record.phone}
             </p>
             <p>
-              <span className="text-muted">Tổng dự kiến: </span>
+              <span className="text-muted">Tổng tạm tính: </span>
               {formatVnd(record.estimatedTotal)}
             </p>
+          </div>
+        ) : null}
+        {record.kind === "rfq" ? (
+          <div className="mt-5 space-y-2 text-sm">
             <p>
-              <span className="text-muted">Đặt cọc: </span>
-              {record.depositRate === 1 ? "Thanh toán 100%" : "Đặt cọc 50%"} ·{" "}
-              {formatVnd(record.depositAmount)}
+              <span className="text-muted">Công ty: </span>
+              {record.companyName}
             </p>
             <p>
-              <span className="text-muted">Còn lại khi về VN: </span>
-              {formatVnd(record.remainingAmount)}
+              <span className="text-muted">Liên hệ: </span>
+              {record.contactName} · {record.phone}
+            </p>
+            <p>
+              <span className="text-muted">Nhu cầu: </span>
+              {record.productRef} · SL {record.quantity}
+            </p>
+            <p>
+              <span className="text-muted">CO/CQ: </span>
+              {record.needCoCq ? "Có yêu cầu" : "Chưa chọn"}
+            </p>
+            <p>
+              <span className="text-muted">VAT: </span>
+              {record.needVat ? "Cần xuất hóa đơn" : "Chưa chọn"}
             </p>
           </div>
-        </div>
-        <Timeline events={record.timeline} />
+        ) : null}
+        {record.kind === "service" ? (
+          <div className="mt-5 space-y-2 text-sm">
+            <p>
+              <span className="text-muted">Nhóm: </span>
+              {record.serviceGroup === "spa" ? "Spa & Làm đẹp" : record.serviceGroup === "edu" ? "Giáo dục & Đào tạo" : "Khác"}
+            </p>
+            <p>
+              <span className="text-muted">Liên hệ: </span>
+              {record.customerName} · {record.phone}
+            </p>
+            <p>
+              <span className="text-muted">Nhu cầu: </span>
+              {record.need}
+            </p>
+          </div>
+        ) : null}
       </div>
-    );
-  }
-
-  return (
-    <div className="mt-8 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-      <div className="surface min-w-0 p-5">
-        <p className="text-sm text-muted">Báo giá B2B</p>
-        <h2 className="mt-1 text-2xl font-semibold text-navy">{record.code}</h2>
-        <p className="mt-3 text-sm text-muted">Gửi lúc {formatDateTime(record.createdAt)}</p>
-        <div className="mt-5 space-y-2 text-sm">
-          <p>
-            <span className="text-muted">Công ty: </span>
-            {record.companyName}
-          </p>
-          <p>
-            <span className="text-muted">Liên hệ: </span>
-            {record.contactName} · {record.phone}
-          </p>
-          <p>
-            <span className="text-muted">Nhu cầu: </span>
-            {record.productRef} · SL {record.quantity}
-          </p>
-          <p>
-            <span className="text-muted">CO/CQ: </span>
-            {record.needCoCq ? "Có yêu cầu" : "Không bắt buộc"}
-          </p>
-          <p>
-            <span className="text-muted">VAT: </span>
-            {record.needVat ? "Cần xuất hóa đơn" : "Không yêu cầu"}
-          </p>
-        </div>
-      </div>
-      <Timeline events={record.timeline} />
+      <Timeline events={record.timeline} sample={sample} />
     </div>
   );
 }
 
 function Timeline({
   events,
+  sample,
 }: {
   events: TrackableRecord["timeline"];
+  sample: boolean;
 }) {
   return (
     <ol className="surface min-w-0 space-y-4 p-5">
+      <li className="text-sm text-muted">
+        {sample
+          ? "Đây là mốc minh họa của đơn mẫu, không phản ánh kho hay vận đơn thật."
+          : "Các mốc dưới đây chỉ mô tả việc lưu trên thiết bị. Cửa hàng chưa nhận yêu cầu."}
+      </li>
       {events.map((event) => (
         <li key={`${event.status}-${event.label}`} className="flex gap-3">
-          <span className={`mt-1 h-2.5 w-2.5 ${event.done ? "bg-navy" : "bg-line"}`} />
+          <span
+            className={`mt-1 h-2.5 w-2.5 ${event.done ? "bg-navy" : "border border-[var(--color-control-border)] bg-white"}`}
+            aria-hidden
+          />
           <div>
-            <p className="font-semibold text-navy">{event.label}</p>
+            <p className="font-semibold">
+              {event.label}
+              <span className="sr-only">{event.done ? " — đã ghi nhận trên bản demo" : " — chưa thực hiện"}</span>
+            </p>
             <p className="text-sm text-muted">{event.detail}</p>
-            {event.at ? (
-              <p className="mt-1 text-xs text-muted">{formatDateTime(event.at)}</p>
-            ) : null}
+            {event.at ? <p className="mt-1 text-xs text-muted">{formatDateTime(event.at)}</p> : null}
           </div>
         </li>
       ))}

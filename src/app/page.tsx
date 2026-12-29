@@ -1,251 +1,162 @@
 import Link from "next/link";
-import { categories } from "@/data/categories";
-import { company } from "@/data/company";
 import { catalogService } from "@/services/catalog.service";
 import { pageMetadata } from "@/lib/seo";
-import { formatVnd } from "@/lib/format";
-import { CATEGORY_ICONS } from "@/lib/catalog-icons";
-import {
-  LEAD_TIME_BUCKET_LABEL,
-  STOCK_STATUS_LABEL,
-  SUPPLY_CHANNEL_LABEL,
-  moqWholesalePrice,
-  supplyChannelOf,
-  wholesaleSavingsPercent,
-} from "@/lib/catalog-meta";
-import { HomeHero } from "@/components/home/home-hero";
-import { TrustStrip } from "@/components/home/trust-strip";
 import { ProductCard } from "@/components/product/product-card";
-import { SavingsBadge } from "@/components/product/savings-badge";
+import { EditorialImage } from "@/components/product/product-image";
+import { company } from "@/data/company";
 
 export const metadata = pageMetadata(
-  "Catalog tiện ích B2B/B2C",
-  "Dolphin Mart: catalog SKU nội địa, đặt hộ Amazon 2–4 tuần và báo giá vật tư nhà máy. Vận hành bởi Dolphin Software.",
+  "Cung ứng nội địa, đặt hộ Amazon, báo giá B2B và dịch vụ",
+  "Dolphin Mart: 28 mã SKU, bốn luồng tách biệt gồm hàng nội địa, đặt hộ Amazon, báo giá B2B và tư vấn dịch vụ đối tác.",
 );
 
 export default function HomePage() {
   const products = catalogService.listProductsSync();
-  const featured = products.filter((product) => product.featured).slice(0, 12);
-  const featuredCards = featured.slice(0, 8);
+  const featuredSkus = ["DM-PET-001", "DM-BIZ-001", "DM-AMZ-002", "DM-IND-001"];
+  const featured = featuredSkus
+    .map((sku) => products.find((product) => product.sku === sku))
+    .filter((product): product is NonNullable<typeof product> => Boolean(product));
+  const counts = {
+    domestic: products.filter((product) => product.supply_channel === "domestic").length,
+    amazon: products.filter((product) => product.supply_channel === "amazon").length,
+    b2b: products.filter((product) => product.supply_channel === "b2b").length,
+  };
 
   return (
-    <div>
-      <HomeHero />
-      <TrustStrip />
-
-      <section className="container-page py-3">
-        <div className="mb-2 flex items-end justify-between gap-3">
-          <div>
-            <h2 className="text-base font-semibold">SKU nổi bật</h2>
-            <p className="mt-0.5 hidden text-sm text-muted sm:block">
-              Ảnh studio, giá lẻ, giá sỉ/MOQ và mức tiết kiệm tính từ bậc giá thật.
-            </p>
+    <div className="container-page py-6 md:py-7">
+      <section className="surface mb-6 grid items-center gap-6 p-4 md:grid-cols-[1.35fr_1fr] md:p-8">
+        <div>
+          <p className="eyebrow mb-2 hidden md:block">DOLPHIN MART · VẬN HÀNH BỞI DOLPHIN SOFTWARE</p>
+          <p className="eyebrow mb-2 md:hidden">4 LUỒNG TÁCH BIỆT</p>
+          <h1 className="headline text-[22px] leading-snug md:text-[28px] md:leading-[1.28]">
+            <span className="md:hidden">Catalog SKU nội địa, đặt hộ Amazon, B2B & Dịch vụ</span>
+            <span className="hidden md:inline">
+              Cung ứng nội địa, đặt hộ Amazon, báo giá B2B và kết nối dịch vụ đối tác
+            </span>
+          </h1>
+          <p className="mt-2 max-w-xl text-sm text-muted md:mt-3">
+            Tra cứu {products.length} mã SKU theo quy cách, bậc giá theo số lượng, tồn kho và hóa đơn VAT.
+            Bốn luồng tách biệt giúp chọn đúng hình thức đặt hàng ngay từ đầu.
+          </p>
+          <div className="mt-4 flex flex-col gap-2 md:flex-row md:flex-wrap">
+            <Link href="/products/?channel=domestic" className="btn-primary">
+              Xem hàng có sẵn ({counts.domestic} SKU)
+            </Link>
+            <div className="grid grid-cols-2 gap-2 md:contents">
+              <Link href="/global-order/" className="btn-secondary">
+                Tính phí đặt hộ Amazon
+              </Link>
+              <Link href="/sourcing/" className="btn-secondary">
+                Báo giá B2B nhà máy
+              </Link>
+            </div>
+            <Link href="/services/" className="btn-ghost hidden md:inline-flex">
+              Dịch vụ Spa & Edu →
+            </Link>
           </div>
-          <Link href="/products/" className="text-sm font-semibold text-brand">
-            Mở catalog
+        </div>
+        <div className="hidden overflow-hidden rounded-[4px] border border-line md:block">
+          <div className="aspect-[16/10] bg-[#F5F2EC]">
+            <EditorialImage fileName="hero-flagship.webp" alt="Danh mục sản phẩm Dolphin Mart" priority />
+          </div>
+        </div>
+      </section>
+
+      <section className="mb-7">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-bold md:text-xl">4 mảng cung ứng & dịch vụ</h2>
+          <p className="hidden text-xs text-muted md:block">
+            Mỗi mảng có luồng giỏ hàng hoặc biểu mẫu riêng, không trộn lẫn
+          </p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <article className="surface flex flex-col gap-2 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="badge badge-success">Giao nhanh 1–3 ngày</span>
+              <span className="tabular-nums text-xs text-muted">{counts.domestic} SKU</span>
+            </div>
+            <h3 className="text-base font-semibold">Hàng có sẵn nội địa</h3>
+            <p className="text-[13px] text-muted">
+              Phụ kiện thú cưng & vật tư kinh doanh sẵn kho, có hỗ trợ hóa đơn VAT. Miễn phí giao nội địa cho đơn từ 499.000 ₫.
+            </p>
+            <Link href="/products/?channel=domestic" className="inline-link mt-auto pt-1 text-[13px] font-semibold">
+              Xem {counts.domestic} SKU nội địa →
+            </Link>
+          </article>
+          <article className="surface flex flex-col gap-2 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="badge badge-brand">Dự kiến 2–4 tuần</span>
+              <span className="tabular-nums text-xs text-muted">{counts.amazon} SKU</span>
+            </div>
+            <h3 className="text-base font-semibold">Đặt hộ Amazon & Quốc tế</h3>
+            <p className="text-[13px] text-muted">
+              Tách giỏ riêng, bảng phí từng dòng rõ ràng (dịch vụ, vận chuyển QT, hải quan), cọc 50% hoặc 100%.
+            </p>
+            <Link href="/global-order/" className="inline-link mt-auto pt-1 text-[13px] font-semibold">
+              Tính phí & gửi link →
+            </Link>
+          </article>
+          <article className="surface flex flex-col gap-2 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="badge badge-info">Theo lô · VAT</span>
+              <span className="tabular-nums text-xs text-muted">{counts.b2b} SKU</span>
+            </div>
+            <h3 className="text-base font-semibold">Báo giá B2B & Nhà máy</h3>
+            <p className="text-[13px] text-muted">
+              Hạt nhựa PE/PP, màng PE, găng tay PU, carton theo MOQ. Báo giá riêng theo sản lượng.
+            </p>
+            <Link href="/sourcing/" className="inline-link mt-auto pt-1 text-[13px] font-semibold">
+              Mở bảng giá & RFQ →
+            </Link>
+          </article>
+          <article className="surface flex flex-col gap-2 border-dashed border-[#B45309] p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="badge badge-sample">Nội dung mẫu</span>
+              <span className="text-xs text-muted">Mảng mới</span>
+            </div>
+            <h3 className="text-base font-semibold">Dịch vụ đối tác (Spa · Edu)</h3>
+            <p className="text-[13px] text-muted">
+              Nội dung mẫu về dịch vụ spa và đào tạo. Để lại thông tin tư vấn.
+            </p>
+            <Link href="/services/" className="inline-link mt-auto pt-1 text-[13px] font-semibold">
+              Để lại thông tin tư vấn →
+            </Link>
+          </article>
+        </div>
+      </section>
+
+      <section className="mb-7">
+        <div className="mb-3 flex items-baseline justify-between gap-2">
+          <h2 className="text-lg font-bold md:text-xl">Sản phẩm tiêu biểu từ catalog ({products.length} SKU)</h2>
+          <Link href="/products/" className="inline-link text-[13px] font-semibold">
+            Mở toàn bộ danh mục →
           </Link>
         </div>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {featuredCards.map((product) => (
-            <ProductCard key={product.slug} product={product} compact />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {featured.map((product) => (
+            <ProductCard key={product.slug} product={product} />
           ))}
         </div>
       </section>
 
-      <section className="border-y border-line bg-white">
-        <div className="container-page py-4">
-          <div className="mb-2 flex items-end justify-between gap-3">
-            <h2 className="text-base font-semibold">Ngành hàng</h2>
-            <Link href="/products/" className="text-sm font-semibold text-brand">
-              Mở catalog đầy đủ
-            </Link>
-          </div>
-          <div className="hidden overflow-x-auto md:block">
-            <table className="data-table min-w-[720px]">
-              <thead>
-                <tr>
-                  <th>Mã nhóm</th>
-                  <th>Ngành hàng</th>
-                  <th>Đối tượng</th>
-                  <th>Hình thức</th>
-                  <th className="num">SKU</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                {categories.map((category) => {
-                  const Icon = CATEGORY_ICONS[category.slug];
-                  return (
-                    <tr key={category.slug}>
-                      <td className="tabular-nums font-medium">{category.priority}</td>
-                      <td>
-                        <p className="flex items-center gap-2 font-semibold">
-                          <Icon size={15} className="text-brand" />
-                          {category.name}
-                        </p>
-                        <p className="text-muted">{category.description}</p>
-                      </td>
-                      <td>{category.audience}</td>
-                      <td>{category.positioning}</td>
-                      <td className="num tabular-nums">
-                        {products.filter((product) => product.category === category.slug).length}
-                      </td>
-                      <td>
-                        <Link
-                          href={
-                            category.slug === "global-products"
-                              ? "/global-order/"
-                              : category.slug === "industrial-supplies"
-                                ? "/sourcing/"
-                                : `/products/?category=${category.slug}`
-                          }
-                          className="font-semibold text-brand"
-                        >
-                          Xem
-                        </Link>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <div className="grid gap-2 md:hidden">
-            {categories.map((category) => {
-              const Icon = CATEGORY_ICONS[category.slug];
-              return (
-                <Link
-                  key={category.slug}
-                  href={
-                    category.slug === "global-products"
-                      ? "/global-order/"
-                      : category.slug === "industrial-supplies"
-                        ? "/sourcing/"
-                        : `/products/?category=${category.slug}`
-                  }
-                  className="flex min-h-11 items-start gap-3 border border-line bg-mist p-3"
-                >
-                  <Icon size={18} className="mt-0.5 text-brand" />
-                  <span>
-                    <span className="block text-sm font-semibold">{category.name}</span>
-                    <span className="mt-1 block text-xs text-muted">{category.positioning}</span>
-                    <span className="tabular-nums mt-1 block text-xs text-brand">
-                      {products.filter((product) => product.category === category.slug).length} SKU
-                    </span>
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
+      <section className="surface grid gap-4 p-4 md:grid-cols-4 md:p-6">
+        <div>
+          <p className="text-sm font-bold">Bậc giá minh bạch theo số lượng</p>
+          <p className="mt-1 text-xs text-muted">Ghi rõ mức số lượng tối thiểu cho từng đơn giá sỉ.</p>
         </div>
-      </section>
-
-      <section className="container-page py-4">
-        <div className="mb-2 flex items-end justify-between gap-3">
-          <h2 className="text-base font-semibold">Tra cứu nhanh SKU</h2>
-          <Link href="/products/?view=table" className="text-sm font-semibold text-brand">
-            Xem dạng bảng
-          </Link>
+        <div>
+          <p className="text-sm font-bold">Bảng phí đặt hộ từng dòng</p>
+          <p className="mt-1 text-xs text-muted">Tách rõ giá hàng tham khảo, phí dịch vụ, vận chuyển QT và hải quan.</p>
         </div>
-        <div className="hidden overflow-x-auto border border-line bg-white md:block">
-          <table className="data-table min-w-[980px]">
-            <thead>
-              <tr>
-                <th>SKU</th>
-                <th>Tên & quy cách</th>
-                <th>ĐVT</th>
-                <th className="num">Giá lẻ</th>
-                <th className="num">Giá sỉ/MOQ</th>
-                <th>Giao hàng</th>
-                <th>VAT</th>
-                <th>Kho</th>
-                <th>Cung ứng</th>
-              </tr>
-            </thead>
-            <tbody>
-              {featured.map((product) => {
-                const wholesale = moqWholesalePrice(product);
-                const savings = wholesaleSavingsPercent(product);
-                return (
-                  <tr key={product.slug}>
-                    <td className="tabular-nums font-semibold">
-                      <Link href={`/products/${product.slug}/`} className="text-brand">
-                        {product.sku}
-                      </Link>
-                    </td>
-                    <td>
-                      <Link href={`/products/${product.slug}/`} className="font-medium">
-                        {product.name}
-                      </Link>
-                      <p className="text-muted">{product.summary}</p>
-                    </td>
-                    <td>{product.unit}</td>
-                    <td className="num tabular-nums">
-                      {product.selling_price === null ? "—" : formatVnd(product.selling_price)}
-                    </td>
-                    <td className="num tabular-nums">
-                      {wholesale === null
-                        ? `MOQ ${product.moq}`
-                        : `${formatVnd(wholesale)} · MOQ ${product.moq}`}
-                      {savings ? (
-                        <span className="mt-1 flex justify-end">
-                          <SavingsBadge percent={savings} />
-                        </span>
-                      ) : null}
-                    </td>
-                    <td className="tabular-nums">{LEAD_TIME_BUCKET_LABEL[product.lead_time_bucket]}</td>
-                    <td>{product.vat_invoice ? "Có" : "Không"}</td>
-                    <td>
-                      {STOCK_STATUS_LABEL[product.stock_status]}
-                      {product.stock_qty !== null ? (
-                        <span className="tabular-nums text-muted"> · {product.stock_qty}</span>
-                      ) : null}
-                    </td>
-                    <td>{SUPPLY_CHANNEL_LABEL[supplyChannelOf(product)]}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div>
+          <p className="text-sm font-bold">Hỗ trợ xuất hóa đơn VAT</p>
+          <p className="mt-1 text-xs text-muted">Hỗ trợ xuất hóa đơn VAT cho hàng nội địa và vật tư công nghiệp.</p>
         </div>
-        <div className="grid gap-2 md:hidden">
-          {featured.slice(0, 6).map((product) => (
-            <Link
-              key={product.slug}
-              href={`/products/${product.slug}/`}
-              className="border border-line bg-white p-3"
-            >
-              <p className="tabular-nums text-xs font-semibold text-brand">{product.sku}</p>
-              <p className="text-sm font-semibold">{product.name}</p>
-              <p className="tabular-nums mt-1 text-xs text-muted">
-                {product.selling_price === null ? "Báo giá" : formatVnd(product.selling_price)} · MOQ{" "}
-                {product.moq} {product.unit} · {LEAD_TIME_BUCKET_LABEL[product.lead_time_bucket]}
-              </p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="border-t border-line bg-white">
-        <div className="container-page grid gap-3 py-4 md:grid-cols-3">
-          <div className="border border-line p-3">
-            <p className="text-sm font-semibold">Liên hệ vận hành</p>
-            <p className="mt-1 text-sm text-muted">
-              {company.representative} · {company.phone} · {company.email}
-            </p>
-          </div>
-          <div className="border border-line p-3">
-            <p className="text-sm font-semibold">Pháp lý</p>
-            <p className="mt-1 text-sm text-muted">
-              MST {company.taxCode} · ĐKKD {company.businessLicense}
-            </p>
-          </div>
-          <div className="border border-line p-3">
-            <p className="text-sm font-semibold">Zalo báo giá</p>
-            <a href={company.zaloUrl} className="mt-1 inline-block text-sm font-semibold text-brand">
-              {company.zaloUrl}
-            </a>
-          </div>
+        <div>
+          <p className="text-sm font-bold">Hỗ trợ trực tiếp 8:00–21:00</p>
+          <p className="mt-1 text-xs text-muted">
+            Hotline / Zalo {company.phone} · Thứ Hai đến Chủ nhật.
+          </p>
         </div>
       </section>
     </div>

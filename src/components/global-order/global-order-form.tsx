@@ -5,8 +5,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { company, USD_VND_REFERENCE_RATE } from "@/data/company";
-import { Field } from "@/components/forms/field";
+import { Field, TextAreaField } from "@/components/forms/field";
+import { ErrorSummary } from "@/components/forms/error-summary";
+import { DemoSuccess } from "@/components/forms/demo-success";
 import { ProductImage } from "@/components/product/product-image";
+import { DEMO_TOAST } from "@/lib/demo";
 import {
   formatVnd,
   isValidEmail,
@@ -14,6 +17,7 @@ import {
   isValidPhone,
 } from "@/lib/format";
 import { estimateGlobalOrder, splitDeposit } from "@/lib/global-estimate";
+import { parseMoneyInput, parsePositiveInt } from "@/lib/stock";
 import { catalogService } from "@/services/catalog.service";
 import { orderService } from "@/services/order.service";
 import type { GlobalDepositRate, GlobalOrderRequest } from "@/types/commerce";
@@ -45,6 +49,7 @@ export function GlobalOrderForm() {
     .filter((product) => product.orderType === "global_order");
   const prefill = skuParam ? catalogService.getProductBySlugSync(skuParam) : undefined;
   const prefillValid = prefill?.orderType === "global_order" ? prefill : undefined;
+  const invalidSku = Boolean(skuParam && !prefillValid);
 
   const [form, setForm] = useState<typeof emptyForm>(() => ({
     ...emptyForm,
@@ -72,25 +77,48 @@ export function GlobalOrderForm() {
   }
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errorFocusKey, setErrorFocusKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState<GlobalOrderRequest | null>(null);
 
-  const quantity = Math.max(1, Number(form.quantity) || 1);
-  const unitPrice = Number(form.unitPrice) || 0;
+  const quantity = parsePositiveInt(form.quantity);
+  const unitPrice = parseMoneyInput(form.unitPrice);
+  const estimateReady = Boolean(quantity && unitPrice);
   const estimate = useMemo(
     () =>
-      estimateGlobalOrder({
-        currency: form.currency,
-        unitPrice,
-        quantity,
-      }),
-    [form.currency, unitPrice, quantity],
+      estimateReady
+        ? estimateGlobalOrder({
+            currency: form.currency,
+            unitPrice: unitPrice ?? 0,
+            quantity: quantity ?? 1,
+          })
+        : null,
+    [estimateReady, form.currency, unitPrice, quantity],
   );
-  const deposit = splitDeposit(estimate.estimatedTotal, form.depositRate);
+  const deposit = estimate ? splitDeposit(estimate.estimatedTotal, form.depositRate) : null;
   const selectedCatalog = catalog.find((item) => item.slug === form.sku);
 
   function update<K extends keyof typeof emptyForm>(key: K, value: (typeof emptyForm)[K]) {
     setForm((current) => ({ ...current, [key]: value }));
+    setErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  }
+
+  function switchSource(sourceType: "catalog" | "link") {
+    setForm((current) => ({
+      ...current,
+      sourceType,
+      sku: sourceType === "catalog" ? current.sku : "",
+      productUrl: sourceType === "link" ? current.productUrl : "",
+      productName: sourceType === "catalog" ? current.productName : "",
+      unitPrice: "",
+      currency: sourceType === "catalog" ? "VND" : "USD",
+    }));
+    setErrors({});
   }
 
   function selectCatalogSku(slug: string) {
@@ -102,37 +130,55 @@ export function GlobalOrderForm() {
       sku: product.slug,
       productName: product.name,
       currency: "VND",
-      unitPrice: product.selling_price ? String(product.selling_price) : current.unitPrice,
+      unitPrice: product.selling_price ? String(product.selling_price) : "",
     }));
+    setErrors((current) => {
+      const next = { ...current };
+      delete next.sku;
+      delete next.productName;
+      delete next.unitPrice;
+      return next;
+    });
+  }
+
+  function changeCurrency(currency: "USD" | "VND") {
+    setForm((current) => ({ ...current, currency, unitPrice: "" }));
+    setErrors((current) => {
+      const next = { ...current };
+      delete next.unitPrice;
+      return next;
+    });
   }
 
   function validate() {
     const next: Record<string, string> = {};
     if (form.sourceType === "link") {
       if (!isValidHttpUrl(form.productUrl)) {
-        next.productUrl = "Dán link sản phẩm Amazon hoặc trang quốc tế hợp lệ.";
+        next.productUrl = "Link sản phẩm: dán link Amazon hoặc trang quốc tế hợp lệ.";
       }
     } else if (!form.sku) {
-      next.sku = "Chọn một sản phẩm trong catalog quốc tế.";
+      next.sku = "Sản phẩm catalog: chọn một SKU Amazon tham chiếu.";
     }
-    if (form.productName.trim().length < 3) next.productName = "Nhập tên sản phẩm.";
-    if (!Number.isFinite(quantity) || quantity < 1) next.quantity = "Số lượng tối thiểu là 1.";
-    if (!Number.isFinite(unitPrice) || unitPrice <= 0) {
-      next.unitPrice = "Nhập giá dự kiến lớn hơn 0.";
-    }
-    if (form.customerName.trim().length < 2) next.customerName = "Vui lòng nhập họ tên.";
-    if (!isValidPhone(form.phone)) next.phone = "Nhập số điện thoại Việt Nam hợp lệ.";
+    if (form.productName.trim().length < 3) next.productName = "Tên sản phẩm: nhập ít nhất 3 ký tự.";
+    if (!quantity) next.quantity = "Số lượng: nhập số nguyên từ 1 trở lên.";
+    if (!unitPrice) next.unitPrice = "Giá dự kiến: nhập số lớn hơn 0. Có thể viết 329.000.";
+    if (form.customerName.trim().length < 2) next.customerName = "Họ tên: vui lòng nhập họ tên.";
+    if (!isValidPhone(form.phone)) next.phone = "Số điện thoại: nhập số di động Việt Nam gồm 10 chữ số.";
     if (form.email.trim() && !isValidEmail(form.email)) next.email = "Email chưa hợp lệ.";
-    if (form.address.trim().length < 6) next.address = "Vui lòng nhập địa chỉ nhận hàng.";
-    if (form.district.trim().length < 2) next.district = "Vui lòng nhập quận / huyện.";
-    if (form.city.trim().length < 2) next.city = "Vui lòng nhập tỉnh / thành phố.";
+    if (form.address.trim().length < 6) next.address = "Địa chỉ: vui lòng nhập địa chỉ nhận hàng.";
+    if (form.district.trim().length < 2) next.district = "Quận / Huyện: vui lòng nhập quận hoặc huyện.";
+    if (form.city.trim().length < 2) next.city = "Tỉnh / Thành phố: vui lòng nhập tỉnh hoặc thành phố.";
     setErrors(next);
     return Object.keys(next).length === 0;
   }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!validate() || submitting) return;
+    if (submitting) return;
+    if (!validate() || !quantity || !unitPrice) {
+      setErrorFocusKey((current) => current + 1);
+      return;
+    }
     setSubmitting(true);
     try {
       const created = await orderService.submitGlobalOrder({
@@ -144,18 +190,18 @@ export function GlobalOrderForm() {
         city: form.city.trim(),
         sourceType: form.sourceType,
         productName: form.productName.trim(),
-        productUrl: form.productUrl.trim(),
-        sku: form.sku,
+        productUrl: form.sourceType === "link" ? form.productUrl.trim() : "",
+        sku: form.sourceType === "catalog" ? form.sku : "",
         quantity,
         notes: form.notes.trim(),
         currency: form.currency,
         productPriceInput: unitPrice,
         depositRate: form.depositRate,
       });
-      toast.success("Đã tạo yêu cầu đặt hộ", { description: created.code });
+      toast.success(DEMO_TOAST, { description: `Mã lưu trên thiết bị ${created.code}` });
       setSubmitted(created);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Không gửi được yêu cầu.");
+      toast.error(error instanceof Error ? error.message : "Không lưu được yêu cầu trên thiết bị này.");
     } finally {
       setSubmitting(false);
     }
@@ -164,317 +210,368 @@ export function GlobalOrderForm() {
   if (submitted) {
     return (
       <div className="container-page py-10">
-        <div className="surface mx-auto max-w-2xl p-6 md:p-8">
-          <p className="eyebrow">Đặt hộ quốc tế</p>
-          <h1 className="headline mt-2 text-3xl">
-            Mã yêu cầu <span className="whitespace-nowrap">{submitted.code}</span>
-          </h1>
-          <p className="mt-3 text-sm leading-7 text-muted">
-            Dolphin Mart sẽ liên hệ để xác nhận giá cuối và hướng dẫn{" "}
-            {submitted.depositRate === 1 ? "thanh toán 100%" : "đặt cọc 50%"}. Giao dự
-            kiến 2–4 tuần sau khi mua thành công.
-          </p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link href={`/orders/?code=${submitted.code}`} className="btn-primary">
-              Tra cứu yêu cầu
-            </Link>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => {
-                setSubmitted(null);
-                setForm(emptyForm);
-              }}
-            >
-              Tạo yêu cầu khác
-            </button>
-          </div>
-        </div>
+        <DemoSuccess
+          title="Đã lưu yêu cầu đặt hộ trên thiết bị này"
+          code={submitted.code}
+          trackHref={`/orders/?code=${submitted.code}`}
+          extra={
+            <p className="mt-3 text-sm text-muted">
+              {submitted.productName} × {submitted.quantity}
+              {submitted.notes ? ` · ${submitted.notes}` : ""}. Tổng tạm tính {formatVnd(submitted.estimatedTotal)}.
+            </p>
+          }
+        />
       </div>
     );
   }
 
   return (
     <div className="container-page min-w-0 py-4">
-      <p className="eyebrow">Luồng tách biệt · Không vào giỏ nội địa</p>
-      <h1 className="headline mt-1 text-2xl md:text-3xl">Đặt hộ Amazon & quốc tế</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
-        Luồng tách khỏi giỏ nội địa. Dán link Amazon hoặc chọn SKU tham chiếu, xem
-        bảng chi phí từng dòng, chọn cọc 50% hoặc 100%. Giao dự kiến 2–4 tuần.
+      <p className="text-xs text-muted">
+        <Link href="/">Trang chủ</Link> / <span className="font-semibold text-foreground">Đặt hộ Amazon & Quốc tế</span>
       </p>
-    <div className="mt-4 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
-      <form onSubmit={onSubmit} className="order-2 min-w-0 space-y-4 lg:order-1" noValidate>
-        <section className="surface grid gap-4 p-5">
-          <h2 className="font-semibold text-navy">1. Nguồn sản phẩm</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              className={`min-h-11 border px-4 py-3 text-left text-sm ${
-                form.sourceType === "link" ? "border-brand bg-tint" : "border-line bg-white"
-              }`}
-              onClick={() => update("sourceType", "link")}
-            >
-              Dán link quốc tế
-            </button>
-            <button
-              type="button"
-              className={`min-h-11 border px-4 py-3 text-left text-sm ${
-                form.sourceType === "catalog" ? "border-brand bg-tint" : "border-line bg-white"
-              }`}
-              onClick={() => update("sourceType", "catalog")}
-            >
-              Chọn SKU Amazon tham chiếu
-            </button>
+      <h1 className="headline mt-2 text-[22px] md:text-[28px]">Đặt hộ Amazon & Quốc tế</h1>
+      <p className="mt-2 max-w-2xl text-sm text-muted">
+        Gửi link sản phẩm hoặc chọn từ {catalog.length} SKU tham chiếu. Hiển thị từng khoản phí trước khi lưu yêu cầu trên thiết bị.
+      </p>
+      {invalidSku ? (
+        <p className="callout callout-warning mt-3">
+          Liên kết sản phẩm không hợp lệ. Form đang ở chế độ dán link quốc tế.
+        </p>
+      ) : null}
+
+      <div className="mt-4 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,440px)]">
+        <form id="global-order-form" onSubmit={onSubmit} className="surface min-w-0 space-y-4 p-4 md:p-5" noValidate>
+          <ErrorSummary errors={errors} focusKey={errorFocusKey} />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold">1. Nguồn sản phẩm</h2>
+            <span className="badge badge-brand">Tách riêng khỏi giỏ nội địa</span>
           </div>
+          <p className="text-xs text-muted">Đánh dấu * là thông tin bắt buộc. Bản demo không gửi yêu cầu tới cửa hàng.</p>
+          <fieldset className="min-w-0 border-0 p-0">
+            <legend className="sr-only">Nguồn sản phẩm</legend>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                className="variant-chip"
+                aria-pressed={form.sourceType === "link"}
+                onClick={() => switchSource("link")}
+              >
+                {form.sourceType === "link" ? "✓ " : ""}Dán link quốc tế
+              </button>
+              <button
+                type="button"
+                className="variant-chip"
+                aria-pressed={form.sourceType === "catalog"}
+                onClick={() => switchSource("catalog")}
+              >
+                {form.sourceType === "catalog" ? "✓ " : ""}Chọn SKU Amazon tham chiếu
+              </button>
+            </div>
+          </fieldset>
 
           {form.sourceType === "link" ? (
             <Field
+              id="productUrl"
               label="Link Amazon / sản phẩm quốc tế"
               value={form.productUrl}
               error={errors.productUrl}
+              type="url"
+              autoComplete="url"
               placeholder="https://www.amazon.com/..."
               onChange={(value) => update("productUrl", value)}
             />
           ) : (
             <div>
-              <p className="mb-2 text-sm font-medium text-navy">Sản phẩm catalog</p>
-              <div className="grid gap-3">
+              <label className="mb-1.5 block text-[13px] font-semibold" htmlFor="sku">
+                Sản phẩm catalog <span className="text-terracotta">*</span>
+              </label>
+              <select
+                id="sku"
+                className="field"
+                value={form.sku}
+                aria-invalid={Boolean(errors.sku)}
+                onChange={(event) => selectCatalogSku(event.target.value)}
+              >
+                <option value="">Chọn SKU Amazon tham chiếu</option>
                 {catalog.map((product) => (
-                  <button
-                    key={product.slug}
-                    type="button"
-                    onClick={() => selectCatalogSku(product.slug)}
-                    className={`flex min-h-11 items-center gap-3 border p-3 text-left ${
-                      form.sku === product.slug ? "border-brand bg-tint" : "border-line bg-white"
-                    }`}
-                  >
-                    <div className="h-14 w-14 overflow-hidden bg-stone">
-                      <ProductImage fileName={product.images[0]} alt={product.name} />
-                    </div>
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold">{product.name}</span>
-                      <span className="text-xs text-muted">{product.sku}</span>
-                    </span>
-                  </button>
+                  <option key={product.slug} value={product.slug}>
+                    {product.sku} — {product.name}
+                  </option>
                 ))}
-              </div>
-              {errors.sku ? <p className="mt-1 text-xs text-terracotta">{errors.sku}</p> : null}
+              </select>
+              {errors.sku ? <p className="mt-1 text-xs font-semibold text-terracotta">{errors.sku}</p> : null}
             </div>
           )}
 
           <Field
+            id="productName"
             label="Tên sản phẩm"
             value={form.productName}
             error={errors.productName}
             onChange={(value) => update("productName", value)}
           />
+          {selectedCatalog?.selling_price ? (
+            <p className="text-xs text-muted">
+              Giá hàng tham khảo <strong>{formatVnd(selectedCatalog.selling_price)}</strong> chưa bao gồm phí dịch vụ mua hộ, vận chuyển quốc tế và thông quan dự kiến.
+            </p>
+          ) : null}
+
           <div className="grid gap-4 md:grid-cols-3">
-            <Field
-              label="Số lượng"
-              value={form.quantity}
-              error={errors.quantity}
-              onChange={(value) => update("quantity", value)}
-            />
-            <label className="block">
-              <span className="mb-2 block text-sm font-medium text-navy">Tiền tệ giá gốc</span>
+            <div>
+              <label className="mb-1.5 block text-[13px] font-semibold" htmlFor="quantity">
+                Số lượng <span className="text-terracotta">*</span>
+              </label>
+              <div className={`qty-stepper w-full ${errors.quantity ? "is-error" : ""}`}>
+                <button
+                  type="button"
+                  className="qty-btn"
+                  aria-label="Giảm số lượng"
+                  onClick={() => update("quantity", String(Math.max(1, (quantity ?? 1) - 1)))}
+                >
+                  −
+                </button>
+                <input
+                  id="quantity"
+                  className="qty-input min-w-0 flex-1"
+                  inputMode="numeric"
+                  value={form.quantity}
+                  aria-invalid={Boolean(errors.quantity)}
+                  onChange={(event) => update("quantity", event.target.value)}
+                />
+                <button
+                  type="button"
+                  className="qty-btn"
+                  aria-label="Tăng số lượng"
+                  onClick={() => update("quantity", String((quantity ?? 0) + 1))}
+                >
+                  +
+                </button>
+              </div>
+              {errors.quantity ? <p className="mt-1 text-xs font-semibold text-terracotta">{errors.quantity}</p> : null}
+            </div>
+            <div>
+              <label className="mb-1.5 block text-[13px] font-semibold" htmlFor="currency">
+                Tiền tệ giá gốc <span className="text-terracotta">*</span>
+              </label>
               <select
+                id="currency"
                 className="field"
                 value={form.currency}
-                onChange={(event) => update("currency", event.target.value as "USD" | "VND")}
+                onChange={(event) => changeCurrency(event.target.value as "USD" | "VND")}
               >
                 <option value="USD">USD</option>
                 <option value="VND">VND</option>
               </select>
-            </label>
+            </div>
             <Field
-              label="Giá dự kiến / đơn vị"
+              id="unitPrice"
+              label={`Giá dự kiến / đơn vị (${form.currency})`}
               value={form.unitPrice}
               error={errors.unitPrice}
+              inputMode="decimal"
+              hint="Khi đổi tiền tệ, vui lòng nhập lại giá dự kiến. Có thể viết 329.000."
               onChange={(value) => update("unitPrice", value)}
             />
           </div>
-          <label className="block">
-            <span className="mb-2 block text-sm font-medium text-navy">
-              Phân loại / ghi chú
-            </span>
-            <textarea
-              className="field min-h-24"
-              value={form.notes}
-              onChange={(event) => update("notes", event.target.value)}
-              placeholder="Màu, size, điện áp, link dự phòng..."
-            />
-          </label>
-        </section>
-
-        <section className="surface grid gap-4 p-5">
-          <h2 className="font-semibold text-navy">2. Thông tin nhận hàng tại Việt Nam</h2>
-          <Field
-            label="Họ tên"
-            value={form.customerName}
-            error={errors.customerName}
-            onChange={(value) => update("customerName", value)}
+          <TextAreaField
+            id="notes"
+            label="Phân loại / ghi chú"
+            optional
+            value={form.notes}
+            placeholder="Màu, size, điện áp, link dự phòng..."
+            onChange={(value) => update("notes", value)}
           />
-          <div className="grid gap-4 md:grid-cols-2">
-            <Field
-              label="Số điện thoại"
-              value={form.phone}
-              error={errors.phone}
-              onChange={(value) => update("phone", value)}
-            />
-            <Field
-              label="Email"
-              optional
-              value={form.email}
-              error={errors.email}
-              onChange={(value) => update("email", value)}
-            />
+
+          <div className="border-t border-line pt-4">
+            <h2 className="text-base font-bold">2. Thông tin nhận hàng tại Việt Nam</h2>
+            <div className="mt-3 grid gap-4 md:grid-cols-2">
+              <Field
+                id="customerName"
+                label="Họ tên"
+                value={form.customerName}
+                error={errors.customerName}
+                autoComplete="shipping name"
+                onChange={(value) => update("customerName", value)}
+              />
+              <Field
+                id="phone"
+                label="Số điện thoại"
+                value={form.phone}
+                error={errors.phone}
+                type="tel"
+                inputMode="tel"
+                autoComplete="shipping tel"
+                onChange={(value) => update("phone", value)}
+              />
+              <div className="md:col-span-2">
+                <Field
+                  id="email"
+                  label="Email"
+                  optional
+                  type="email"
+                  autoComplete="shipping email"
+                  value={form.email}
+                  error={errors.email}
+                  onChange={(value) => update("email", value)}
+                />
+              </div>
+              <div className="md:col-span-2">
+                <Field
+                  id="address"
+                  label="Địa chỉ"
+                  value={form.address}
+                  error={errors.address}
+                  autoComplete="shipping address-line1"
+                  onChange={(value) => update("address", value)}
+                />
+              </div>
+              <Field
+                id="district"
+                label="Quận / Huyện"
+                value={form.district}
+                error={errors.district}
+                autoComplete="shipping address-level2"
+                onChange={(value) => update("district", value)}
+              />
+              <Field
+                id="city"
+                label="Tỉnh / Thành phố"
+                value={form.city}
+                error={errors.city}
+                autoComplete="shipping address-level1"
+                onChange={(value) => update("city", value)}
+              />
+            </div>
           </div>
-          <Field
-            label="Địa chỉ"
-            value={form.address}
-            error={errors.address}
-            onChange={(value) => update("address", value)}
-          />
-          <div className="grid gap-4 md:grid-cols-2">
-            <Field
-              label="Quận / Huyện"
-              value={form.district}
-              error={errors.district}
-              onChange={(value) => update("district", value)}
-            />
-            <Field
-              label="Tỉnh / Thành phố"
-              value={form.city}
-              error={errors.city}
-              onChange={(value) => update("city", value)}
-            />
-          </div>
-        </section>
 
-        <section className="surface grid gap-3 p-5">
-          <h2 className="font-semibold text-navy">3. Đặt cọc</h2>
-          <label className="flex min-h-11 items-start gap-3 border border-line bg-stone px-4 py-3 text-sm">
-            <input
-              type="radio"
-              name="deposit"
-              className="mt-1"
-              checked={form.depositRate === 0.5}
-              onChange={() => update("depositRate", 0.5)}
-            />
-            <span>
-              <span className="font-medium">Đặt cọc 50%</span>
-              <span className="mt-1 block text-muted">
-                Thanh toán phần còn lại khi hàng về Việt Nam.
-              </span>
-            </span>
-          </label>
-          <label className="flex min-h-11 items-start gap-3 border border-line bg-stone px-4 py-3 text-sm">
-            <input
-              type="radio"
-              name="deposit"
-              className="mt-1"
-              checked={form.depositRate === 1}
-              onChange={() => update("depositRate", 1)}
-            />
-            <span>
-              <span className="font-medium">Thanh toán trước 100%</span>
-              <span className="mt-1 block text-muted">
-                Không còn khoản thu khi hàng về Việt Nam.
-              </span>
-            </span>
-          </label>
-        </section>
-
-        <p className="text-sm text-muted">
-          Xem{" "}
-          <Link href="/policies/" className="font-medium text-brand">
-            điều khoản đặt hộ quốc tế
-          </Link>
-          . Hotline / Zalo {company.phone}.
-        </p>
-
-        <button type="submit" className="btn-primary w-full md:w-auto" disabled={submitting}>
-          {submitting ? "Đang gửi yêu cầu..." : "Gửi yêu cầu đặt hộ"}
-        </button>
-      </form>
-
-      <aside className="order-1 min-w-0 space-y-4 lg:order-2">
-        <div className="surface p-5">
-          <h2 className="font-semibold text-navy">Ước tính chi phí minh bạch</h2>
-          <p className="mt-2 text-xs leading-5 text-muted">
-            Tỷ giá tham khảo 1 USD = {USD_VND_REFERENCE_RATE.toLocaleString("vi-VN")} ₫.
-            Số liệu mang tính dự kiến, chốt lại sau khi Dolphin Mart kiểm tra link.
-          </p>
-          {selectedCatalog ? (
-            <p className="mt-3 text-sm text-muted">Đang chọn: {selectedCatalog.shortName}</p>
-          ) : null}
-          <div className="mt-4 min-w-0">
-            <table className="data-table w-full table-fixed">
-              <tbody>
-                <tr>
-                  <th className="w-[58%]">
-                    {form.currency === "USD"
-                      ? "Giá gốc ước tính (USD → VND)"
-                      : "Giá gốc ước tính (VND)"}
-                  </th>
-                  <td className="num tabular-nums">
-                    {form.currency === "USD" ? (
-                      <>
-                        <span className="block text-[11px] font-normal text-muted">
-                          {unitPrice || 0} USD × {quantity}
-                        </span>
-                        {formatVnd(estimate.productPriceVnd)}
-                      </>
-                    ) : (
-                      formatVnd(estimate.productPriceVnd)
-                    )}
-                  </td>
-                </tr>
-                <tr>
-                  <th>Phí dịch vụ mua hộ</th>
-                  <td className="num tabular-nums">{formatVnd(estimate.serviceFee)}</td>
-                </tr>
-                <tr>
-                  <th>Vận chuyển quốc tế & thông quan dự kiến</th>
-                  <td className="num tabular-nums">
-                    {formatVnd(estimate.intlShippingFee + estimate.customsFee)}
-                    <span className="mt-1 block whitespace-normal text-[11px] font-normal text-muted">
-                      VCQT {formatVnd(estimate.intlShippingFee)} · Thông quan {formatVnd(estimate.customsFee)}
+          <div className="border-t border-line pt-4">
+            <h2 className="text-base font-bold">3. Đặt cọc</h2>
+            <fieldset className="mt-3 min-w-0 border-0 p-0">
+              <legend className="sr-only">Đặt cọc</legend>
+              <div className="grid gap-2">
+                <label className="flex min-h-11 items-start gap-3 border border-line px-4 py-3 text-sm">
+                  <input
+                    type="radio"
+                    name="deposit"
+                    className="mt-1"
+                    checked={form.depositRate === 0.5}
+                    onChange={() => update("depositRate", 0.5)}
+                  />
+                  <span>
+                    <span className="font-medium">
+                      Đặt cọc 50%{deposit ? ` (${formatVnd(deposit.depositAmount)})` : ""}
                     </span>
-                  </td>
-                </tr>
-                <tr>
-                  <th>Tổng tạm tính</th>
-                  <td className="num tabular-nums font-semibold">{formatVnd(estimate.estimatedTotal)}</td>
-                </tr>
-                <tr>
-                  <th>Tiền cọc ({form.depositRate === 1 ? "100%" : "50%"})</th>
-                  <td className="num tabular-nums">{formatVnd(deposit.depositAmount)}</td>
-                </tr>
-                <tr>
-                  <th>Thanh toán khi nhận hàng</th>
-                  <td className="num tabular-nums">{formatVnd(deposit.remainingAmount)}</td>
-                </tr>
-                <tr>
-                  <th>Thời gian dự kiến</th>
-                  <td className="tabular-nums">2–4 tuần</td>
-                </tr>
-              </tbody>
-            </table>
+                    <span className="mt-1 block text-muted">Thanh toán phần còn lại khi hàng về Việt Nam.</span>
+                  </span>
+                </label>
+                <label className="flex min-h-11 items-start gap-3 border border-line px-4 py-3 text-sm">
+                  <input
+                    type="radio"
+                    name="deposit"
+                    className="mt-1"
+                    checked={form.depositRate === 1}
+                    onChange={() => update("depositRate", 1)}
+                  />
+                  <span>
+                    <span className="font-medium">
+                      Thanh toán trước 100%{deposit ? ` (${formatVnd(deposit.depositAmount)})` : ""}
+                    </span>
+                    <span className="mt-1 block text-muted">Không còn khoản thu khi hàng về Việt Nam.</span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
           </div>
-        </div>
 
-        <div className="border border-line bg-midnight p-5 text-white">
-          <h2 className="font-semibold">Điều khoản đặt hộ quốc tế</h2>
-          <ul className="mt-3 space-y-2 text-sm leading-6 text-white/75">
-            <li>Thời gian giao dự kiến 2–4 tuần sau khi mua thành công.</li>
-            <li>Dolphin Mart kiểm tra hàng theo link/thông số trước khi mua.</li>
-            <li>Hỗ trợ khiếu nại theo chính sách hãng hoặc sàn gốc.</li>
-            <li>Chính sách đổi trả/bảo hành riêng, không áp dụng như hàng nội địa.</li>
-          </ul>
-        </div>
-      </aside>
-    </div>
+          <button type="submit" className="btn-primary w-full lg:hidden" disabled={submitting}>
+            {submitting ? "Đang lưu trên thiết bị..." : "Lưu yêu cầu đặt hộ trên thiết bị"}
+          </button>
+        </form>
+
+        <aside className="surface h-fit min-w-0 p-4 md:sticky md:top-24 md:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-bold">Bảng phí ước tính</h2>
+            <span className="badge badge-neutral">2–4 tuần</span>
+          </div>
+          {selectedCatalog ? (
+            <div className="mt-3 flex gap-3 border-b border-line pb-3">
+              <div className="h-14 w-14 overflow-hidden border border-line">
+                <ProductImage fileName={selectedCatalog.images[0]} alt="" />
+              </div>
+              <div>
+                <p className="tabular-nums text-xs font-bold text-brand-deep">{selectedCatalog.sku}</p>
+                <p className="text-sm font-semibold">{selectedCatalog.shortName}</p>
+                <p className="text-xs text-muted">
+                  SL: {quantity ?? "—"} · Tỷ giá tham khảo: {USD_VND_REFERENCE_RATE.toLocaleString("vi-VN")} ₫/USD
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className="mt-3 text-xs text-muted">
+              Tỷ giá tham khảo 1 USD = {USD_VND_REFERENCE_RATE.toLocaleString("vi-VN")} ₫.
+            </p>
+          )}
+
+          {estimate && deposit && quantity && unitPrice ? (
+            <>
+              <table className="data-table mt-3">
+                <tbody>
+                  <tr>
+                    <td>Giá hàng tham khảo ({quantity} × {form.currency === "USD" ? `${unitPrice} USD` : formatVnd(unitPrice)})</td>
+                    <td className="num">{formatVnd(estimate.productPriceVnd)}</td>
+                  </tr>
+                  <tr>
+                    <td>Phí dịch vụ đặt hộ (10%, tối thiểu 120.000 ₫)</td>
+                    <td className="num">{formatVnd(estimate.serviceFee)}</td>
+                  </tr>
+                  <tr>
+                    <td>Vận chuyển quốc tế (8%, tối thiểu 150.000 ₫)</td>
+                    <td className="num">{formatVnd(estimate.intlShippingFee)}</td>
+                  </tr>
+                  <tr>
+                    <td>Thông quan dự kiến (12%)</td>
+                    <td className="num">{formatVnd(estimate.customsFee)}</td>
+                  </tr>
+                  <tr>
+                    <td className="font-extrabold">Tổng tạm tính</td>
+                    <td className="num font-extrabold text-brand-deep">{formatVnd(estimate.estimatedTotal)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div className="mt-3 rounded-[4px] border border-[var(--color-brand-border)] bg-tint p-3 text-sm">
+                <div className="flex justify-between">
+                  <span>Cọc trước ({form.depositRate === 1 ? "100%" : "50%"}):</span>
+                  <strong className="tabular-nums">{formatVnd(deposit.depositAmount)}</strong>
+                </div>
+                <div className="mt-1 flex justify-between text-muted">
+                  <span>Phần còn lại:</span>
+                  <strong className="tabular-nums">{formatVnd(deposit.remainingAmount)}</strong>
+                </div>
+              </div>
+            </>
+          ) : (
+            <p className="callout callout-info mt-3">Nhập giá dự kiến và số lượng hợp lệ để xem bảng phí. Khi chưa có giá, form không hiện tiền cọc.</p>
+          )}
+
+          <button
+            type="submit"
+            form="global-order-form"
+            className="btn-primary mt-4 hidden w-full lg:inline-flex"
+            disabled={submitting}
+          >
+            {submitting ? "Đang lưu trên thiết bị..." : "Lưu yêu cầu đặt hộ trên thiết bị"}
+          </button>
+          <p className="mt-3 text-xs leading-5 text-muted">
+            Số liệu mang tính dự kiến. Bản demo không chốt giá và không thu cọc.
+            Xem{" "}
+            <Link href="/policies/#dat-ho-quoc-te" className="inline-link">
+              điều khoản đặt hộ quốc tế
+            </Link>
+            . Hotline / Zalo {company.phone}.
+          </p>
+        </aside>
+      </div>
     </div>
   );
 }

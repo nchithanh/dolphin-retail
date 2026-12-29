@@ -8,18 +8,27 @@ export const metadata = pageMetadata(
 
 export default function NotFound() {
   return (
-    <div className="container-page py-20 text-center">
+    <div className="container-page py-16 text-center">
       <p className="eyebrow">404</p>
       <h1 className="headline mt-3 text-3xl">Không tìm thấy trang này</h1>
-      <p className="mt-3 text-muted">
-        Đường dẫn có thể đã đổi. Bạn có thể quay về trang chủ hoặc xem sản phẩm.
+      <p className="mx-auto mt-3 max-w-lg text-sm text-muted">
+        Đường dẫn có thể đã đổi. Chọn một trong bốn mảng bên dưới hoặc quay về trang chủ.
       </p>
-      <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
         <Link href="/" className="btn-primary">
           Về trang chủ
         </Link>
-        <Link href="/products/" className="btn-secondary">
-          Xem sản phẩm
+        <Link href="/products/?channel=domestic" className="btn-secondary">
+          Hàng có sẵn
+        </Link>
+        <Link href="/global-order/" className="btn-secondary">
+          Đặt hộ Amazon
+        </Link>
+        <Link href="/sourcing/" className="btn-secondary">
+          Báo giá B2B
+        </Link>
+        <Link href="/services/" className="btn-secondary">
+          Dịch vụ
         </Link>
       </div>
     </div>

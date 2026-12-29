@@ -64,8 +64,7 @@ export function isValidPhone(value: string): boolean {
 }
 
 export function isValidTaxCode(value: string): boolean {
-  const digits = value.replace(/\D/g, "");
-  return digits.length === 10 || digits.length === 13;
+  return /^\d{10}$|^\d{13}$/.test(value.trim());
 }
 
 export function isValidHttpUrl(value: string): boolean {

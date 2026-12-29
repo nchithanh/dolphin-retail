@@ -2,14 +2,14 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { toast } from "sonner";
 import { getCategory } from "@/data/categories";
 import { useCart } from "@/context/cart-context";
 import { useUi } from "@/context/ui-context";
 import { catalogService } from "@/services/catalog.service";
+import { isContactPriceVariant } from "@/lib/stock";
 import { isGlobalOrder, isQuoteOnly } from "@/lib/storefront";
-import { BrandLockup } from "@/components/brand/brand-lockup";
-import { Badge } from "@/components/ui/badge";
+import { PriceHierarchy } from "./price-hierarchy";
 import {
   Dialog,
   DialogContent,
@@ -18,19 +18,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { StorefrontProduct } from "@/types/commerce";
-import { Price } from "./price";
 import { ProductImage } from "./product-image";
 
 function defaultVariantSelection(product: StorefrontProduct) {
-  return Object.fromEntries(
-    product.variants.map((variant) => [variant.id, variant.options[0]]),
-  );
+  return Object.fromEntries(product.variants.map((variant) => [variant.id, variant.options[0]]));
 }
 
-function variantLabelFromSelection(
-  product: StorefrontProduct,
-  selected: Record<string, string>,
-) {
+function variantLabelFromSelection(product: StorefrontProduct, selected: Record<string, string>) {
   if (product.variants.length === 0) return undefined;
   const label = product.variants
     .map((variant) => selected[variant.id])
@@ -45,66 +39,45 @@ function QuickViewBody({ product }: { product: StorefrontProduct }) {
   const category = getCategory(product.category);
   const quoteOnly = isQuoteOnly(product);
   const globalOrder = isGlobalOrder(product);
-  const [selected, setSelected] = useState<Record<string, string>>(() =>
-    defaultVariantSelection(product),
-  );
-  const variantLabel = useMemo(
-    () => variantLabelFromSelection(product, selected),
-    [product, selected],
-  );
-  const variantsComplete = product.variants.every(
-    (variant) => Boolean(selected[variant.id]),
-  );
+  const [selected, setSelected] = useState<Record<string, string>>(() => defaultVariantSelection(product));
+  const variantLabel = useMemo(() => variantLabelFromSelection(product, selected), [product, selected]);
+  const contactPrice = isContactPriceVariant(product, variantLabel);
 
   function addToCart() {
-    if (product.variants.length > 0 && !variantsComplete) return;
-    const added = addItem(product.slug, 1, variantLabel);
-    if (!added) return;
+    const result = addItem(product.slug, 1, variantLabel);
+    if (!result.ok) {
+      toast.error(result.message || "Không thêm được vào giỏ.");
+      return;
+    }
     closeQuickView();
     openCart();
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
-      className="grid md:grid-cols-2"
-    >
-      <div className="aspect-square bg-stone md:aspect-auto md:min-h-[480px]">
+    <div className="grid md:grid-cols-2">
+      <div className="aspect-square bg-[#F5F2EC] md:aspect-auto md:min-h-[420px]">
         <ProductImage fileName={product.images[0]} alt={product.name} />
       </div>
-      <div className="flex flex-col p-5 md:p-7">
-        <BrandLockup href="" size="sm" />
-        <DialogHeader className="mt-4">
-          <Badge variant="tint">{category?.name}</Badge>
-          <DialogTitle className="mt-3 text-2xl">{product.name}</DialogTitle>
+      <div className="flex flex-col p-5">
+        <DialogHeader>
+          <p className="text-xs font-semibold text-brand-deep">{category?.name}</p>
+          <DialogTitle className="mt-2 text-2xl">{product.name}</DialogTitle>
           <DialogDescription>{product.summary}</DialogDescription>
         </DialogHeader>
         <div className="mt-4">
-          <Price product={product} size="lg" />
+          <PriceHierarchy product={product} size="lg" />
         </div>
-        {quoteOnly ? (
-          <p className="mt-2 text-sm text-muted">
-            MOQ {product.moq} {product.unit}
-          </p>
-        ) : null}
         {product.variants.map((variant) => (
           <div key={variant.id} className="mt-5">
-            <p className="mb-2 text-sm font-medium text-foreground">{variant.name}</p>
+            <p className="mb-2 text-sm font-medium">{variant.name}</p>
             <div className="flex flex-wrap gap-2">
               {variant.options.map((option) => (
                 <button
                   key={option}
                   type="button"
-                  onClick={() =>
-                    setSelected((current) => ({ ...current, [variant.id]: option }))
-                  }
-                  className={`border px-3 py-2 text-sm ${
-                    selected[variant.id] === option
-                      ? "border-brand bg-brand text-white"
-                      : "border-line bg-white text-foreground"
-                  }`}
+                  className="variant-chip"
+                  aria-pressed={selected[variant.id] === option}
+                  onClick={() => setSelected((current) => ({ ...current, [variant.id]: option }))}
                 >
                   {option}
                 </button>
@@ -112,68 +85,41 @@ function QuickViewBody({ product }: { product: StorefrontProduct }) {
             </div>
           </div>
         ))}
-        <ul className="mt-4 space-y-2 text-sm text-foreground">
-          {product.highlights.map((item) => (
-            <li key={item} className="border-l-2 border-brand/40 pl-3">
-              {item}
-            </li>
-          ))}
-        </ul>
-        <div className="mt-5 space-y-2 text-sm text-muted">
-          <p>
-            <span className="font-medium text-foreground">Giao hàng: </span>
-            {product.lead_time}
-          </p>
-          <p>
-            <span className="font-medium text-foreground">Đổi trả: </span>
-            {product.return_policy}
-          </p>
-        </div>
+        <p className="mt-4 text-sm text-muted">Đổi trả: {product.return_policy}</p>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row">
           {quoteOnly ? (
-            <Link
-              href={`/sourcing/?product=${product.slug}`}
-              onClick={closeQuickView}
-              className="btn-primary"
-            >
+            <Link href={`/sourcing/?product=${product.slug}`} onClick={closeQuickView} className="btn-primary">
               Gửi yêu cầu báo giá
             </Link>
           ) : globalOrder ? (
             <Link
-              href={`/global-order/?sku=${product.slug}`}
+              href={`/global-order/?sku=${product.slug}${variantLabel ? `&variant=${encodeURIComponent(variantLabel)}` : ""}`}
               onClick={closeQuickView}
               className="btn-primary"
             >
-              Đặt hộ quốc tế
+              Đặt hộ Amazon
+            </Link>
+          ) : contactPrice ? (
+            <Link href={`/products/${product.slug}/`} onClick={closeQuickView} className="btn-primary">
+              Liên hệ giá
             </Link>
           ) : (
-            <button
-              type="button"
-              onClick={addToCart}
-              disabled={product.variants.length > 0 && !variantsComplete}
-              className="btn-primary disabled:opacity-50"
-            >
+            <button type="button" onClick={addToCart} className="btn-primary">
               Thêm vào giỏ
             </button>
           )}
-          <Link
-            href={`/products/${product.slug}/`}
-            onClick={closeQuickView}
-            className="btn-secondary"
-          >
+          <Link href={`/products/${product.slug}/`} onClick={closeQuickView} className="btn-secondary">
             Xem chi tiết
           </Link>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
 export function QuickViewDialog() {
   const { quickViewSlug, closeQuickView } = useUi();
-  const product = quickViewSlug
-    ? catalogService.getProductBySlugSync(quickViewSlug)
-    : undefined;
+  const product = quickViewSlug ? catalogService.getProductBySlugSync(quickViewSlug) : undefined;
 
   return (
     <Dialog
