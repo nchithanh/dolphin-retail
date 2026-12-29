@@ -131,7 +131,8 @@ export default function CartPage() {
                     <p className="tabular-price mt-1 text-sm">{formatVnd(unitPrice)}</p>
                     {product.stock_qty !== null ? (
                       <p className="mt-1 text-xs text-muted">
-                        Kho còn {product.stock_qty} {product.unit} cho mọi biến thể của SKU này.
+                        Kho còn {product.stock_qty} {product.unit}
+                        {product.variants.length > 0 ? " cho mọi biến thể của SKU này." : ""}
                       </p>
                     ) : null}
                     {overStock ? (

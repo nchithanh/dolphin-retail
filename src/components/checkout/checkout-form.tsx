@@ -322,7 +322,7 @@ export function CheckoutForm() {
             <input
               type="radio"
               name="payment"
-              className="mt-1"
+              className="mt-1 accent-[#7C3AED]"
               checked={form.paymentMethod === "cod"}
               onChange={() => update("paymentMethod", "cod")}
             />
@@ -337,7 +337,7 @@ export function CheckoutForm() {
             <input
               type="radio"
               name="payment"
-              className="mt-1"
+              className="mt-1 accent-[#7C3AED]"
               checked={form.paymentMethod === "bank_transfer"}
               onChange={() => update("paymentMethod", "bank_transfer")}
             />

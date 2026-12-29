@@ -1,19 +1,12 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
 import { Toaster } from "sonner";
 import { CartProvider } from "@/context/cart-context";
 import { CompareProvider, useCompare } from "@/context/compare-context";
 import { UiProvider } from "@/context/ui-context";
 
-function isProductDetailPath(pathname: string) {
-  return /^\/products\/[^/]+\/?$/.test(pathname);
-}
-
 function StorefrontToaster() {
-  const pathname = usePathname();
-  const productDetail = isProductDetailPath(pathname);
   const compareOpen = useCompare().slugs.length > 0;
   const [compactViewport, setCompactViewport] = useState(false);
 
@@ -25,13 +18,9 @@ function StorefrontToaster() {
     return () => media.removeEventListener("change", update);
   }, []);
 
-  const compactBottom = productDetail
-    ? compareOpen
-      ? "calc(220px + env(safe-area-inset-bottom, 0px))"
-      : "calc(188px + env(safe-area-inset-bottom, 0px))"
-    : compareOpen
-      ? "calc(136px + env(safe-area-inset-bottom, 0px))"
-      : "calc(88px + env(safe-area-inset-bottom, 0px))";
+  const compactBottom = compareOpen
+    ? "calc(136px + env(safe-area-inset-bottom, 0px))"
+    : "calc(88px + env(safe-area-inset-bottom, 0px))";
 
   return (
     <Toaster

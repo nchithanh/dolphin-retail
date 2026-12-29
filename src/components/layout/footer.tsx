@@ -16,7 +16,7 @@ export function Footer() {
         compareOpen ? "pb-[calc(136px+env(safe-area-inset-bottom))] md:pb-20" : "pb-[calc(88px+env(safe-area-inset-bottom))] md:pb-8",
       )}
     >
-      <div className="container-page grid min-w-0 gap-8 py-8 md:grid-cols-4">
+      <div className="container-page grid min-w-0 gap-8 py-8 md:grid-cols-2 lg:grid-cols-4">
         <div className="min-w-0">
           <p className="text-base font-extrabold tracking-[0.02em]">DOLPHIN MART</p>
           <p className="mt-2 text-[13px] text-[var(--color-footer-muted)]">
@@ -90,7 +90,7 @@ export function Footer() {
           </p>
           <ul className="flex flex-col text-sm text-[#E5E3EB]">
             <li className="inline-flex min-h-11 items-center">
-              Hotline / Zalo: <strong className="ml-1">{company.phone}</strong>
+              Hotline / Zalo: <strong className="ml-1 whitespace-nowrap">{company.phone}</strong>
             </li>
             <li className="inline-flex min-h-11 items-center">Email: {company.email}</li>
             <li className="inline-flex min-h-11 items-center">Giờ làm việc: 8:00–21:00 (Thứ 2 – Chủ nhật)</li>
