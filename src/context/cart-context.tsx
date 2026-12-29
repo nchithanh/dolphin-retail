@@ -45,8 +45,13 @@ type CartContextValue = {
     quantity: number,
     variantLabel?: string,
   ) => { ok: boolean; message?: string };
-  removeItem: (slug: string, variantLabel?: string) => void;
-  clearCart: () => void;
+  removeItem: (slug: string, variantLabel?: string) => { ok: boolean; message?: string };
+  restoreItem: (
+    slug: string,
+    quantity: number,
+    variantLabel?: string,
+  ) => { ok: boolean; message?: string };
+  clearCart: () => { ok: boolean; message?: string };
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -83,7 +88,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const items = useMemo(() => parseCart(raw), [raw]);
 
   const persist = useCallback((next: CartItem[]) => {
-    setStorageRaw(STORAGE_KEYS.cart, JSON.stringify(next.filter(isDomesticCartItem)));
+    try {
+      setStorageRaw(STORAGE_KEYS.cart, JSON.stringify(next.filter(isDomesticCartItem)));
+      return { ok: true as const };
+    } catch (error) {
+      return {
+        ok: false as const,
+        message:
+          error instanceof Error
+            ? error.message
+            : "Không lưu được giỏ hàng trên trình duyệt này.",
+      };
+    }
   }, []);
 
   const addItem = useCallback(
@@ -117,7 +133,38 @@ export function CartProvider({ children }: { children: ReactNode }) {
               : item,
           )
         : [...current, { slug, quantity, variantLabel }];
-      persist(next);
+      const saved = persist(next);
+      if (!saved.ok) return saved;
+      return { ok: true };
+    },
+    [persist],
+  );
+
+  const restoreItem = useCallback(
+    (slug: string, quantity: number, variantLabel?: string) => {
+      const product = catalogService.getProductBySlugSync(slug);
+      if (!product || !isDomesticBuyNow(product)) {
+        return { ok: false, message: "Sản phẩm này không thuộc giỏ giao nhanh nội địa." };
+      }
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        return { ok: false, message: "Số lượng phải là số nguyên từ 1 trở lên." };
+      }
+      const current = parseCart(getStorageRaw(STORAGE_KEYS.cart, "[]"));
+      const existing = current.find((item) => sameLine(item, slug, variantLabel));
+      const remaining = remainingStock(product, current, existing ? { slug, variantLabel } : undefined);
+      if (remaining !== null && quantity > remaining) {
+        return {
+          ok: false,
+          message: `Kho chỉ còn ${product.stock_qty} ${product.unit}. Không thể hoàn tác về ${quantity} ${product.unit}.`,
+        };
+      }
+      const next = existing
+        ? current.map((item) =>
+            sameLine(item, slug, variantLabel) ? { ...item, quantity } : item,
+          )
+        : [...current, { slug, quantity, variantLabel }];
+      const saved = persist(next);
+      if (!saved.ok) return saved;
       return { ok: true };
     },
     [persist],
@@ -129,7 +176,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const current = parseCart(getStorageRaw(STORAGE_KEYS.cart, "[]"));
       if (!product) return { ok: false, message: "Không tìm thấy sản phẩm." };
       if (quantity <= 0) {
-        persist(current.filter((item) => !sameLine(item, slug, variantLabel)));
+        const saved = persist(current.filter((item) => !sameLine(item, slug, variantLabel)));
+        if (!saved.ok) return saved;
         return { ok: true };
       }
       if (!Number.isInteger(quantity)) {
@@ -142,11 +190,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
           message: `Kho chỉ còn ${product.stock_qty} ${product.unit}. Không thể đặt ${skuCartQuantity(current, slug) - (current.find((item) => sameLine(item, slug, variantLabel))?.quantity ?? 0) + quantity} ${product.unit}.`,
         };
       }
-      persist(
+      const saved = persist(
         current.map((item) =>
           sameLine(item, slug, variantLabel) ? { ...item, quantity } : item,
         ),
       );
+      if (!saved.ok) return saved;
       return { ok: true };
     },
     [persist],
@@ -155,7 +204,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const removeItem = useCallback(
     (slug: string, variantLabel?: string) => {
       const current = parseCart(getStorageRaw(STORAGE_KEYS.cart, "[]"));
-      persist(current.filter((item) => !sameLine(item, slug, variantLabel)));
+      return persist(current.filter((item) => !sameLine(item, slug, variantLabel)));
     },
     [persist],
   );
@@ -185,9 +234,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       addItem,
       updateQuantity,
       removeItem,
+      restoreItem,
       clearCart,
     };
-  }, [items, hydrated, addItem, updateQuantity, removeItem, clearCart]);
+  }, [items, hydrated, addItem, updateQuantity, removeItem, restoreItem, clearCart]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

@@ -72,10 +72,31 @@ export function parsePositiveInt(value: string): number | null {
   return parsed;
 }
 
-export function parseMoneyInput(value: string): number | null {
-  const trimmed = value.trim();
+export function parseMoneyInput(
+  value: string,
+  currency: "USD" | "VND" = "VND",
+): number | null {
+  const trimmed = value.trim().replace(/\s/g, "");
   if (!trimmed) return null;
-  const normalized = trimmed.replace(/\s/g, "").replace(/\./g, "").replace(",", ".");
+
+  let normalized = trimmed;
+  if (currency === "USD") {
+    const hasComma = trimmed.includes(",");
+    const hasDot = trimmed.includes(".");
+    if (hasComma && hasDot) {
+      normalized =
+        trimmed.lastIndexOf(".") > trimmed.lastIndexOf(",")
+          ? trimmed.replace(/,/g, "")
+          : trimmed.replace(/\./g, "").replace(",", ".");
+    } else if (hasComma) {
+      normalized = /^\d+,\d{1,2}$/.test(trimmed)
+        ? trimmed.replace(",", ".")
+        : trimmed.replace(/,/g, "");
+    }
+  } else {
+    normalized = trimmed.replace(/\./g, "").replace(",", ".");
+  }
+
   if (!/^\d+(\.\d+)?$/.test(normalized)) return null;
   const parsed = Number(normalized);
   if (!Number.isFinite(parsed) || parsed <= 0) return null;

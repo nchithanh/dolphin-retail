@@ -20,11 +20,20 @@ export default function CartPage() {
     freeShippingRemaining,
     updateQuantity,
     removeItem,
-    addItem,
+    restoreItem,
     hydrated,
     stockIssues,
   } = useCart();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+
+  function clearDraft(lineKey: string) {
+    setDrafts((current) => {
+      if (!(lineKey in current)) return current;
+      const next = { ...current };
+      delete next[lineKey];
+      return next;
+    });
+  }
 
   const progress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
 
@@ -142,7 +151,11 @@ export default function CartPage() {
                           aria-label={`Giảm số lượng ${product.name}`}
                           onClick={() => {
                             const result = updateQuantity(item.slug, item.quantity - 1, item.variantLabel);
-                            if (!result.ok) toast.error(result.message);
+                            if (!result.ok) {
+                              toast.error(result.message);
+                              return;
+                            }
+                            clearDraft(lineKey);
                           }}
                         >
                           −
@@ -165,7 +178,9 @@ export default function CartPage() {
                             if (!result.ok) {
                               toast.error(result.message);
                               setDrafts((current) => ({ ...current, [lineKey]: String(item.quantity) }));
+                              return;
                             }
+                            clearDraft(lineKey);
                           }}
                         />
                         <button
@@ -175,7 +190,11 @@ export default function CartPage() {
                           disabled={atStockLimit}
                           onClick={() => {
                             const result = updateQuantity(item.slug, item.quantity + 1, item.variantLabel);
-                            if (!result.ok) toast.error(result.message);
+                            if (!result.ok) {
+                              toast.error(result.message);
+                              return;
+                            }
+                            clearDraft(lineKey);
                           }}
                         >
                           +
@@ -187,11 +206,23 @@ export default function CartPage() {
                         className="btn-secondary"
                         onClick={() => {
                           const snapshot = { ...item };
-                          removeItem(item.slug, item.variantLabel);
+                          const removed = removeItem(item.slug, item.variantLabel);
+                          if (!removed.ok) {
+                            toast.error(removed.message);
+                            return;
+                          }
+                          clearDraft(lineKey);
                           toast("Đã xóa sản phẩm khỏi giỏ", {
                             action: {
                               label: "Hoàn tác",
-                              onClick: () => addItem(snapshot.slug, snapshot.quantity, snapshot.variantLabel),
+                              onClick: () => {
+                                const restored = restoreItem(
+                                  snapshot.slug,
+                                  snapshot.quantity,
+                                  snapshot.variantLabel,
+                                );
+                                if (!restored.ok) toast.error(restored.message);
+                              },
                             },
                           });
                         }}

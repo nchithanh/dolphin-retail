@@ -28,7 +28,7 @@ export function CartDrawer() {
     freeShippingRemaining,
     updateQuantity,
     removeItem,
-    addItem,
+    restoreItem,
     stockIssues,
   } = useCart();
 
@@ -135,11 +135,22 @@ export function CartDrawer() {
                         className="ml-auto inline-flex h-11 w-11 items-center justify-center text-muted"
                         onClick={() => {
                           const snapshot = { ...item };
-                          removeItem(item.slug, item.variantLabel);
+                          const removed = removeItem(item.slug, item.variantLabel);
+                          if (!removed.ok) {
+                            toast.error(removed.message);
+                            return;
+                          }
                           toast("Đã xóa sản phẩm khỏi giỏ", {
                             action: {
                               label: "Hoàn tác",
-                              onClick: () => addItem(snapshot.slug, snapshot.quantity, snapshot.variantLabel),
+                              onClick: () => {
+                                const restored = restoreItem(
+                                  snapshot.slug,
+                                  snapshot.quantity,
+                                  snapshot.variantLabel,
+                                );
+                                if (!restored.ok) toast.error(restored.message);
+                              },
                             },
                           });
                         }}

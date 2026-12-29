@@ -82,7 +82,7 @@ export function GlobalOrderForm() {
   const [submitted, setSubmitted] = useState<GlobalOrderRequest | null>(null);
 
   const quantity = parsePositiveInt(form.quantity);
-  const unitPrice = parseMoneyInput(form.unitPrice);
+  const unitPrice = parseMoneyInput(form.unitPrice, form.currency);
   const estimateReady = Boolean(quantity && unitPrice);
   const estimate = useMemo(
     () =>
@@ -109,6 +109,7 @@ export function GlobalOrderForm() {
   }
 
   function switchSource(sourceType: "catalog" | "link") {
+    if (form.sourceType === sourceType) return;
     setForm((current) => ({
       ...current,
       sourceType,
@@ -161,7 +162,12 @@ export function GlobalOrderForm() {
     }
     if (form.productName.trim().length < 3) next.productName = "Tên sản phẩm: nhập ít nhất 3 ký tự.";
     if (!quantity) next.quantity = "Số lượng: nhập số nguyên từ 1 trở lên.";
-    if (!unitPrice) next.unitPrice = "Giá dự kiến: nhập số lớn hơn 0. Có thể viết 329.000.";
+    if (!unitPrice) {
+      next.unitPrice =
+        form.currency === "USD"
+          ? "Giá dự kiến: nhập số lớn hơn 0. Có thể viết 19.99 hoặc 19,99."
+          : "Giá dự kiến: nhập số lớn hơn 0. Có thể viết 329.000.";
+    }
     if (form.customerName.trim().length < 2) next.customerName = "Họ tên: vui lòng nhập họ tên.";
     if (!isValidPhone(form.phone)) next.phone = "Số điện thoại: nhập số di động Việt Nam gồm 10 chữ số.";
     if (form.email.trim() && !isValidEmail(form.email)) next.email = "Email chưa hợp lệ.";
@@ -370,7 +376,11 @@ export function GlobalOrderForm() {
               value={form.unitPrice}
               error={errors.unitPrice}
               inputMode="decimal"
-              hint="Khi đổi tiền tệ, vui lòng nhập lại giá dự kiến. Có thể viết 329.000."
+              hint={
+                form.currency === "USD"
+                  ? "Khi đổi tiền tệ, vui lòng nhập lại giá dự kiến. Có thể viết 19.99 hoặc 19,99."
+                  : "Khi đổi tiền tệ, vui lòng nhập lại giá dự kiến. Có thể viết 329.000."
+              }
               onChange={(value) => update("unitPrice", value)}
             />
           </div>

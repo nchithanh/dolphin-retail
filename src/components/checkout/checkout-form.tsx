@@ -123,8 +123,11 @@ export function CheckoutForm() {
         shippingFee,
         total,
       });
-      clearCart();
+      const cleared = clearCart();
       toast.success(DEMO_TOAST, { description: `Mã lưu trên thiết bị ${created.code}` });
+      if (!cleared.ok) {
+        toast.error(cleared.message);
+      }
       setOrder(created);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Không lưu được yêu cầu trên thiết bị này.");
