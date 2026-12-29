@@ -151,18 +151,20 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
       const current = parseCart(getStorageRaw(STORAGE_KEYS.cart, "[]"));
       const existing = current.find((item) => sameLine(item, slug, variantLabel));
-      const remaining = remainingStock(product, current, existing ? { slug, variantLabel } : undefined);
+      if (existing) {
+        return {
+          ok: false,
+          message: `${product.shortName} đã có lại trong giỏ với số lượng ${existing.quantity} ${product.unit}. Hoàn tác không đổi số lượng này.`,
+        };
+      }
+      const remaining = remainingStock(product, current);
       if (remaining !== null && quantity > remaining) {
         return {
           ok: false,
           message: `Kho chỉ còn ${product.stock_qty} ${product.unit}. Không thể hoàn tác về ${quantity} ${product.unit}.`,
         };
       }
-      const next = existing
-        ? current.map((item) =>
-            sameLine(item, slug, variantLabel) ? { ...item, quantity } : item,
-          )
-        : [...current, { slug, quantity, variantLabel }];
+      const next = [...current, { slug, quantity, variantLabel }];
       const saved = persist(next);
       if (!saved.ok) return saved;
       return { ok: true };
