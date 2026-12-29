@@ -251,7 +251,9 @@ export function ProductDetail({
                   <p className="mt-2 text-xs font-semibold text-terracotta">
                     {remaining === 0
                       ? `Giỏ đã có đủ ${stock} ${product.unit} còn trong kho. Không thể thêm nữa. Vui lòng giảm số lượng trong giỏ hoặc gửi yêu cầu báo giá sỉ.`
-                      : `Kho chỉ còn ${stock} ${product.unit}. Không thể thêm ${quantity} ${product.unit} vào giỏ hàng. Vui lòng giảm số lượng hoặc gửi yêu cầu báo giá sỉ.`}
+                      : inCart > 0
+                        ? `Giỏ đã có ${inCart} ${product.unit}, bạn có thể thêm tối đa ${remaining} ${product.unit}.`
+                        : `Kho chỉ còn ${stock} ${product.unit}. Không thể thêm ${quantity} ${product.unit} vào giỏ hàng. Vui lòng giảm số lượng hoặc gửi yêu cầu báo giá sỉ.`}
                   </p>
                 ) : null}
               </div>
