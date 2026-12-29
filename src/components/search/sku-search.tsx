@@ -4,14 +4,8 @@ import { FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { catalogService } from "@/services/catalog.service";
-import {
-  SUPPLY_CHANNEL_LABEL,
-  productMatchesQuery,
-  supplyChannelOf,
-} from "@/lib/catalog-meta";
-import { SUPPLY_TRACK_ICONS } from "@/lib/catalog-icons";
+import { productMatchesQuery } from "@/lib/catalog-meta";
 import { formatVnd } from "@/lib/format";
-import { cn } from "@/lib/cn";
 import { ProductImage } from "@/components/product/product-image";
 
 export function SkuSearch({
@@ -58,20 +52,14 @@ export function SkuSearch({
   }
 
   const showDropdown = open && query.trim().length > 0;
-  const tall = variant === "hero";
 
   return (
     <div ref={rootRef} className="relative min-w-0 flex-1">
       <form onSubmit={onSubmit} className="min-w-0">
         <label className="sr-only" htmlFor={id}>
-          Tìm SKU hoặc tên hàng
+          Tìm SKU, tên sản phẩm, quy cách
         </label>
-        <div
-          className={cn(
-            "flex w-full min-w-0 border border-line bg-white",
-            tall && "shadow-sm",
-          )}
-        >
+        <div className="flex w-full min-w-0 overflow-hidden rounded-[4px] border border-[var(--color-control-border)] bg-white focus-within:shadow-[0_0_0_2px_#fff,0_0_0_4px_#7C3AED]">
           <input
             id={id}
             value={query}
@@ -84,72 +72,78 @@ export function SkuSearch({
             onKeyDown={(event) => {
               if (event.key === "Escape") setOpen(false);
             }}
-            placeholder="Tìm SKU, tên hàng, quy cách..."
-            className={cn(
-              "min-w-0 flex-1 px-3 outline-none",
-              tall ? "min-h-12 text-base" : "min-h-11 text-sm",
-            )}
+            placeholder="Tìm mã SKU, tên sản phẩm, quy cách..."
+            className="min-h-11 min-w-0 flex-1 px-3 text-sm outline-none"
           />
           <button
             type="submit"
-            className={cn(
-              "inline-flex items-center gap-1 bg-brand px-3 font-semibold text-white",
-              tall ? "min-h-12 text-sm" : "min-h-11 text-sm",
-            )}
+            className="inline-flex min-h-11 items-center gap-1 bg-brand px-3 text-sm font-semibold text-white hover:bg-brand-ink"
           >
             <Search size={15} />
-            Tìm
+            <span className={variant === "menu" ? "" : "hidden sm:inline"}>Tìm</span>
           </button>
         </div>
       </form>
 
       {showDropdown ? (
-        <div
-          role="listbox"
-          aria-label="Gợi ý sản phẩm"
-          className="absolute inset-x-0 top-[calc(100%+4px)] z-50 max-h-[min(380px,70vh)] overflow-y-auto border border-line bg-white shadow-sm"
-        >
+        <div className="absolute inset-x-0 top-[calc(100%+4px)] z-50 max-h-[min(380px,70vh)] overflow-y-auto border border-line bg-white shadow-sm">
           {suggestions.length === 0 ? (
-            <p className="px-3 py-4 text-sm text-muted">Không có SKU khớp từ khóa này.</p>
+            <div className="px-3 py-4 text-sm">
+              <p className="font-semibold">Không tìm thấy sản phẩm cho từ khóa này.</p>
+              <p className="mt-1 text-muted">Thử tiếng Việt không dấu, mã SKU, hoặc chuyển sang luồng khác.</p>
+              <div className="mt-3 grid gap-2">
+                <button type="button" className="btn-secondary w-full" onClick={goToResults}>
+                  Xem danh mục
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary w-full"
+                  onClick={() => {
+                    setOpen(false);
+                    router.push("/global-order/");
+                  }}
+                >
+                  Gửi yêu cầu đặt hộ
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary w-full"
+                  onClick={() => {
+                    setOpen(false);
+                    router.push("/sourcing/");
+                  }}
+                >
+                  Báo giá B2B
+                </button>
+              </div>
+            </div>
           ) : (
             <ul>
-              {suggestions.map((product) => {
-                const channel = supplyChannelOf(product);
-                const TrackIcon = SUPPLY_TRACK_ICONS[channel];
-                return (
-                  <li key={product.slug}>
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={false}
-                      className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left hover:bg-tint"
-                      onClick={() => {
-                        setOpen(false);
-                        router.push(`/products/${product.slug}/`);
-                      }}
-                    >
-                      <span className="h-12 w-12 shrink-0 overflow-hidden bg-stone">
-                        <ProductImage fileName={product.images[0]} alt={product.name} />
+              {suggestions.map((product) => (
+                <li key={product.slug}>
+                  <button
+                    type="button"
+                    className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left hover:bg-tint"
+                    onClick={() => {
+                      setOpen(false);
+                      router.push(`/products/${product.slug}/`);
+                    }}
+                  >
+                    <span className="h-12 w-12 shrink-0 overflow-hidden bg-stone">
+                      <ProductImage fileName={product.images[0]} alt="" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="tabular-nums block text-xs font-semibold text-brand">
+                        {product.sku}
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="tabular-nums block text-[11px] font-semibold text-brand">
-                          {product.sku}
-                        </span>
-                        <span className="block truncate text-sm font-medium">{product.name}</span>
-                        <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-muted">
-                          <TrackIcon size={12} />
-                          {SUPPLY_CHANNEL_LABEL[channel]}
-                        </span>
-                      </span>
-                      <span className="tabular-price shrink-0 text-sm font-semibold">
-                        {product.selling_price === null
-                          ? "Báo giá"
-                          : formatVnd(product.selling_price)}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
+                      <span className="block truncate text-sm font-medium">{product.name}</span>
+                    </span>
+                    <span className="tabular-price shrink-0 text-sm font-semibold">
+                      {product.selling_price === null ? "Báo giá" : formatVnd(product.selling_price)}
+                    </span>
+                  </button>
+                </li>
+              ))}
             </ul>
           )}
           <button

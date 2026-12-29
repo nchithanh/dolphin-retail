@@ -5,19 +5,11 @@ import { toast } from "sonner";
 import { useCart } from "@/context/cart-context";
 import { useCompare } from "@/context/compare-context";
 import { useUi } from "@/context/ui-context";
-import {
-  LEAD_TIME_BUCKET_LABEL,
-  STOCK_STATUS_LABEL,
-  defaultVariantLabel,
-  isB2bSku,
-  moqWholesalePrice,
-  wholesaleSavingsPercent,
-} from "@/lib/catalog-meta";
+import { catalogTierNote } from "@/lib/catalog-meta";
 import { formatVnd } from "@/lib/format";
+import { isA4Product } from "@/lib/stock";
 import { isGlobalOrder, isQuoteOnly } from "@/lib/storefront";
 import type { StorefrontProduct } from "@/types/commerce";
-import { SavingsBadge } from "@/components/product/savings-badge";
-import { QuickRfqButton } from "@/components/sourcing/quick-rfq-button";
 
 export function ProductTable({ products }: { products: StorefrontProduct[] }) {
   const compare = useCompare();
@@ -25,18 +17,15 @@ export function ProductTable({ products }: { products: StorefrontProduct[] }) {
   const { openCart } = useUi();
 
   return (
-    <div className="overflow-x-auto border border-line bg-white">
-      <table className="data-table min-w-[1100px]">
+    <div className="overflow-x-auto rounded-[4px] border border-line bg-white" tabIndex={0} aria-label="Bảng sản phẩm, cuộn ngang để xem thêm cột">
+      <table className="data-table min-w-[980px]">
         <thead>
           <tr>
-            <th>SS</th>
+            <th>So sánh</th>
             <th>SKU</th>
             <th>Tên & quy cách</th>
-            <th>ĐVT</th>
-            <th className="num">Giá lẻ</th>
-            <th className="num">Giá sỉ/MOQ</th>
-            <th>Giao hàng</th>
-            <th>VAT</th>
+            <th className="num">Giá</th>
+            <th>Bậc giá</th>
             <th>Kho</th>
             <th>Thao tác</th>
           </tr>
@@ -45,8 +34,6 @@ export function ProductTable({ products }: { products: StorefrontProduct[] }) {
           {products.map((product) => {
             const quoteOnly = isQuoteOnly(product);
             const globalOrder = isGlobalOrder(product);
-            const wholesale = moqWholesalePrice(product);
-            const savings = wholesaleSavingsPercent(product);
             return (
               <tr key={product.slug}>
                 <td>
@@ -68,60 +55,46 @@ export function ProductTable({ products }: { products: StorefrontProduct[] }) {
                   </Link>
                   <p className="text-muted">{product.summary}</p>
                 </td>
-                <td>{product.unit}</td>
                 <td className="num tabular-nums font-semibold">
-                  {product.selling_price === null ? "Báo giá" : formatVnd(product.selling_price)}
+                  {product.selling_price === null ? "Liên hệ báo giá" : formatVnd(product.selling_price)}
+                  {isA4Product(product) ? <span className="block text-xs font-normal text-muted">1 ream</span> : null}
                 </td>
-                <td className="num tabular-nums">
-                  <span className="font-semibold text-brand-deep">
-                    {wholesale === null ? "—" : formatVnd(wholesale)}
-                  </span>
-                  <span className="block text-muted">MOQ {product.moq}</span>
-                  {savings ? (
-                    <span className="mt-1 flex justify-end">
-                      <SavingsBadge percent={savings} />
-                    </span>
-                  ) : null}
-                </td>
-                <td className="tabular-nums">{LEAD_TIME_BUCKET_LABEL[product.lead_time_bucket]}</td>
-                <td>{product.vat_invoice ? "Có" : "Không"}</td>
-                <td>
-                  {STOCK_STATUS_LABEL[product.stock_status]}
-                  {product.stock_qty !== null ? (
-                    <span className="tabular-nums text-muted"> · {product.stock_qty}</span>
-                  ) : null}
+                <td className="text-xs text-muted">{catalogTierNote(product) || "—"}</td>
+                <td className="tabular-nums">
+                  {product.stock_qty !== null ? product.stock_qty : "—"}
                 </td>
                 <td>
-                  <div className="flex flex-col items-start gap-1">
-                    {isB2bSku(product) ? <QuickRfqButton slug={product.slug} compact /> : null}
-                    {quoteOnly ? (
-                      <Link href={`/sourcing/?product=${product.slug}`} className="font-semibold text-brand">
-                        RFQ
-                      </Link>
-                    ) : globalOrder ? (
-                      <Link href={`/global-order/?sku=${product.slug}`} className="font-semibold text-brand">
-                        Đặt hộ
-                      </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        className="font-semibold text-brand"
-                        onClick={() => {
-                          const added = addItem(product.slug, 1, defaultVariantLabel(product));
-                          if (!added) {
-                            toast.error("SKU này không thuộc giỏ nội địa.");
-                            return;
-                          }
-                          toast.success("Đã thêm vào giỏ", {
-                            description: product.sku,
-                            action: { label: "Xem giỏ", onClick: openCart },
-                          });
-                        }}
-                      >
-                        Thêm giỏ
-                      </button>
-                    )}
-                  </div>
+                  {quoteOnly ? (
+                    <Link href={`/sourcing/?product=${product.slug}`} className="font-semibold text-brand">
+                      RFQ
+                    </Link>
+                  ) : globalOrder ? (
+                    <Link href={`/global-order/?sku=${product.slug}`} className="font-semibold text-brand">
+                      Đặt hộ
+                    </Link>
+                  ) : product.variants.length > 0 || isA4Product(product) ? (
+                    <Link href={`/products/${product.slug}/`} className="font-semibold text-brand">
+                      Chọn quy cách
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      className="font-semibold text-brand"
+                      onClick={() => {
+                        const result = addItem(product.slug, 1);
+                        if (!result.ok) {
+                          toast.error(result.message || "Không thêm được vào giỏ.");
+                          return;
+                        }
+                        toast.success("Đã thêm vào giỏ", {
+                          description: product.sku,
+                          action: { label: "Xem giỏ", onClick: openCart },
+                        });
+                      }}
+                    >
+                      Thêm giỏ
+                    </button>
+                  )}
                 </td>
               </tr>
             );

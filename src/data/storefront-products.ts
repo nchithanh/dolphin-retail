@@ -488,7 +488,7 @@ export const storefrontProducts: StorefrontProduct[] = [
       }
     ],
     "lead_time": "Giao nhanh 1–3 ngày",
-    "return_policy": "Đổi hộp lỗi xé túi hoặc thiếu cuộn trong 3 ngày.",
+    "return_policy": "Đổi hộp lỗi xé túi hoặc thiếu cuộn trong 7 ngày.",
     "stock_status": "in_stock",
     "origin": "Việt Nam",
     "vat_invoice": true,
@@ -640,7 +640,7 @@ export const storefrontProducts: StorefrontProduct[] = [
       }
     ],
     "lead_time": "Giao nhanh 1–3 ngày",
-    "return_policy": "Đổi thùng lỗi kỹ thuật trong 3 ngày kể từ khi nhận hàng.",
+    "return_policy": "Đổi thùng lỗi kỹ thuật trong 7 ngày kể từ khi nhận hàng.",
     "stock_status": "in_stock",
     "origin": "Việt Nam",
     "vat_invoice": true,
@@ -718,7 +718,7 @@ export const storefrontProducts: StorefrontProduct[] = [
       }
     ],
     "lead_time": "Giao nhanh 1–3 ngày",
-    "return_policy": "Đổi cuộn lỗi keo hoặc đứt tem trong 3 ngày.",
+    "return_policy": "Đổi cuộn lỗi keo hoặc đứt tem trong 7 ngày.",
     "stock_status": "in_stock",
     "origin": "Việt Nam",
     "vat_invoice": true,
@@ -779,7 +779,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     "compare_at_price": 149000,
     "stock_qty": 140,
     "lead_time": "Giao nhanh 1–3 ngày",
-    "return_policy": "Đổi lốc lỗi keo hoặc móp lõi trong 3 ngày.",
+    "return_policy": "Đổi lốc lỗi keo hoặc móp lõi trong 7 ngày.",
     "price_tiers": [
       {
         "minQty": 1,
@@ -853,7 +853,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     "compare_at_price": 199000,
     "stock_qty": 88,
     "lead_time": "Giao nhanh 1–3 ngày",
-    "return_policy": "Đổi combo lỗi miệng keo hoặc thủng túi trong 3 ngày.",
+    "return_policy": "Đổi combo lỗi miệng keo hoặc thủng túi trong 7 ngày.",
     "price_tiers": [
       {
         "minQty": 1,
@@ -945,7 +945,7 @@ export const storefrontProducts: StorefrontProduct[] = [
       }
     ],
     "lead_time": "Giao nhanh 1–3 ngày",
-    "return_policy": "Đổi thùng lỗi kỹ thuật trong 3 ngày.",
+    "return_policy": "Đổi thùng lỗi kỹ thuật trong 7 ngày.",
     "origin": "Việt Nam",
     "vat_invoice": true,
     "warranty": "Bảo hành 3 tháng lỗi nhà sản xuất.",
@@ -1018,7 +1018,7 @@ export const storefrontProducts: StorefrontProduct[] = [
       }
     ],
     "lead_time": "Giao nhanh 1–3 ngày",
-    "return_policy": "Đổi bó hộp móp méo hoặc sai kích thước trong 3 ngày.",
+    "return_policy": "Đổi bó hộp móp méo hoặc sai kích thước trong 7 ngày.",
     "stock_status": "in_stock",
     "origin": "Việt Nam",
     "vat_invoice": true,
@@ -1068,9 +1068,7 @@ export const storefrontProducts: StorefrontProduct[] = [
         ]
       }
     ],
-    "images": [
-      "giay-in-nhiet-k80x45-thung-50.webp"
-    ],
+    "images": [],
     "unit": "ream",
     "moq": 1,
     "featured": false,
@@ -1084,7 +1082,7 @@ export const storefrontProducts: StorefrontProduct[] = [
     "compare_at_price": 79000,
     "stock_qty": 160,
     "lead_time": "Giao nhanh 1–3 ngày",
-    "return_policy": "Đổi ream ẩm mốc hoặc sai định lượng trong 3 ngày.",
+    "return_policy": "Đổi ream ẩm mốc hoặc sai định lượng trong 7 ngày.",
     "price_tiers": [
       {
         "minQty": 1,

@@ -6,6 +6,9 @@ import { toast } from "sonner";
 import { useCart } from "@/context/cart-context";
 import { company } from "@/data/company";
 import { Field } from "@/components/forms/field";
+import { ErrorSummary } from "@/components/forms/error-summary";
+import { DemoSuccess } from "@/components/forms/demo-success";
+import { DEMO_TOAST } from "@/lib/demo";
 import {
   formatVnd,
   isValidEmail,
@@ -32,9 +35,10 @@ const emptyForm = {
 };
 
 export function CheckoutForm() {
-  const { items, subtotal, shippingFee, total, clearCart, hydrated } = useCart();
+  const { items, subtotal, shippingFee, total, clearCart, hydrated, stockIssues } = useCart();
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errorFocusKey, setErrorFocusKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [order, setOrder] = useState<CustomerOrder | null>(null);
 
@@ -48,10 +52,13 @@ export function CheckoutForm() {
           }
           return {
             slug: product.slug,
+            sku: product.sku,
             name: product.name,
             quantity: item.quantity,
             unitPrice: unitPriceForCartLine(product, items, item.slug) ?? product.selling_price,
             variantLabel: item.variantLabel,
+            stock: product.stock_qty,
+            unit: product.unit,
           };
         })
         .filter(Boolean),
@@ -60,21 +67,27 @@ export function CheckoutForm() {
 
   function update<K extends keyof typeof emptyForm>(key: K, value: (typeof emptyForm)[K]) {
     setForm((current) => ({ ...current, [key]: value }));
+    setErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
   }
 
   function validate() {
     const next: Record<string, string> = {};
-    if (form.customerName.trim().length < 2) next.customerName = "Vui lòng nhập họ tên.";
+    if (form.customerName.trim().length < 2) next.customerName = "Họ tên: vui lòng nhập họ tên.";
     if (!isValidPhone(form.phone)) {
-      next.phone = "Nhập số điện thoại Việt Nam hợp lệ, ví dụ 0779937633.";
+      next.phone = "Số điện thoại: nhập số di động Việt Nam gồm 10 chữ số.";
     }
     if (form.email.trim() && !isValidEmail(form.email)) next.email = "Email chưa hợp lệ.";
-    if (form.address.trim().length < 6) next.address = "Vui lòng nhập địa chỉ giao hàng.";
-    if (form.district.trim().length < 2) next.district = "Vui lòng nhập quận / huyện.";
-    if (form.city.trim().length < 2) next.city = "Vui lòng nhập tỉnh / thành phố.";
+    if (form.address.trim().length < 6) next.address = "Địa chỉ: vui lòng nhập địa chỉ giao hàng.";
+    if (form.district.trim().length < 2) next.district = "Quận / Huyện: vui lòng nhập quận hoặc huyện.";
+    if (form.city.trim().length < 2) next.city = "Tỉnh / Thành phố: vui lòng nhập tỉnh hoặc thành phố.";
     if (form.needVat) {
-      if (form.companyName.trim().length < 2) next.companyName = "Nhập tên công ty xuất hóa đơn.";
-      if (!isValidTaxCode(form.taxCode)) next.taxCode = "Mã số thuế gồm 10 hoặc 13 số.";
+      if (form.companyName.trim().length < 2) next.companyName = "Tên công ty: nhập tên công ty xuất hóa đơn.";
+      if (!isValidTaxCode(form.taxCode)) next.taxCode = "Mã số thuế gồm đúng 10 hoặc 13 chữ số.";
       if (!isValidEmail(form.invoiceEmail)) next.invoiceEmail = "Email nhận hóa đơn chưa hợp lệ.";
     }
     setErrors(next);
@@ -83,7 +96,11 @@ export function CheckoutForm() {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (lines.length === 0 || !validate() || submitting) return;
+    if (lines.length === 0 || stockIssues.length > 0 || submitting) return;
+    if (!validate()) {
+      setErrorFocusKey((current) => current + 1);
+      return;
+    }
     setSubmitting(true);
     try {
       const created = await orderService.submitDomesticOrder({
@@ -106,11 +123,14 @@ export function CheckoutForm() {
         shippingFee,
         total,
       });
-      clearCart();
-      toast.success("Đặt hàng thành công", { description: `Mã đơn ${created.code}` });
+      const cleared = clearCart();
+      toast.success(DEMO_TOAST, { description: `Mã lưu trên thiết bị ${created.code}` });
+      if (!cleared.ok) {
+        toast.error(cleared.message);
+      }
       setOrder(created);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Không gửi được đơn hàng.");
+      toast.error(error instanceof Error ? error.message : "Không lưu được yêu cầu trên thiết bị này.");
     } finally {
       setSubmitting(false);
     }
@@ -118,9 +138,8 @@ export function CheckoutForm() {
 
   if (!hydrated) {
     return (
-      <div className="container-page py-16">
-        <div className="h-8 w-48 animate-pulse bg-stone" />
-        <div className="mt-6 h-64 animate-pulse bg-white" />
+      <div className="container-page py-16" role="status">
+        <p className="text-sm text-muted">Đang tải trang thanh toán…</p>
       </div>
     );
   }
@@ -128,48 +147,28 @@ export function CheckoutForm() {
   if (order) {
     return (
       <div className="container-page py-10">
-        <div className="surface mx-auto max-w-2xl p-6 md:p-8">
-          <p className="eyebrow text-navy">Biên nhận Dolphin Mart</p>
-          <h1 className="headline mt-2 text-3xl">
-            Mã đơn <span className="whitespace-nowrap">{order.code}</span>
-          </h1>
-          <p className="mt-3 text-sm leading-7 text-muted">
-            {company.legalName}. Cảm ơn {order.customerName}. Dùng mã này để tra cứu đơn giao nhanh nội địa.
-            {order.paymentMethod === "bank_transfer"
-              ? ` Vui lòng chuyển khoản và ghi nội dung ${order.code}. Dolphin Mart sẽ gửi thông tin tài khoản qua Zalo ${company.zalo}.`
-              : " Bạn thanh toán khi nhận hàng."}
-          </p>
-          <dl className="mt-4 divide-y divide-line border border-line text-sm">
-            <div className="flex justify-between gap-3 px-3 py-2">
-              <dt className="text-muted">Người bán</dt>
-              <dd>{company.brand}</dd>
+        <DemoSuccess
+          title="Đã lưu yêu cầu nội địa trên thiết bị này"
+          code={order.code}
+          trackHref={`/orders/?code=${order.code}`}
+          extra={
+            <div className="mt-4 text-sm">
+              <p>
+                Người nhận: {order.customerName} · {order.phone}
+              </p>
+              <ul className="mt-3 space-y-1">
+                {order.items.map((item) => (
+                  <li key={`${item.slug}-${item.variantLabel || ""}`}>
+                    {item.name}
+                    {item.variantLabel ? ` · ${item.variantLabel}` : ""} × {item.quantity} ·{" "}
+                    {formatVnd(item.unitPrice * item.quantity)}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 font-semibold">Tổng tạm tính trên bản demo: {formatVnd(order.total)}</p>
             </div>
-            <div className="flex justify-between gap-3 px-3 py-2">
-              <dt className="text-muted">Hotline / Zalo</dt>
-              <dd className="tabular-nums">{company.phone}</dd>
-            </div>
-            <div className="flex justify-between gap-3 px-3 py-2">
-              <dt className="text-muted">Tạm tính</dt>
-              <dd className="tabular-nums">{formatVnd(order.subtotal)}</dd>
-            </div>
-            <div className="flex justify-between gap-3 px-3 py-2">
-              <dt className="text-muted">Phí giao</dt>
-              <dd className="tabular-nums">{formatVnd(order.shippingFee)}</dd>
-            </div>
-            <div className="flex justify-between gap-3 px-3 py-2 font-semibold">
-              <dt>Tổng thanh toán</dt>
-              <dd className="tabular-nums">{formatVnd(order.total)}</dd>
-            </div>
-          </dl>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <Link href={`/orders/?code=${order.code}`} className="btn-primary">
-              Tra cứu đơn hàng
-            </Link>
-            <Link href="/products/" className="btn-secondary">
-              Tiếp tục mua sắm
-            </Link>
-          </div>
-        </div>
+          }
+        />
       </div>
     );
   }
@@ -178,16 +177,15 @@ export function CheckoutForm() {
     return (
       <div className="container-page py-16 text-center">
         <h1 className="headline text-3xl">Chưa có sản phẩm để thanh toán</h1>
-        <p className="mx-auto mt-3 max-w-lg text-sm leading-7 text-muted">
-          Giỏ giao nhanh chỉ nhận hàng nội địa. Sản phẩm đặt hộ quốc tế đi theo trang
-          Đặt hộ quốc tế.
+        <p className="mx-auto mt-3 max-w-lg text-sm text-muted">
+          Giỏ giao nhanh chỉ nhận hàng nội địa. Sản phẩm đặt hộ quốc tế đi theo trang Đặt hộ Amazon.
         </p>
         <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link href="/products/" className="btn-primary">
-            Xem sản phẩm nội địa
+          <Link href="/products/?channel=domestic" className="btn-primary">
+            Xem hàng có sẵn
           </Link>
           <Link href="/global-order/" className="btn-secondary">
-            Đặt hộ quốc tế
+            Đặt hộ Amazon
           </Link>
         </div>
       </div>
@@ -198,54 +196,90 @@ export function CheckoutForm() {
     <div className="container-page grid min-w-0 gap-6 py-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
       <form onSubmit={onSubmit} className="min-w-0 space-y-4" noValidate>
         <p className="eyebrow">Giao nhanh 1–3 ngày</p>
-        <h1 className="headline text-3xl md:text-4xl">Thanh toán nội địa</h1>
+        <h1 className="headline text-[22px] md:text-[28px]">Thanh toán nội địa</h1>
+        <p className="text-sm text-muted">
+          Bản demo chỉ lưu yêu cầu trên thiết bị này. Cửa hàng chưa nhận đơn. Đánh dấu * là thông tin bắt buộc.
+        </p>
+        <ErrorSummary errors={errors} focusKey={errorFocusKey} />
+        {stockIssues.length > 0 ? (
+          <div className="callout callout-warning">
+            <div>
+              <p className="font-semibold">Không thể lưu yêu cầu khi vượt tồn kho</p>
+              <ul className="mt-1 list-disc pl-5">
+                {stockIssues.map((issue) => (
+                  <li key={issue.slug}>
+                    {issue.name}: kho còn {issue.stock} {issue.unit}, đang chọn {issue.quantity} {issue.unit}.
+                  </li>
+                ))}
+              </ul>
+              <Link href="/cart/" className="inline-link mt-2 inline-flex">
+                Quay lại giỏ để giảm số lượng
+              </Link>
+            </div>
+          </div>
+        ) : null}
         <section className="surface grid gap-4 p-5">
-          <h2 className="font-semibold text-navy">Thông tin nhận hàng</h2>
+          <h2 className="font-semibold">Thông tin nhận hàng</h2>
           <Field
+            id="customerName"
             label="Họ tên"
             value={form.customerName}
             error={errors.customerName}
+            autoComplete="shipping name"
             onChange={(value) => update("customerName", value)}
           />
           <div className="grid gap-4 md:grid-cols-2">
             <Field
+              id="phone"
               label="Số điện thoại"
               value={form.phone}
               error={errors.phone}
+              type="tel"
+              inputMode="tel"
+              autoComplete="shipping tel"
               onChange={(value) => update("phone", value)}
             />
             <Field
+              id="email"
               label="Email"
               optional
+              type="email"
+              autoComplete="shipping email"
               value={form.email}
               error={errors.email}
               onChange={(value) => update("email", value)}
             />
           </div>
           <Field
+            id="address"
             label="Địa chỉ"
             value={form.address}
             error={errors.address}
+            autoComplete="shipping address-line1"
             onChange={(value) => update("address", value)}
           />
           <div className="grid gap-4 md:grid-cols-2">
             <Field
+              id="district"
               label="Quận / Huyện"
               value={form.district}
               error={errors.district}
+              autoComplete="shipping address-level2"
               onChange={(value) => update("district", value)}
             />
             <Field
+              id="city"
               label="Tỉnh / Thành phố"
               value={form.city}
               error={errors.city}
+              autoComplete="shipping address-level1"
               onChange={(value) => update("city", value)}
             />
           </div>
         </section>
 
         <section className="surface grid gap-4 p-5">
-          <label className="flex min-h-11 items-center gap-3 text-sm font-medium text-navy">
+          <label className="flex min-h-11 items-center gap-3 text-sm font-medium">
             <input
               type="checkbox"
               checked={form.needVat}
@@ -256,19 +290,24 @@ export function CheckoutForm() {
           {form.needVat ? (
             <>
               <Field
+                id="companyName"
                 label="Tên công ty"
                 value={form.companyName}
                 error={errors.companyName}
+                autoComplete="organization"
                 onChange={(value) => update("companyName", value)}
               />
               <Field
+                id="taxCode"
                 label="Mã số thuế"
                 value={form.taxCode}
                 error={errors.taxCode}
                 onChange={(value) => update("taxCode", value)}
               />
               <Field
+                id="invoiceEmail"
                 label="Email nhận hóa đơn"
+                type="email"
                 value={form.invoiceEmail}
                 error={errors.invoiceEmail}
                 onChange={(value) => update("invoiceEmail", value)}
@@ -278,8 +317,8 @@ export function CheckoutForm() {
         </section>
 
         <section className="surface grid gap-3 p-5">
-          <h2 className="font-semibold text-navy">Phương thức thanh toán</h2>
-          <label className="flex min-h-11 items-start gap-3 border border-line bg-stone px-4 py-3 text-sm">
+          <h2 className="font-semibold">Phương thức thanh toán trên bản demo</h2>
+          <label className="flex min-h-11 items-start gap-3 border border-line bg-[var(--color-bg)] px-4 py-3 text-sm">
             <input
               type="radio"
               name="payment"
@@ -290,11 +329,11 @@ export function CheckoutForm() {
             <span>
               <span className="font-medium">Thanh toán khi nhận hàng (COD)</span>
               <span className="mt-1 block text-muted">
-                Thanh toán cho nhân viên giao hàng khi nhận đủ sản phẩm.
+                Lựa chọn này chỉ được lưu cùng yêu cầu trên thiết bị. Bản demo không tạo vận đơn.
               </span>
             </span>
           </label>
-          <label className="flex min-h-11 items-start gap-3 border border-line bg-stone px-4 py-3 text-sm">
+          <label className="flex min-h-11 items-start gap-3 border border-line bg-[var(--color-bg)] px-4 py-3 text-sm">
             <input
               type="radio"
               name="payment"
@@ -305,28 +344,31 @@ export function CheckoutForm() {
             <span>
               <span className="font-medium">Chuyển khoản ngân hàng</span>
               <span className="mt-1 block text-muted">
-                Sau khi đặt hàng, Dolphin gửi số tài khoản qua Zalo {company.zalo}. Nội
-                dung chuyển khoản ghi đúng mã đơn.
+                Bản demo không gửi số tài khoản. Để đặt thật, gọi hoặc nhắn Zalo {company.zalo}.
               </span>
             </span>
           </label>
         </section>
 
         <p className="text-sm text-muted">
-          Bằng việc đặt hàng, bạn đồng ý với{" "}
-          <Link href="/policies/" className="font-medium text-brand">
+          Bằng việc lưu yêu cầu, bạn đã xem{" "}
+          <Link href="/policies/" className="inline-link">
             chính sách cửa hàng
           </Link>
           .
         </p>
 
-        <button type="submit" className="btn-primary w-full md:w-auto" disabled={submitting}>
-          {submitting ? "Đang gửi đơn..." : `Đặt hàng · ${formatVnd(total)}`}
+        <button
+          type="submit"
+          className="btn-primary w-full md:w-auto"
+          disabled={submitting || stockIssues.length > 0}
+        >
+          {submitting ? "Đang lưu trên thiết bị..." : `Lưu yêu cầu trên thiết bị · ${formatVnd(total)}`}
         </button>
       </form>
 
       <aside className="surface h-fit min-w-0 p-5">
-        <h2 className="font-semibold text-navy">Đơn hàng nội địa</h2>
+        <h2 className="font-semibold">Đơn hàng nội địa</h2>
         <ul className="mt-4 space-y-3">
           {lines.map((line) =>
             line ? (
@@ -335,11 +377,18 @@ export function CheckoutForm() {
                 className="flex min-w-0 justify-between gap-3 text-sm"
               >
                 <span className="min-w-0">
-                  {line.name} × {line.quantity}
+                  <span className="tabular-nums text-xs text-muted">{line.sku}</span>
+                  <span className="block">
+                    {line.name} × {line.quantity}
+                  </span>
+                  {line.variantLabel ? <span className="block text-muted">{line.variantLabel}</span> : null}
+                  {line.stock !== null ? (
+                    <span className="block text-xs text-muted">
+                      Kho còn {line.stock} {line.unit}
+                    </span>
+                  ) : null}
                 </span>
-                <span className="shrink-0 tabular-price">
-                  {formatVnd(line.unitPrice * line.quantity)}
-                </span>
+                <span className="shrink-0 tabular-price">{formatVnd(line.unitPrice * line.quantity)}</span>
               </li>
             ) : null,
           )}
@@ -353,7 +402,7 @@ export function CheckoutForm() {
             <span className="text-muted">Phí giao hàng</span>
             <span>{shippingFee === 0 ? "Miễn phí" : formatVnd(shippingFee)}</span>
           </div>
-          <div className="flex justify-between text-base font-semibold text-navy">
+          <div className="flex justify-between text-base font-semibold">
             <span>Tổng cộng</span>
             <span>{formatVnd(total)}</span>
           </div>

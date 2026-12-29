@@ -33,7 +33,7 @@ export function CompareDialog() {
         <DialogHeader>
           <DialogTitle>So sánh nhanh SKU</DialogTitle>
           <DialogDescription>
-            Đối chiếu giá lẻ, bậc MOQ, thông số kỹ thuật, xuất xứ, giao hàng, bảo hành và VAT.
+            Đối chiếu giá, bậc giá theo số lượng, thông số kỹ thuật, xuất xứ, giao hàng, bảo hành và VAT.
           </DialogDescription>
         </DialogHeader>
         {products.length < 2 ? (

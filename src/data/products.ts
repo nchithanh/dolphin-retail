@@ -293,7 +293,7 @@ export const products: InternalProduct[] = [
       { minQty: 48, maxQty: null, unitPrice: 47000 },
     ],
     lead_time: "Giao nhanh 1–3 ngày",
-    return_policy: "Đổi hộp lỗi xé túi hoặc thiếu cuộn trong 3 ngày.",
+    return_policy: "Đổi hộp lỗi xé túi hoặc thiếu cuộn trong 7 ngày.",
   }),
   defineProduct({
     id: "prd-pet-007",
@@ -361,7 +361,7 @@ export const products: InternalProduct[] = [
       { minQty: 20, maxQty: null, unitPrice: 389000 },
     ],
     lead_time: "Giao nhanh 1–3 ngày",
-    return_policy: "Đổi thùng lỗi kỹ thuật trong 3 ngày kể từ khi nhận hàng.",
+    return_policy: "Đổi thùng lỗi kỹ thuật trong 7 ngày kể từ khi nhận hàng.",
   }),
   defineProduct({
     id: "prd-biz-002",
@@ -398,7 +398,7 @@ export const products: InternalProduct[] = [
       { minQty: 50, maxQty: null, unitPrice: 59000 },
     ],
     lead_time: "Giao nhanh 1–3 ngày",
-    return_policy: "Đổi cuộn lỗi keo hoặc đứt tem trong 3 ngày.",
+    return_policy: "Đổi cuộn lỗi keo hoặc đứt tem trong 7 ngày.",
   }),
   defineProduct({
     id: "prd-biz-003",
@@ -430,7 +430,7 @@ export const products: InternalProduct[] = [
     compare_at_price: 149000,
     stock_qty: 140,
     lead_time: "Giao nhanh 1–3 ngày",
-    return_policy: "Đổi lốc lỗi keo hoặc móp lõi trong 3 ngày.",
+    return_policy: "Đổi lốc lỗi keo hoặc móp lõi trong 7 ngày.",
   }),
   defineProduct({
     id: "prd-biz-004",
@@ -461,7 +461,7 @@ export const products: InternalProduct[] = [
     compare_at_price: 199000,
     stock_qty: 88,
     lead_time: "Giao nhanh 1–3 ngày",
-    return_policy: "Đổi combo lỗi miệng keo hoặc thủng túi trong 3 ngày.",
+    return_policy: "Đổi combo lỗi miệng keo hoặc thủng túi trong 7 ngày.",
   }),
   defineProduct({
     id: "prd-biz-005",
@@ -498,7 +498,7 @@ export const products: InternalProduct[] = [
       { minQty: 15, maxQty: null, unitPrice: 419000 },
     ],
     lead_time: "Giao nhanh 1–3 ngày",
-    return_policy: "Đổi thùng lỗi kỹ thuật trong 3 ngày.",
+    return_policy: "Đổi thùng lỗi kỹ thuật trong 7 ngày.",
   }),
   defineProduct({
     id: "prd-biz-006",
@@ -534,7 +534,7 @@ export const products: InternalProduct[] = [
       { minQty: 30, maxQty: null, unitPrice: 189000 },
     ],
     lead_time: "Giao nhanh 1–3 ngày",
-    return_policy: "Đổi bó hộp móp méo hoặc sai kích thước trong 3 ngày.",
+    return_policy: "Đổi bó hộp móp méo hoặc sai kích thước trong 7 ngày.",
   }),
   defineProduct({
     id: "prd-biz-007",
@@ -554,7 +554,7 @@ export const products: InternalProduct[] = [
       { label: "Độ trắng", value: "ISO khoảng 102–104%" },
     ],
     variants: [{ id: "pack", name: "Quy cách", options: ["1 ream", "Thùng 5 ream"] }],
-    images: ["giay-in-nhiet-k80x45-thung-50.webp"],
+    images: [],
     unit: "ream",
     moq: 1,
     featured: false,
@@ -565,7 +565,7 @@ export const products: InternalProduct[] = [
     compare_at_price: 79000,
     stock_qty: 160,
     lead_time: "Giao nhanh 1–3 ngày",
-    return_policy: "Đổi ream ẩm mốc hoặc sai định lượng trong 3 ngày.",
+    return_policy: "Đổi ream ẩm mốc hoặc sai định lượng trong 7 ngày.",
   }),
   defineProduct({
     id: "prd-ind-001",

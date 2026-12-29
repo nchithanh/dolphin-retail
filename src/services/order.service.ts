@@ -10,6 +10,8 @@ import { unitPriceForCartLine } from "@/lib/catalog-meta";
 import { estimateGlobalOrder, splitDeposit } from "@/lib/global-estimate";
 import { getStorageRaw, setStorageRaw } from "@/lib/local-store";
 import { STORAGE_KEYS } from "@/lib/storage";
+import { cartStockIssues, isContactPriceVariant } from "@/lib/stock";
+import { DEMO_SAVED_DETAIL } from "@/lib/demo";
 import type {
   CartItem,
   CustomerOrder,
@@ -17,6 +19,7 @@ import type {
   GlobalOrderRequest,
   PaymentMethod,
   RfqRequest,
+  ServiceConsultRequest,
   TrackableRecord,
   VatInvoice,
 } from "@/types/commerce";
@@ -72,6 +75,15 @@ export type RfqInput = {
   productSlug?: string;
 };
 
+export type ServiceConsultInput = {
+  serviceGroup: ServiceConsultRequest["serviceGroup"];
+  customerName: string;
+  phone: string;
+  area: string;
+  contactWindow: string;
+  need: string;
+};
+
 function parseList<T>(raw: string): T[] {
   try {
     const parsed = JSON.parse(raw) as T[];
@@ -93,125 +105,50 @@ function mergeByCode<T extends { code: string }>(saved: T[], seed: T[]): T[] {
   return [...saved, ...seed.filter((item) => !saved.some((row) => row.code === item.code))];
 }
 
-function domesticTimeline(): CustomerOrder["timeline"] {
+function demoTimeline(kindLabel: string): CustomerOrder["timeline"] {
   const now = new Date().toISOString();
   return [
     {
-      status: "confirmed",
-      label: "Đã xác nhận",
-      detail: "Dolphin Mart đã tiếp nhận đơn hàng nội địa của bạn.",
+      status: "saved_locally",
+      label: "Đã lưu trên thiết bị này",
+      detail: `${kindLabel} ${DEMO_SAVED_DETAIL}`,
       at: now,
       done: true,
     },
     {
-      status: "packing",
-      label: "Đang đóng gói",
-      detail: "Kho sẽ soạn hàng sau khi xác nhận thanh toán hoặc COD.",
-      at: "",
-      done: false,
-    },
-    {
-      status: "shipping",
-      label: "Đang giao",
-      detail: "Đơn sẽ được bàn giao đơn vị vận chuyển, dự kiến 1–3 ngày.",
-      at: "",
-      done: false,
-    },
-    {
-      status: "delivered",
-      label: "Giao thành công",
-      detail: "Bạn sẽ nhận hàng tại địa chỉ đã cung cấp.",
+      status: "awaiting_real_channel",
+      label: "Chưa gửi tới cửa hàng",
+      detail: "Bản demo không chuyển yêu cầu tới kho, kế toán hay đối tác. Hãy gọi hoặc nhắn Zalo nếu bạn cần đặt thật.",
       at: "",
       done: false,
     },
   ];
 }
 
-function globalTimeline(depositRate: GlobalDepositRate): GlobalOrderRequest["timeline"] {
-  const now = new Date().toISOString();
-  return [
-    {
-      status: "deposit_pending",
-      label: depositRate === 1 ? "Chờ thanh toán 100%" : "Chờ đặt cọc 50%",
-      detail: "Yêu cầu đặt hộ đã được tạo. Dolphin sẽ gửi hướng dẫn chuyển khoản.",
-      at: now,
-      done: true,
-    },
-    {
-      status: "deposit_received",
-      label: "Xác nhận thanh toán",
-      detail: "Sau khi nhận tiền, Dolphin đối chiếu link/thông số trước khi mua.",
-      at: "",
-      done: false,
-    },
-    {
-      status: "purchasing",
-      label: "Đang mua hộ",
-      detail: "Đặt mua tại Amazon hoặc nguồn quốc tế theo yêu cầu.",
-      at: "",
-      done: false,
-    },
-    {
-      status: "in_transit",
-      label: "Vận chuyển quốc tế",
-      detail: "Thời gian dự kiến 2–4 tuần kể từ khi mua thành công.",
-      at: "",
-      done: false,
-    },
-    {
-      status: "arrived_vn",
-      label: "Về Việt Nam",
-      detail:
-        depositRate === 1
-          ? "Hàng về kho và chuẩn bị giao nội địa."
-          : "Thu phần còn lại khi hàng về Việt Nam.",
-      at: "",
-      done: false,
-    },
-    {
-      status: "delivered",
-      label: "Giao thành công",
-      detail: "Giao đến địa chỉ khách tại Việt Nam.",
-      at: "",
-      done: false,
-    },
-  ];
-}
-
-function rfqTimeline(): RfqRequest["timeline"] {
-  const now = new Date().toISOString();
-  return [
-    {
-      status: "received",
-      label: "Đã tiếp nhận",
-      detail: "Dolphin đã nhận yêu cầu báo giá B2B.",
-      at: now,
-      done: true,
-    },
-    {
-      status: "quoting",
-      label: "Đang báo giá",
-      detail: "Đội sourcing sẽ phản hồi giá, MOQ, CO/CQ và lịch giao.",
-      at: "",
-      done: false,
-    },
-    {
-      status: "quoted",
-      label: "Gửi báo giá",
-      detail: "Báo giá được gửi qua Zalo hoặc email.",
-      at: "",
-      done: false,
-    },
-  ];
+function generateServiceCode(): string {
+  const stamp = Date.now().toString().slice(-8);
+  const rand = Math.floor(Math.random() * 90 + 10);
+  return `DV-${stamp}${rand}`;
 }
 
 export const orderService = {
   async submitDomesticOrder(input: DomesticCheckoutInput): Promise<CustomerOrder> {
     await sleep(650);
+    const products = catalogService.listProductsSync();
+    const issues = cartStockIssues(input.items, products);
+    if (issues.length > 0) {
+      const first = issues[0];
+      throw new Error(
+        `Kho chỉ còn ${first.stock} ${first.unit} cho ${first.name}. Vui lòng giảm số lượng trước khi lưu yêu cầu.`,
+      );
+    }
     const lines = input.items
       .map((item) => {
         const product = catalogService.getProductBySlugSync(item.slug);
         if (!product || product.orderType !== "buy_now" || product.selling_price === null) {
+          return null;
+        }
+        if (isContactPriceVariant(product, item.variantLabel)) {
           return null;
         }
         return {
@@ -245,7 +182,7 @@ export const orderService = {
       subtotal: input.subtotal,
       shippingFee: input.shippingFee,
       total: input.total,
-      timeline: domesticTimeline(),
+      timeline: demoTimeline("Yêu cầu nội địa"),
       source: "checkout",
     };
 
@@ -288,7 +225,7 @@ export const orderService = {
       depositRate: input.depositRate,
       depositAmount: deposit.depositAmount,
       remainingAmount: deposit.remainingAmount,
-      timeline: globalTimeline(input.depositRate),
+      timeline: demoTimeline("Yêu cầu đặt hộ"),
       source: "form",
     };
     writeSaved(STORAGE_KEYS.globalOrders, [
@@ -320,10 +257,32 @@ export const orderService = {
       deliveryLocation: input.deliveryLocation,
       notes: input.notes,
       productSlug: input.productSlug,
-      timeline: rfqTimeline(),
+      timeline: demoTimeline("Yêu cầu báo giá"),
       source: "form",
     };
     writeSaved(STORAGE_KEYS.rfqs, [request, ...readSaved<RfqRequest>(STORAGE_KEYS.rfqs)]);
+    return request;
+  },
+
+  async submitServiceConsult(input: ServiceConsultInput): Promise<ServiceConsultRequest> {
+    await sleep(500);
+    const request: ServiceConsultRequest = {
+      kind: "service",
+      code: generateServiceCode(),
+      createdAt: new Date().toISOString(),
+      serviceGroup: input.serviceGroup,
+      customerName: input.customerName,
+      phone: input.phone,
+      area: input.area,
+      contactWindow: input.contactWindow,
+      need: input.need,
+      timeline: demoTimeline("Yêu cầu tư vấn dịch vụ"),
+      source: "form",
+    };
+    writeSaved(STORAGE_KEYS.services, [
+      request,
+      ...readSaved<ServiceConsultRequest>(STORAGE_KEYS.services),
+    ]);
     return request;
   },
 
@@ -347,10 +306,35 @@ export const orderService = {
     return mergeByCode(readSaved<RfqRequest>(STORAGE_KEYS.rfqs), seedRfqs).map((item) => ({
       ...item,
       kind: "rfq" as const,
-      timeline: item.timeline ?? rfqTimeline(),
+      timeline: item.timeline ?? demoTimeline("Yêu cầu báo giá"),
       specRequirements: item.specRequirements ?? "",
       deliveryLocation: item.deliveryLocation ?? "",
     }));
+  },
+
+  listServiceConsults(): ServiceConsultRequest[] {
+    return readSaved<ServiceConsultRequest>(STORAGE_KEYS.services);
+  },
+
+  listLocalRecords(): TrackableRecord[] {
+    return [
+      ...readSaved<CustomerOrder>(STORAGE_KEYS.orders).map((order) => ({
+        ...order,
+        kind: "domestic" as const,
+      })),
+      ...readSaved<GlobalOrderRequest>(STORAGE_KEYS.globalOrders).map((item) => ({
+        ...item,
+        kind: "global" as const,
+      })),
+      ...readSaved<RfqRequest>(STORAGE_KEYS.rfqs).map((item) => ({
+        ...item,
+        kind: "rfq" as const,
+      })),
+      ...readSaved<ServiceConsultRequest>(STORAGE_KEYS.services).map((item) => ({
+        ...item,
+        kind: "service" as const,
+      })),
+    ];
   },
 
   async lookupByCode(code: string): Promise<TrackableRecord | null> {
@@ -361,6 +345,7 @@ export const orderService = {
       ...this.listDomesticOrders(),
       ...this.listGlobalOrders(),
       ...this.listRfqs(),
+      ...this.listServiceConsults(),
     ];
     return all.find((item) => item.code.toLowerCase() === needle) ?? null;
   },

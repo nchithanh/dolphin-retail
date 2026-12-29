@@ -4,6 +4,8 @@ import type {
   StorefrontProduct,
   SupplyChannel,
 } from "@/types/commerce";
+import { matchesSearchQuery } from "@/lib/search";
+import { formatVnd } from "@/lib/format";
 
 export const SUPPLY_CHANNEL_LABEL: Record<SupplyChannel, string> = {
   domestic: "Nội địa",
@@ -71,10 +73,8 @@ export function catalogOrigins(products: StorefrontProduct[]): string[] {
   );
 }
 
-export function productMatchesQuery(product: StorefrontProduct, query: string): boolean {
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
-  const haystack = [
+export function productSearchHaystack(product: StorefrontProduct): string {
+  return [
     product.sku,
     product.name,
     product.shortName,
@@ -83,10 +83,33 @@ export function productMatchesQuery(product: StorefrontProduct, query: string): 
     product.unit,
     ...product.tags,
     ...product.specs.flatMap((spec) => [spec.label, spec.value]),
-  ]
-    .join(" ")
-    .toLowerCase();
-  return haystack.includes(q);
+  ].join(" ");
+}
+
+export function productMatchesQuery(product: StorefrontProduct, query: string): boolean {
+  return matchesSearchQuery(productSearchHaystack(product), query);
+}
+
+export function lowestTierNote(product: StorefrontProduct): string | null {
+  const tiers = product.price_tiers ?? [];
+  if (tiers.length < 2 || product.selling_price === null) return null;
+  const last = tiers[tiers.length - 1];
+  if (!last || last.unitPrice >= product.selling_price) return null;
+  return `Từ ${last.minQty} ${product.unit}: ${formatVnd(last.unitPrice)}/${product.unit}`;
+}
+
+export function catalogTierNote(product: StorefrontProduct): string | null {
+  const tiers = product.price_tiers ?? [];
+  if (product.orderType === "global_order") {
+    return "Chưa gồm phí đặt hộ, vận chuyển QT & hải quan";
+  }
+  if (tiers.length < 2 || product.selling_price === null) {
+    return product.orderType === "rfq" ? "Báo giá B2B" : null;
+  }
+  return tiers
+    .slice(1)
+    .map((tier) => `Từ ${tier.minQty} ${product.unit}: ${formatVnd(tier.unitPrice)}`)
+    .join(" · ");
 }
 
 export function hasMoqTiers(product: StorefrontProduct): boolean {

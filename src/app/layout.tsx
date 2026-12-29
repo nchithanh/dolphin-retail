@@ -6,7 +6,7 @@ import "./globals.css";
 
 const beVietnam = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-be-vietnam",
   display: "swap",
 });
@@ -17,11 +17,11 @@ export const metadata: Metadata = {
     template: "%s · DOLPHIN MART",
   },
   description:
-    "DOLPHIN MART · vận hành bởi Dolphin Software. Catalog nội địa, đặt hộ Amazon 2–4 tuần và báo giá B2B nhà máy.",
+    "DOLPHIN MART · vận hành bởi Dolphin Software. Hàng nội địa, đặt hộ Amazon, báo giá B2B và dịch vụ đối tác.",
   openGraph: {
     title: "DOLPHIN MART — vận hành bởi Dolphin Software",
     description:
-      "Cửa hàng tiện ích B2B/B2C: SKU nội địa giao nhanh, đặt hộ Amazon và báo giá vật tư nhà máy.",
+      "Cửa hàng tiện ích: hàng nội địa giao nhanh, đặt hộ Amazon, báo giá vật tư nhà máy và tư vấn dịch vụ.",
     locale: "vi_VN",
     type: "website",
     siteName: "DOLPHIN MART",

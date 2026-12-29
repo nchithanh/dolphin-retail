@@ -34,7 +34,8 @@ export function CompareTray() {
                   key={product.slug}
                   type="button"
                   onClick={() => remove(product.slug)}
-                  className="shrink-0 border border-line bg-mist px-2 py-1 text-[11px]"
+                  className="inline-flex min-h-11 shrink-0 items-center border border-[var(--color-control-border)] bg-[var(--color-bg)] px-3 text-xs"
+                  aria-label={`Bỏ ${product.sku} khỏi so sánh`}
                 >
                   <span className="tabular-nums font-semibold">{product.sku}</span> ×
                 </button>

@@ -219,7 +219,25 @@ export type RfqRequest = {
   source: "seed" | "form";
 };
 
-export type TrackableRecord = CustomerOrder | GlobalOrderRequest | RfqRequest;
+export type ServiceConsultRequest = {
+  kind: "service";
+  code: string;
+  createdAt: string;
+  serviceGroup: "spa" | "edu" | "other";
+  customerName: string;
+  phone: string;
+  area: string;
+  contactWindow: string;
+  need: string;
+  timeline: OrderTimelineEvent[];
+  source: "form";
+};
+
+export type TrackableRecord =
+  | CustomerOrder
+  | GlobalOrderRequest
+  | RfqRequest
+  | ServiceConsultRequest;
 
 export type CatalogQuery = {
   q?: string;
