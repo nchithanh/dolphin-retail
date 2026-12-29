@@ -18,11 +18,11 @@ import {
 } from "@/components/ui/dialog";
 import type { StorefrontProduct } from "@/types/commerce";
 
-function tierText(product: StorefrontProduct) {
-  if (product.price_tiers.length === 0) return `MOQ ${product.moq} ${product.unit}`;
-  return product.price_tiers
-    .map((tier) => `${formatTierRange(tier.minQty, tier.maxQty, product.unit)}: ${formatVnd(tier.unitPrice)}`)
-    .join(" · ");
+function tierLines(product: StorefrontProduct) {
+  if (product.price_tiers.length === 0) return [`MOQ ${product.moq} ${product.unit}`];
+  return product.price_tiers.map(
+    (tier) => `${formatTierRange(tier.minQty, tier.maxQty, product.unit)}: ${formatVnd(tier.unitPrice)}`,
+  );
 }
 
 function compareRows(products: StorefrontProduct[]) {
@@ -39,7 +39,7 @@ function compareRows(products: StorefrontProduct[]) {
     },
     {
       label: "Bậc giá MOQ",
-      values: products.map((product) => tierText(product)),
+      values: products.map((product) => tierLines(product)),
     },
     ...specLabels.map((label) => ({
       label,
@@ -81,7 +81,16 @@ export function CompareDialog() {
 
   return (
     <Dialog open={compareOpen} onOpenChange={(open) => (!open ? closeCompare() : undefined)}>
-      <DialogContent className="max-h-[90vh] w-[min(1100px,calc(100%-16px))] overflow-auto p-4 max-md:overflow-hidden">
+      <DialogContent
+        className="max-h-[90vh] w-[min(1100px,calc(100%-16px))] overflow-auto p-4 max-md:overflow-hidden"
+        onOpenAutoFocus={(event) => {
+          if (!window.matchMedia("(max-width: 767px)").matches) return;
+          const close = (event.currentTarget as HTMLElement).querySelector<HTMLElement>('button[aria-label="Đóng"]');
+          if (!close) return;
+          event.preventDefault();
+          close.focus();
+        }}
+      >
         <DialogHeader className="max-md:pr-12">
           <DialogTitle>So sánh nhanh SKU</DialogTitle>
           <DialogDescription>
@@ -183,7 +192,7 @@ export function CompareDialog() {
               </table>
             </div>
             <div
-              className="@container max-h-[min(62vh,34rem)] overflow-auto md:hidden"
+              className="@container mt-3 max-h-[min(62vh,34rem)] overflow-auto px-2 outline-offset-0 md:hidden"
               tabIndex={0}
               role="region"
               aria-label="Bảng so sánh SKU"
@@ -236,7 +245,19 @@ export function CompareDialog() {
                           <span className="sr-only">
                             {product.sku}, {row.label}:{" "}
                           </span>
-                          {row.values[index]}
+                          {Array.isArray(row.values[index])
+                            ? row.values[index].map((line) => {
+                                const separator = line.indexOf(": ");
+                                const range = separator === -1 ? line : line.slice(0, separator);
+                                const price = separator === -1 ? null : line.slice(separator + 2);
+                                return (
+                                  <span key={line} className="block">
+                                    <span className="whitespace-nowrap">{range}</span>
+                                    {price ? `: ${price}` : null}
+                                  </span>
+                                );
+                              })
+                            : row.values[index]}
                         </div>
                       ))}
                     </div>

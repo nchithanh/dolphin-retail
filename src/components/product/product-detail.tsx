@@ -205,7 +205,12 @@ export function ProductDetail({
             {!quoteOnly && !globalOrder && !contactPrice ? (
               <div>
                 <label className="mb-1.5 block text-[13px] font-semibold" htmlFor="pdp-qty">
-                  Số lượng {stock !== null ? <span className="font-normal text-muted">(tối đa {stock} {product.unit})</span> : null}
+                  Số lượng{" "}
+                  {stock !== null ? (
+                    <span className="font-normal text-muted">
+                      {inCart > 0 ? `(Kho còn ${stock} ${product.unit})` : `(tối đa ${stock} ${product.unit})`}
+                    </span>
+                  ) : null}
                 </label>
                 <div className="flex flex-wrap items-center gap-2">
                   <div className={`qty-stepper ${overStock || quantity === null ? "is-error" : ""}`}>
@@ -306,7 +311,11 @@ export function ProductDetail({
             {variantLabel ? (
               <p className="text-xs text-muted">
                 Đã chọn: {variantLabel}
-                {stock !== null ? ` · Số lượng tối đa: ${stock} ${product.unit}.` : ""}
+                {stock !== null
+                  ? inCart > 0
+                    ? ` · Kho còn ${stock} ${product.unit}.`
+                    : ` · Số lượng tối đa: ${stock} ${product.unit}.`
+                  : ""}
               </p>
             ) : null}
           </div>
