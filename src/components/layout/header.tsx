@@ -3,15 +3,15 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { GitCompare, Menu, Phone, ShoppingBag } from "lucide-react";
-import { company, FREE_SHIPPING_THRESHOLD } from "@/data/company";
+import { GitCompare, Menu, ShoppingBag } from "lucide-react";
+import { company } from "@/data/company";
 import { useCart } from "@/context/cart-context";
 import { useCompare } from "@/context/compare-context";
 import { useUi } from "@/context/ui-context";
-import { formatVnd } from "@/lib/format";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { SkuSearch } from "@/components/search/sku-search";
 import { cn } from "@/lib/cn";
+import { MENU_BUTTON_ID, MENU_PANEL_ID } from "@/lib/layout";
 
 const NAV_LINKS = [
   { href: "/products/?channel=domestic", match: "/products", label: "Hàng có sẵn" },
@@ -20,6 +20,17 @@ const NAV_LINKS = [
   { href: "/services/", match: "/services", label: "Dịch vụ" },
 ];
 
+const SUPPORT_LINKS = [
+  { href: "/orders/", label: "Tra cứu đơn" },
+  { href: "/policies/", label: "Chính sách" },
+];
+
+const NAV_ITEM =
+  "min-h-11 shrink-0 items-center border-b-2 px-3 text-sm font-semibold hover:bg-tint hover:text-brand-deep active:bg-[var(--color-brand-border)]";
+
+const HEADER_BUTTON =
+  "h-11 min-w-11 items-center justify-center gap-1 rounded-[4px] border border-[var(--color-control-border)] px-2 text-sm font-semibold hover:border-brand hover:bg-tint active:bg-[var(--color-brand-border)]";
+
 function isTrackActive(match: string, pathname: string, channel: string | null) {
   if (match === "/products") {
     return pathname.startsWith("/products") && channel === "domestic";
@@ -27,13 +38,7 @@ function isTrackActive(match: string, pathname: string, channel: string | null) 
   return pathname.startsWith(match);
 }
 
-function TrackLinks({
-  channel,
-  variant,
-}: {
-  channel: string | null;
-  variant: "desktop" | "tablet";
-}) {
+function TrackLinks({ channel }: { channel: string | null }) {
   const pathname = usePathname();
   return (
     <>
@@ -45,14 +50,9 @@ function TrackLinks({
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              variant === "desktop"
-                ? "inline-flex min-h-10 items-center px-3 text-[13px] font-semibold"
-                : "inline-flex min-h-11 shrink-0 items-center px-3 text-[13px] font-semibold",
-              active
-                ? "border-b-2 border-brand bg-tint text-brand-deep"
-                : variant === "desktop"
-                  ? "text-foreground hover:bg-tint"
-                  : "text-foreground",
+              NAV_ITEM,
+              "inline-flex",
+              active ? "border-brand text-brand-deep" : "border-transparent text-foreground",
             )}
           >
             {item.label}
@@ -63,126 +63,125 @@ function TrackLinks({
   );
 }
 
-function TrackLinksWithSearch({ variant }: { variant: "desktop" | "tablet" }) {
+function TrackLinksWithSearch() {
   const searchParams = useSearchParams();
-  return <TrackLinks channel={searchParams.get("channel")} variant={variant} />;
+  return <TrackLinks channel={searchParams.get("channel")} />;
 }
 
-function TrackNav({ variant }: { variant: "desktop" | "tablet" }) {
+function SupportLinks() {
+  const pathname = usePathname();
   return (
-    <Suspense fallback={<TrackLinks channel={null} variant={variant} />}>
-      <TrackLinksWithSearch variant={variant} />
-    </Suspense>
+    <>
+      {SUPPORT_LINKS.map((item, index) => {
+        const active = pathname.startsWith(item.href.replace(/\/$/, ""));
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              NAV_ITEM,
+              "hidden lg:inline-flex",
+              index === 0 && "ml-auto",
+              active ? "border-brand text-brand-deep" : "border-transparent text-muted",
+            )}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
+    </>
+  );
+}
+
+function CountBadge({ value }: { value: number }) {
+  if (value <= 0) return null;
+  return (
+    <span className="tabular-nums inline-flex min-w-5 items-center justify-center rounded-[4px] bg-brand px-1 text-xs font-bold text-white">
+      {value}
+    </span>
   );
 }
 
 export function Header() {
   const { itemCount } = useCart();
   const { slugs, openCompare } = useCompare();
-  const { openCart, openMenu } = useUi();
+  const { openCart, openMenu, menuOpen } = useUi();
 
+  // `contents` giữ landmark <header> mà hàng đầu vẫn sticky theo cả trang.
   return (
-    <>
-      <div className="bg-midnight text-white">
-        <div className="container-page flex min-h-8 items-center justify-between gap-3 py-2 text-xs">
-          <p className="font-medium lg:hidden">
-            Miễn phí giao từ {formatVnd(FREE_SHIPPING_THRESHOLD)}
-          </p>
-          <p className="hidden min-w-0 font-medium lg:block">
-            DOLPHIN MART · Vận hành bởi Dolphin Software · Miễn phí giao nội địa từ{" "}
-            {formatVnd(FREE_SHIPPING_THRESHOLD)}
-          </p>
-          <div className="hidden shrink-0 items-center gap-4 md:flex">
-            <Link href="/orders/" className="text-white/90 hover:text-white">
-              Tra cứu đơn
-            </Link>
-            <Link href="/policies/" className="text-white/90 hover:text-white">
-              Chính sách
-            </Link>
-            <a
-              href={company.zaloUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 font-semibold"
-            >
-              <Phone size={14} />
-              Hotline / Zalo: {company.phone} (8:00–21:00)
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <header className="sticky top-0 z-40 border-b border-line bg-white">
-        <div className="container-page flex min-h-[56px] min-w-0 items-center gap-2 py-2 md:gap-3">
-          <button
-            type="button"
-            onClick={openMenu}
-            className="inline-flex h-11 w-11 items-center justify-center text-foreground hover:bg-tint lg:hidden"
-            aria-label="Mở menu"
-          >
-            <Menu size={20} />
-          </button>
+    <header className="contents">
+      <div className="sticky top-0 z-40 border-b border-line bg-white">
+        <div className="shell flex min-h-16 min-w-0 items-center gap-2 py-2 lg:gap-6">
           <BrandLockup size="md" />
 
-          <div className="hidden min-w-0 flex-1 md:flex">
+          <div className="hidden min-w-0 flex-1 lg:flex">
             <SkuSearch variant="header" inputId="header-sku-search" />
           </div>
 
-          <nav className="ml-auto hidden items-center gap-1 lg:flex" aria-label="Điều hướng chính">
-            <TrackNav variant="desktop" />
-          </nav>
-
-          <div className="ml-auto flex shrink-0 items-center gap-1 lg:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
             <button
               type="button"
               onClick={openCompare}
-              className="relative hidden h-11 items-center gap-1 border border-[var(--color-border-strong)] px-3 text-[13px] font-semibold hover:bg-tint md:inline-flex"
-              aria-label="So sánh sản phẩm"
+              className={cn(HEADER_BUTTON, "hidden md:inline-flex md:px-3")}
+              aria-label={`So sánh sản phẩm, đang chọn ${slugs.length}`}
             >
-              <GitCompare size={16} />
+              <GitCompare size={16} aria-hidden />
               So sánh
-              {slugs.length > 0 ? (
-                <span className="tabular-nums inline-flex min-w-5 items-center justify-center bg-brand px-1 text-xs font-bold text-white">
-                  {slugs.length}
-                </span>
-              ) : null}
+              <CountBadge value={slugs.length} />
             </button>
             <button
               type="button"
               onClick={openCart}
-              className="relative inline-flex h-11 min-w-11 items-center justify-center gap-1 border border-[var(--color-border-strong)] px-2 text-[13px] font-semibold hover:bg-tint sm:px-3"
-              aria-label="Mở giỏ hàng nội địa"
+              className={cn(HEADER_BUTTON, "inline-flex md:px-3")}
+              aria-label={`Mở giỏ hàng nội địa, ${itemCount} sản phẩm`}
             >
-              <ShoppingBag size={18} />
-              <span className="hidden sm:inline">Giỏ</span>
-              {itemCount > 0 ? (
-                <span className="tabular-nums inline-flex min-w-5 items-center justify-center bg-brand px-1 text-xs font-bold text-white">
-                  {itemCount}
-                </span>
-              ) : null}
+              <ShoppingBag size={18} aria-hidden />
+              <span className="hidden md:inline">Giỏ</span>
+              <CountBadge value={itemCount} />
+            </button>
+            <a
+              href={`tel:${company.phone.replace(/\s/g, "")}`}
+              className="hidden min-h-11 items-center whitespace-nowrap pl-2 text-sm font-semibold hover:text-brand-ink hover:underline lg:inline-flex"
+            >
+              Hotline {company.phone}
+            </a>
+            <button
+              type="button"
+              id={MENU_BUTTON_ID}
+              onClick={openMenu}
+              className={cn(HEADER_BUTTON, "inline-flex md:px-3 lg:hidden")}
+              aria-label="Mở menu"
+              aria-haspopup="dialog"
+              aria-expanded={menuOpen}
+              aria-controls={menuOpen ? MENU_PANEL_ID : undefined}
+            >
+              <Menu size={20} aria-hidden />
+              <span className="hidden md:inline">Menu</span>
             </button>
           </div>
         </div>
-      </header>
+      </div>
 
-      <div className="border-b border-line bg-white px-4 pb-2 md:hidden">
-        <SkuSearch variant="header" inputId="mobile-header-sku-search" />
+      <div className="border-b border-line bg-white lg:hidden">
+        <div className="shell py-2">
+          <SkuSearch variant="header" inputId="mobile-header-sku-search" />
+        </div>
       </div>
 
       <nav
-        className="hidden border-b border-line bg-[var(--color-bg)] md:block lg:hidden"
-        aria-label="Điều hướng tablet"
+        className="hidden border-b border-line bg-white md:block"
+        aria-label="Điều hướng chính"
       >
-        <div className="container-page flex items-center gap-1 overflow-x-auto py-1.5">
-          <TrackNav variant="tablet" />
-          <Link
-            href="/orders/"
-            className="ml-auto inline-flex min-h-11 shrink-0 items-center px-3 text-[13px] font-semibold text-muted"
-          >
-            Tra cứu đơn
-          </Link>
+        <div className="shell">
+          <div className="-mx-3 flex items-center">
+            <Suspense fallback={<TrackLinks channel={null} />}>
+              <TrackLinksWithSearch />
+            </Suspense>
+            <SupportLinks />
+          </div>
         </div>
       </nav>
-    </>
+    </header>
   );
 }

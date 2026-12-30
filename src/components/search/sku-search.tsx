@@ -80,7 +80,7 @@ export function SkuSearch({
             className="inline-flex min-h-11 items-center gap-1 bg-brand px-3 text-sm font-semibold text-white hover:bg-brand-ink"
           >
             <Search size={15} />
-            <span className={variant === "menu" ? "" : "hidden sm:inline"}>Tìm</span>
+            <span className={variant === "menu" ? "" : "sr-only sm:not-sr-only"}>Tìm</span>
           </button>
         </div>
       </form>

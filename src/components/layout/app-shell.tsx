@@ -19,9 +19,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         Đến nội dung chính
       </a>
       <Header />
-      <p className="border-b border-line bg-white px-4 py-1.5 text-center text-xs text-muted">
+      <aside
+        aria-label="Thông báo bản demo"
+        className="border-b border-line bg-white px-4 py-1.5 text-center text-xs text-muted"
+      >
         {DEMO_NOTICE}
-      </p>
+      </aside>
       <main id="main-content" className="min-w-0 flex-1">
         {children}
       </main>

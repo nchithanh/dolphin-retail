@@ -64,8 +64,9 @@ export function BrandLockup({
 
   if (!href) return content;
   return (
-    <Link href={href} className="min-w-0" aria-label="DOLPHIN MART, về trang chủ">
+    <Link href={href} className="inline-flex min-h-11 min-w-0 items-center">
       {content}
+      <span className="sr-only">, về trang chủ</span>
     </Link>
   );
 }
