@@ -4,6 +4,7 @@ import Link from "next/link";
 import { MessageCircle, Phone } from "lucide-react";
 import { company } from "@/data/company";
 import { useUi } from "@/context/ui-context";
+import { MENU_BUTTON_ID, MENU_PANEL_ID } from "@/lib/layout";
 import { BrandLockup } from "@/components/brand/brand-lockup";
 import { SkuSearch } from "@/components/search/sku-search";
 import {
@@ -30,7 +31,17 @@ export function MobileMenu() {
 
   return (
     <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-      <SheetContent side="left" className="lg:hidden" overlayClassName="lg:hidden">
+      <SheetContent
+        id={MENU_PANEL_ID}
+        side="right"
+        className="lg:hidden"
+        overlayClassName="lg:hidden"
+        onCloseAutoFocus={(event) => {
+          // Menu mở từ context, không có SheetTrigger, nên tự trả focus về nút Menu.
+          event.preventDefault();
+          document.getElementById(MENU_BUTTON_ID)?.focus();
+        }}
+      >
         <SheetHeader>
           <SheetTitle className="sr-only">Menu Dolphin Mart</SheetTitle>
           <SheetDescription className="sr-only">
@@ -39,7 +50,9 @@ export function MobileMenu() {
           <BrandLockup size="md" />
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
-          <SkuSearch variant="menu" inputId="mobile-menu-search" />
+          <div className="shrink-0">
+            <SkuSearch variant="menu" inputId="mobile-menu-search" />
+          </div>
           <nav className="grid gap-1" aria-label="Menu điện thoại">
             {ROUTES.map((item) => (
               <Link

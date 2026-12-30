@@ -1,60 +1,75 @@
-import { FileText, Layers3, MessageCircle, ShieldCheck } from "lucide-react";
-import { company } from "@/data/company";
+import type { ReactNode } from "react";
+import { company, FREE_SHIPPING_THRESHOLD } from "@/data/company";
+import { formatVnd } from "@/lib/format";
 
-const ITEMS = [
+function Range({ children }: { children: ReactNode }) {
+  return <span className="whitespace-nowrap">{children}</span>;
+}
+
+const ITEMS: { id: string; title: ReactNode; detail: ReactNode }[] = [
   {
-    icon: ShieldCheck,
-    label: "Vận hành bởi Dolphin Software",
+    id: "shipping",
+    title: (
+      <>
+        Giao nội địa <Range>1–3 ngày</Range>
+      </>
+    ),
+    detail: (
+      <>
+        Miễn phí giao cho đơn từ <Range>{formatVnd(FREE_SHIPPING_THRESHOLD)}</Range>.
+      </>
+    ),
   },
   {
-    icon: FileText,
-    label: "Hỗ trợ xuất hóa đơn VAT",
+    id: "returns",
+    title: (
+      <>
+        Đổi trả trong <Range>7 ngày</Range>
+      </>
+    ),
+    detail: "Áp dụng cho hàng nội địa, theo điều kiện của từng sản phẩm.",
   },
   {
-    icon: Layers3,
-    label: "3 luồng minh bạch tách biệt",
+    id: "vat",
+    title: "Hóa đơn VAT",
+    detail: "Hỗ trợ xuất cho hàng nội địa và vật tư công nghiệp.",
   },
   {
-    icon: MessageCircle,
-    label: `Tư vấn trực tiếp Zalo ${company.zalo}`,
-    href: company.zaloUrl,
+    id: "support",
+    title: (
+      <>
+        Hỗ trợ <Range>8:00–21:00</Range>
+      </>
+    ),
+    detail: (
+      <>
+        Hotline{" "}
+        <a
+          href={`tel:${company.phone.replace(/\s/g, "")}`}
+          className="inline-link whitespace-nowrap font-semibold hover:text-brand active:text-brand-ink"
+        >
+          {company.phone}
+        </a>
+        , Thứ Hai đến Chủ nhật.
+      </>
+    ),
   },
 ];
 
 export function TrustStrip() {
   return (
-    <section className="border-b border-line bg-white">
-      <div className="container-page grid gap-2 py-2.5 sm:grid-cols-2 lg:grid-cols-4">
-        {ITEMS.map((item) => {
-          const Icon = item.icon;
-          const content = (
-            <>
-              <Icon size={16} className="shrink-0 text-brand" />
-              <span>{item.label}</span>
-            </>
-          );
-          const className =
-            "flex min-h-11 items-center gap-2 border border-line bg-mist px-3 text-[13px] font-medium";
-          if (item.href) {
-            return (
-              <a
-                key={item.label}
-                href={item.href}
-                target="_blank"
-                rel="noreferrer"
-                className={className}
-              >
-                {content}
-              </a>
-            );
-          }
-          return (
-            <div key={item.label} className={className}>
-              {content}
-            </div>
-          );
-        })}
-      </div>
+    <section aria-labelledby="home-trust-heading" className="shell pb-8 pt-4 md:pb-12">
+      <h2 id="home-trust-heading" className="sr-only">
+        Cam kết khi mua hàng
+      </h2>
+      <ul className="grid gap-6 border-t border-[var(--color-border-strong)] pt-8 md:grid-cols-2 md:gap-8 lg:grid-cols-4">
+        {ITEMS.map((item) => (
+          <li key={item.id} className="min-w-0">
+            <p className="text-base font-bold leading-6">{item.title}</p>
+            <p className="mt-1 text-sm leading-6 text-muted">{item.detail}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

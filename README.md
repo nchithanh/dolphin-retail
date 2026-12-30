@@ -33,6 +33,13 @@ Site được cấu hình để deploy tại `/dolphin-retail`.
 
 `public/.nojekyll` giúp GitHub Pages phục vụ thư mục `_next/`.
 
+## Trang chủ và khung dùng chung
+
+- `src/app/page.tsx` ghép 4 section trong `src/components/home/`: `home-hero`, `order-channels`, `featured-products`, `trust-strip`.
+- Đổi ảnh hero hoặc sản phẩm tiêu biểu bằng SKU trong `HERO_SKU` và `FEATURED_ROWS` ở `src/app/page.tsx`. Hàng 1 chia 60/40, hàng 2 chia 40/60.
+- `FeaturedProducts` nhận `rows={null}` khi lỗi tải và mảng rỗng khi chưa có sản phẩm.
+- Header và footer (`src/components/layout/`) dùng cho mọi trang. Class `.shell` giữ lề tối thiểu 16px cho header, footer và trang chủ.
+
 ## Cấu trúc dữ liệu
 
 - `src/types/` và `src/data/products.ts` chứa SKU nội bộ, sẵn sàng thay bằng REST/GraphQL hoặc đồng bộ Dolphin POS.
