@@ -1,7 +1,8 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { GitCompare, Menu, Phone, ShoppingBag } from "lucide-react";
 import { company, FREE_SHIPPING_THRESHOLD } from "@/data/company";
 import { useCart } from "@/context/cart-context";
@@ -19,17 +20,75 @@ const NAV_LINKS = [
   { href: "/services/", match: "/services", label: "Dịch vụ" },
 ];
 
-export function Header() {
+function isTrackActive(match: string, pathname: string, channel: string | null) {
+  if (match === "/products") {
+    return pathname.startsWith("/products") && channel === "domestic";
+  }
+  return pathname.startsWith(match);
+}
+
+function TrackLinks({
+  channel,
+  variant,
+}: {
+  channel: string | null;
+  variant: "desktop" | "tablet";
+}) {
   const pathname = usePathname();
+  return (
+    <>
+      {NAV_LINKS.map((item) => {
+        const active = isTrackActive(item.match, pathname, channel);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              variant === "desktop"
+                ? "inline-flex min-h-10 items-center px-3 text-[13px] font-semibold"
+                : "inline-flex min-h-11 shrink-0 items-center px-3 text-[13px] font-semibold",
+              active
+                ? "border-b-2 border-brand bg-tint text-brand-deep"
+                : variant === "desktop"
+                  ? "text-foreground hover:bg-tint"
+                  : "text-foreground",
+            )}
+          >
+            {item.label}
+          </Link>
+        );
+      })}
+    </>
+  );
+}
+
+function TrackLinksWithSearch({ variant }: { variant: "desktop" | "tablet" }) {
+  const searchParams = useSearchParams();
+  return <TrackLinks channel={searchParams.get("channel")} variant={variant} />;
+}
+
+function TrackNav({ variant }: { variant: "desktop" | "tablet" }) {
+  return (
+    <Suspense fallback={<TrackLinks channel={null} variant={variant} />}>
+      <TrackLinksWithSearch variant={variant} />
+    </Suspense>
+  );
+}
+
+export function Header() {
   const { itemCount } = useCart();
   const { slugs, openCompare } = useCompare();
   const { openCart, openMenu } = useUi();
 
   return (
-    <div className="sticky top-0 z-40">
+    <>
       <div className="bg-midnight text-white">
         <div className="container-page flex min-h-8 items-center justify-between gap-3 py-2 text-xs">
-          <p className="min-w-0 truncate font-medium">
+          <p className="font-medium lg:hidden">
+            Miễn phí giao từ {formatVnd(FREE_SHIPPING_THRESHOLD)}
+          </p>
+          <p className="hidden min-w-0 font-medium lg:block">
             DOLPHIN MART · Vận hành bởi Dolphin Software · Miễn phí giao nội địa từ{" "}
             {formatVnd(FREE_SHIPPING_THRESHOLD)}
           </p>
@@ -53,7 +112,7 @@ export function Header() {
         </div>
       </div>
 
-      <header className="border-b border-line bg-white">
+      <header className="sticky top-0 z-40 border-b border-line bg-white">
         <div className="container-page flex min-h-[56px] min-w-0 items-center gap-2 py-2 md:gap-3">
           <button
             type="button"
@@ -70,24 +129,7 @@ export function Header() {
           </div>
 
           <nav className="ml-auto hidden items-center gap-1 lg:flex" aria-label="Điều hướng chính">
-            {NAV_LINKS.map((item) => {
-              const active = pathname.startsWith(item.match);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "inline-flex min-h-10 items-center px-3 text-[13px] font-semibold",
-                    active
-                      ? "border-b-2 border-brand bg-tint text-brand-deep"
-                      : "text-foreground hover:bg-tint",
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
+            <TrackNav variant="desktop" />
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-1 lg:ml-0">
@@ -121,41 +163,26 @@ export function Header() {
             </button>
           </div>
         </div>
-
-        <div className="border-t border-line px-4 pb-2 md:hidden">
-          <SkuSearch variant="header" inputId="mobile-header-sku-search" />
-        </div>
-
-        <nav
-          className="hidden border-t border-line bg-[var(--color-bg)] md:block lg:hidden"
-          aria-label="Điều hướng tablet"
-        >
-          <div className="container-page flex items-center gap-1 overflow-x-auto py-1.5">
-            {NAV_LINKS.map((item) => {
-              const active = pathname.startsWith(item.match);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "inline-flex min-h-11 shrink-0 items-center px-3 text-[13px] font-semibold",
-                    active ? "border-b-2 border-brand bg-tint text-brand-deep" : "text-foreground",
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-            <Link
-              href="/orders/"
-              className="ml-auto inline-flex min-h-11 shrink-0 items-center px-3 text-[13px] font-semibold text-muted"
-            >
-              Tra cứu đơn
-            </Link>
-          </div>
-        </nav>
       </header>
-    </div>
+
+      <div className="border-b border-line bg-white px-4 pb-2 md:hidden">
+        <SkuSearch variant="header" inputId="mobile-header-sku-search" />
+      </div>
+
+      <nav
+        className="hidden border-b border-line bg-[var(--color-bg)] md:block lg:hidden"
+        aria-label="Điều hướng tablet"
+      >
+        <div className="container-page flex items-center gap-1 overflow-x-auto py-1.5">
+          <TrackNav variant="tablet" />
+          <Link
+            href="/orders/"
+            className="ml-auto inline-flex min-h-11 shrink-0 items-center px-3 text-[13px] font-semibold text-muted"
+          >
+            Tra cứu đơn
+          </Link>
+        </div>
+      </nav>
+    </>
   );
 }

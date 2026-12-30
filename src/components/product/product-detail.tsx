@@ -85,7 +85,7 @@ export function ProductDetail({
   ];
 
   return (
-    <div className={`container-page min-w-0 py-4 ${compare.slugs.length > 0 ? "pb-40" : "pb-28"} md:pb-10`}>
+    <div className="container-page min-w-0 py-4 md:pb-10">
       <p className="text-xs text-muted">
         <Link href="/">Trang chủ</Link>
         <span className="mx-2">/</span>
@@ -95,7 +95,7 @@ export function ProductDetail({
       </p>
 
       <div className="mt-3 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,520px)_minmax(0,1fr)]">
-        <div className="surface overflow-hidden">
+        <div className="surface self-start overflow-hidden">
           <div className="aspect-square bg-[#F5F2EC]">
             <ProductImage fileName={product.images[0]} alt={product.name} priority />
           </div>
@@ -205,7 +205,12 @@ export function ProductDetail({
             {!quoteOnly && !globalOrder && !contactPrice ? (
               <div>
                 <label className="mb-1.5 block text-[13px] font-semibold" htmlFor="pdp-qty">
-                  Số lượng {stock !== null ? <span className="font-normal text-muted">(tối đa {stock} {product.unit})</span> : null}
+                  Số lượng{" "}
+                  {stock !== null ? (
+                    <span className="font-normal text-muted">
+                      {inCart > 0 ? `(Kho còn ${stock} ${product.unit})` : `(tối đa ${stock} ${product.unit})`}
+                    </span>
+                  ) : null}
                 </label>
                 <div className="flex flex-wrap items-center gap-2">
                   <div className={`qty-stepper ${overStock || quantity === null ? "is-error" : ""}`}>
@@ -251,7 +256,9 @@ export function ProductDetail({
                   <p className="mt-2 text-xs font-semibold text-terracotta">
                     {remaining === 0
                       ? `Giỏ đã có đủ ${stock} ${product.unit} còn trong kho. Không thể thêm nữa. Vui lòng giảm số lượng trong giỏ hoặc gửi yêu cầu báo giá sỉ.`
-                      : `Kho chỉ còn ${stock} ${product.unit}. Không thể thêm ${quantity} ${product.unit} vào giỏ hàng. Vui lòng giảm số lượng hoặc gửi yêu cầu báo giá sỉ.`}
+                      : inCart > 0
+                        ? `Giỏ đã có ${inCart} ${product.unit}, bạn có thể thêm tối đa ${remaining} ${product.unit}.`
+                        : `Kho chỉ còn ${stock} ${product.unit}. Không thể thêm ${quantity} ${product.unit} vào giỏ hàng. Vui lòng giảm số lượng hoặc gửi yêu cầu báo giá sỉ.`}
                   </p>
                 ) : null}
               </div>
@@ -264,27 +271,27 @@ export function ProductDetail({
               </div>
             ) : null}
 
-            <div className="hidden flex-wrap gap-2 md:flex">
+            <div className="flex flex-col gap-2 md:flex-row md:flex-wrap">
               {quoteOnly ? (
-                <Link href={`/sourcing/?product=${product.slug}`} className="btn-primary">
+                <Link href={`/sourcing/?product=${product.slug}`} className="btn-primary w-full md:w-auto">
                   Gửi yêu cầu RFQ
                 </Link>
               ) : globalOrder ? (
                 <Link
                   href={`/global-order/?sku=${product.slug}${variantLabel ? `&variant=${encodeURIComponent(variantLabel)}` : ""}`}
-                  className="btn-primary"
+                  className="btn-primary w-full md:w-auto"
                 >
                   Tính phí đặt hộ
                 </Link>
               ) : contactPrice ? (
-                <a href={company.zaloUrl} target="_blank" rel="noreferrer" className="btn-primary">
+                <a href={company.zaloUrl} target="_blank" rel="noreferrer" className="btn-primary w-full md:w-auto">
                   Liên hệ giá thùng 5 ream
                 </a>
               ) : (
                 <button
                   type="button"
                   onClick={addToCart}
-                  className="btn-primary"
+                  className="btn-primary w-full md:w-auto"
                   disabled={overStock || quantity === null}
                 >
                   <ShoppingBag size={18} />
@@ -292,11 +299,11 @@ export function ProductDetail({
                 </button>
               )}
               {overStock ? (
-                <Link href={`/sourcing/?product=${product.slug}`} className="btn-secondary">
+                <Link href={`/sourcing/?product=${product.slug}`} className="btn-secondary w-full md:w-auto">
                   Liên hệ đặt sỉ
                 </Link>
               ) : null}
-              <button type="button" className="btn-secondary" onClick={() => compare.toggle(product.slug)}>
+              <button type="button" className="btn-secondary w-full md:w-auto" onClick={() => compare.toggle(product.slug)}>
                 <GitCompare size={16} />
                 {compare.has(product.slug) ? "Bỏ so sánh" : "So sánh"}
               </button>
@@ -304,7 +311,11 @@ export function ProductDetail({
             {variantLabel ? (
               <p className="text-xs text-muted">
                 Đã chọn: {variantLabel}
-                {stock !== null ? ` · Số lượng tối đa: ${stock} ${product.unit}.` : ""}
+                {stock !== null
+                  ? inCart > 0
+                    ? ` · Kho còn ${stock} ${product.unit}.`
+                    : ` · Số lượng tối đa: ${stock} ${product.unit}.`
+                  : ""}
               </p>
             ) : null}
           </div>
@@ -340,31 +351,6 @@ export function ProductDetail({
           </div>
         </section>
       ) : null}
-
-      <div className="fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-white p-2 md:hidden">
-        {quoteOnly ? (
-          <Link href={`/sourcing/?product=${product.slug}`} className="btn-primary w-full">
-            Gửi yêu cầu RFQ
-          </Link>
-        ) : globalOrder ? (
-          <Link href={`/global-order/?sku=${product.slug}`} className="btn-primary w-full">
-            Tính phí đặt hộ
-          </Link>
-        ) : contactPrice ? (
-          <a href={company.zaloUrl} className="btn-primary w-full">
-            Liên hệ giá
-          </a>
-        ) : (
-          <div className="grid gap-2">
-            <button type="button" onClick={addToCart} className="btn-primary w-full" disabled={overStock || quantity === null}>
-              {overStock ? "Thêm vào giỏ hàng (Đã khóa)" : "Thêm vào giỏ"}
-            </button>
-            <button type="button" className="btn-secondary w-full" onClick={() => compare.toggle(product.slug)}>
-              So sánh
-            </button>
-          </div>
-        )}
-      </div>
     </div>
   );
 }
